@@ -25,3 +25,5 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0018](0018-deploy-com-dockerfile-e-painel-da-railway.md) | Deploy com Dockerfile e configuração no painel da Railway | Aceita (alterada por ADR-0020) |
 | [0019](0019-padrao-de-commits.md) | Padrão de commits (Conventional Commits, escopo, inglês, sem co-autor) | Aceita |
 | [0020](0020-deploy-pela-cli-sem-github.md) | Deploy pela CLI da Railway, sem conectar o GitHub | Aceita |
+| [0021](0021-aba-treinar-no-centro.md) | Aba Treinar destacada no centro da navegação | Aceita (alterada por ADR-0022) |
+| [0022](0022-abas-so-com-icone.md) | Abas da navegação só com ícone | Aceita |
