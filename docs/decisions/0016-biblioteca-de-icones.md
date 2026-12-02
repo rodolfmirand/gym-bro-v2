@@ -1,6 +1,6 @@
 # ADR-0016: Biblioteca de ícones — Phosphor (bold + fill) via Iconify no build
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0026)
 - **Data:** 2026-12-02
 - **Decisores:** Claude (delegado pelo usuário)
 - **Relacionadas:** ADR-0004, ADR-0005, ADR-0010, ADR-0014

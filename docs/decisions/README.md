@@ -20,7 +20,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0013](0013-icone-do-app.md) | Ícone do app a partir do logo da v1 | Aceita (alterada por ADR-0014) |
 | [0014](0014-cores-do-icone-amarelo.md) | Cores do ícone em amarelo (preto no amarelo + ouro no preto) | Aceita |
 | [0015](0015-organizar-em-sprints.md) | Organizar o trabalho em sprints | Aceita |
-| [0016](0016-biblioteca-de-icones.md) | Biblioteca de ícones: Phosphor (bold + fill) via Iconify no build | Aceita |
+| [0016](0016-biblioteca-de-icones.md) | Biblioteca de ícones: Phosphor (bold + fill) via Iconify no build | Aceita (alterada por ADR-0026) |
 | [0017](0017-zod-mini-nos-schemas-compartilhados.md) | Zod Mini nos schemas compartilhados | Aceita |
 | [0018](0018-deploy-com-dockerfile-e-painel-da-railway.md) | Deploy com Dockerfile e configuração no painel da Railway | Aceita (alterada por ADR-0020) |
 | [0019](0019-padrao-de-commits.md) | Padrão de commits (Conventional Commits, escopo, inglês, sem co-autor) | Aceita |
@@ -29,3 +29,5 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0022](0022-abas-so-com-icone.md) | Abas da navegação só com ícone | Aceita |
 | [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita |
 | [0024](0024-carga-por-lado-e-unilateral.md) | Carga total, por lado ou unilateral | Aceita |
+| [0025](0025-biblioteca-dentro-da-aba-fichas.md) | Biblioteca de exercícios dentro da aba Fichas | Aceita |
+| [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita |
