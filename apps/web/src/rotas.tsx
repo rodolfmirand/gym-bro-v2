@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import { LayoutApp } from './layout/LayoutApp'
 import { Ajustes } from './paginas/ajustes/Ajustes'
 import { CatalogoComponentes } from './paginas/ajustes/CatalogoComponentes'
+import { Equipamento } from './paginas/ajustes/Equipamento'
 import { DetalheExercicio } from './paginas/exercicios/DetalheExercicio'
 import { ExerciciosArquivados } from './paginas/exercicios/ExerciciosArquivados'
 import { FormularioExercicio } from './paginas/exercicios/FormularioExercicio'
@@ -27,6 +28,7 @@ export const roteador = createBrowserRouter([
       { path: 'historico', element: <Historico /> },
       { path: 'progresso', element: <Progresso /> },
       { path: 'ajustes', element: <Ajustes /> },
+      { path: 'ajustes/equipamento', element: <Equipamento /> },
       { path: 'ajustes/componentes', element: <CatalogoComponentes /> },
       { path: '*', element: <Treinar /> },
     ],

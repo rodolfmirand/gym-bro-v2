@@ -2,9 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { banco, esquemas, type NomeTabela } from '../../dados/banco'
+import { useConfiguracoes } from '../../dados/configuracoes'
 import { Pagina } from '../../layout/Pagina'
 import { armazenamentoPersistente } from '../../pwa/armazenamento'
 import { Card } from '../../ui/componentes/Card'
+import { formatarNumero } from '../../ui/formato'
+import { IconeEquipamento } from '../../ui/IconeEquipamento'
 import {
   IconeArmazenamento,
   IconeAtualizar,
@@ -17,6 +20,8 @@ import { SecaoSincronizacao } from './SecaoSincronizacao'
 
 export function Ajustes() {
   const [persistente, setPersistente] = useState<boolean | null>(null)
+  const config = useConfiguracoes()
+  const tiposAnilha = config?.anilhas.filter((a) => a.quantidade > 0).length ?? 0
   // Contagens ao vivo do banco local (S1.2): atualizam sozinhas a cada escrita.
   const dadosLocais = useLiveQuery(async () => {
     const tabelas = Object.keys(esquemas) as NomeTabela[]
@@ -33,6 +38,24 @@ export function Ajustes() {
 
   return (
     <Pagina titulo="Ajustes">
+      <Link
+        to="/ajustes/equipamento"
+        className="flex min-h-16 items-center gap-3 rounded-2xl border border-borda bg-superficie px-4 py-3 active:bg-superficie-alta"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
+          <IconeEquipamento equipamento="barra" tamanho={26} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Equipamento</span>
+          <span className="block text-sm text-texto-2">
+            {config
+              ? `Barra de ${formatarNumero(config.pesoBarraKg)} kg · ${tiposAnilha} ${tiposAnilha === 1 ? 'peso' : 'pesos'} de anilha`
+              : 'Barra e anilhas'}
+          </span>
+        </span>
+        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+      </Link>
+
       <SecaoSincronizacao />
 
       <Card titulo="Aplicativo">
