@@ -1,6 +1,6 @@
 # ADR-0029: Editor de ficha
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0030)
 - **Data:** 2026-12-02
 - **Decisores:** Claude (proposta, tarefa S2.2); aprovado pelo usuário
 - **Relacionadas:** ADR-0004, ADR-0007, ADR-0009, ADR-0010, ADR-0023, ADR-0025, ADR-0028

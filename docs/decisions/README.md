@@ -33,4 +33,5 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita |
 | [0027](0027-exercicios-personalizados.md) | Exercícios e variações personalizados | Aceita |
 | [0028](0028-semanas-e-dias-da-semana.md) | Semanas do programa e dias da semana | Aceita |
-| [0029](0029-editor-de-ficha.md) | Editor de ficha | Aceita |
+| [0029](0029-editor-de-ficha.md) | Editor de ficha | Aceita (alterada por ADR-0030) |
+| [0030](0030-prescricao-por-exercicio.md) | Prescrição por exercício | Aceita |
