@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { cx } from '../ui/cx'
 import {
   IconeAjustes,
@@ -16,11 +16,26 @@ import {
 
 type Icone = ComponentType<SVGProps<SVGSVGElement>>
 
-type Item = { para: string; rotulo: string; icone: Icone; iconeAtivo: Icone; destaque?: boolean }
+type Item = {
+  para: string
+  rotulo: string
+  icone: Icone
+  iconeAtivo: Icone
+  destaque?: boolean
+  /** Outras rotas em que a aba também fica ativa. */
+  tambem?: string[]
+}
 
 /** Treinar fica no centro, em destaque (ADR-0021). */
 const itens: Item[] = [
-  { para: '/fichas', rotulo: 'Fichas', icone: IconeFichas, iconeAtivo: IconeFichasAtivo },
+  {
+    para: '/fichas',
+    rotulo: 'Fichas',
+    icone: IconeFichas,
+    iconeAtivo: IconeFichasAtivo,
+    // A biblioteca de exercícios fica dentro de Fichas (ADR-0025).
+    tambem: ['/exercicios'],
+  },
   {
     para: '/historico',
     rotulo: 'Histórico',
@@ -48,13 +63,17 @@ const itens: Item[] = [
  * A aba em destaque é um círculo ouro que sobe acima da barra (ADR-0021).
  */
 export function NavInferior() {
+  const { pathname } = useLocation()
+  const ativaPorOutraRota = (tambem?: string[]) =>
+    tambem?.some((r) => pathname === r || pathname.startsWith(`${r}/`)) ?? false
+
   return (
     <nav
       aria-label="Principal"
       className="border-t border-borda bg-fundo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <ul className="grid grid-cols-5">
-        {itens.map(({ para, rotulo, icone: Icone, iconeAtivo: IconeAtivo, destaque }) => (
+        {itens.map(({ para, rotulo, icone: Icone, iconeAtivo: IconeAtivo, destaque, tambem }) => (
           <li key={para}>
             <NavLink
               to={para}
@@ -64,12 +83,13 @@ export function NavInferior() {
               className={({ isActive }) =>
                 cx(
                   'flex min-h-14 items-center justify-center',
-                  isActive ? 'text-ouro' : 'text-texto-2',
+                  isActive || ativaPorOutraRota(tambem) ? 'text-ouro' : 'text-texto-2',
                 )
               }
             >
-              {({ isActive }) =>
-                destaque ? (
+              {({ isActive: ativaNaRota }) => {
+                const isActive = ativaNaRota || ativaPorOutraRota(tambem)
+                return destaque ? (
                   <span className="-mt-6 flex size-14 items-center justify-center rounded-full bg-ouro text-fundo shadow-lg shadow-black/40 ring-4 ring-fundo transition-colors active:bg-ouro-pressionado">
                     {isActive ? (
                       <IconeAtivo aria-hidden width={28} height={28} />
@@ -91,7 +111,7 @@ export function NavInferior() {
                     )}
                   </span>
                 )
-              }
+              }}
             </NavLink>
           </li>
         ))}

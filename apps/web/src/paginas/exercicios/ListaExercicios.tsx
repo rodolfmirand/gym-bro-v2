@@ -1,0 +1,117 @@
+import { GrupoMuscular, rotuloGrupoMuscular } from '@gymbro/shared'
+import { useMemo } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Pagina } from '../../layout/Pagina'
+import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
+import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
+import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
+import { IconeBusca, IconeExercicios, IconeLimpar, IconeVoltar } from '../../ui/icones'
+import { filtrarExercicios } from './busca'
+import { caminhoGrupo, useExercicios } from './dados'
+import { ListaDeExercicios } from './ItemExercicio'
+
+const grupos = Object.keys(rotuloGrupoMuscular) as GrupoMuscular[]
+
+/**
+ * Biblioteca de exercícios (S1.4, ADR-0025): grade de grupos musculares com ícone; a busca por nome procura em
+ * todos os grupos.
+ */
+export function ListaExercicios() {
+  const navegar = useNavigate()
+  const [parametros, setParametros] = useSearchParams()
+  const texto = parametros.get('q') ?? ''
+  const exercicios = useExercicios()
+
+  const contagem = useMemo(() => {
+    const visiveis = exercicios
+      ? filtrarExercicios(exercicios, { texto: '', grupo: null, equipamento: null })
+      : []
+    const porGrupo = new Map<GrupoMuscular, number>()
+    for (const e of visiveis)
+      for (const m of e.musculosPrimarios) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
+    return porGrupo
+  }, [exercicios])
+
+  const resultado = useMemo(
+    () =>
+      exercicios && texto.trim()
+        ? filtrarExercicios(exercicios, { texto, grupo: null, equipamento: null })
+        : [],
+    [exercicios, texto],
+  )
+
+  // A busca fica no endereço: voltar do detalhe mantém o que foi digitado.
+  const buscar = (valor: string) => setParametros(valor ? { q: valor } : {}, { replace: true })
+
+  return (
+    <Pagina
+      titulo="Exercícios"
+      voltar={
+        <BotaoIcone
+          icone={IconeVoltar}
+          rotulo="Voltar para Fichas"
+          onClick={() => navegar('/fichas')}
+        />
+      }
+    >
+      <div className="relative">
+        <label htmlFor="busca-exercicio" className="sr-only">
+          Buscar exercício
+        </label>
+        <IconeBusca
+          aria-hidden
+          width={20}
+          height={20}
+          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-texto-2"
+        />
+        <input
+          id="busca-exercicio"
+          type="search"
+          inputMode="search"
+          autoComplete="off"
+          placeholder="Buscar exercício"
+          value={texto}
+          onChange={(e) => buscar(e.target.value)}
+          className="h-12 w-full rounded-xl border border-borda bg-superficie pr-12 pl-12 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        />
+        {texto && (
+          <button
+            type="button"
+            aria-label="Limpar busca"
+            onClick={() => buscar('')}
+            className="absolute top-0 right-0 flex size-12 items-center justify-center text-texto-2"
+          >
+            <IconeLimpar aria-hidden width={20} height={20} />
+          </button>
+        )}
+      </div>
+
+      {exercicios === undefined ? null : texto.trim() ? (
+        resultado.length === 0 ? (
+          <EstadoVazio
+            icone={IconeExercicios}
+            titulo="Nenhum exercício encontrado"
+            texto="Tente outro nome ou escolha um grupo muscular."
+          />
+        ) : (
+          <ListaDeExercicios exercicios={resultado} todos={exercicios} />
+        )
+      ) : (
+        <ul aria-label="Grupos musculares" className="grid grid-cols-3 gap-2">
+          {grupos.map((g) => (
+            <li key={g}>
+              <Link
+                to={caminhoGrupo(g)}
+                className="flex h-full flex-col items-center gap-1 rounded-2xl border border-borda bg-superficie px-2 pt-3 pb-2.5 text-center active:bg-superficie-alta"
+              >
+                <IconeMusculo grupo={g} tamanho={64} />
+                <span className="text-sm leading-tight font-medium">{rotuloGrupoMuscular[g]}</span>
+                <span className="numeros text-xs text-texto-2">{contagem.get(g) ?? 0}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Pagina>
+  )
+}

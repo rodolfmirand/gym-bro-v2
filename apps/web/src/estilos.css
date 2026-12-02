@@ -38,6 +38,11 @@
     outline-offset: 2px;
   }
 
+  /* Ícones de traço fino (Iconoven, 1,5) com o peso visual do Phosphor bold (ADR-0026). */
+  .traco-forte [stroke-width] {
+    stroke-width: 2;
+  }
+
   /* Números alinhados em cargas, reps e tempos. */
   .numeros {
     font-variant-numeric: tabular-nums;
