@@ -28,7 +28,7 @@
   - Modo de carga do exercício na ficha: total, por lado ou unilateral (ADR-0024).
   - **Pronto quando:** a ficha mostra a prescrição de forma legível, ex.: "Agachamento · 1 × 3 @ 8 + 3 × 5 a 80%".
 
-- [ ] **S2.4 — Regra de progressão** · `P` · ADR-0007
+- [x] **S2.4 — Regra de progressão** · `P` · ADR-0007, ADR-0031
   - Escolher a regra por exercício: progressão dupla, RPE alvo ou % do 1RM, com os parâmetros
     (faixa de reps, incremento em kg).
   - Só configuração; o cálculo da sugestão entra na Sprint 4.
