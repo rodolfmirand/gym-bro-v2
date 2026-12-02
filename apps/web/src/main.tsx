@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import './estilos.css'
+import { semearBiblioteca } from './dados/semente'
 import { pedirArmazenamentoPersistente } from './pwa/armazenamento'
 import { roteador } from './rotas'
 
@@ -23,3 +24,6 @@ if (import.meta.env.DEV) {
 
 // Primeira abertura: pede armazenamento persistente para os dados locais (ADR-0005).
 void pedirArmazenamentoPersistente()
+
+// Grava ou atualiza a biblioteca de exercícios no banco local (S1.3).
+semearBiblioteca().catch((erro: unknown) => console.error('Falha ao gravar a biblioteca', erro))
