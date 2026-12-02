@@ -50,10 +50,7 @@ export function Stepper({
         >
           <IconeMenos aria-hidden width={24} height={24} />
         </button>
-        <output
-          aria-live="polite"
-          className="numeros flex-1 text-center text-2xl font-bold"
-        >
+        <output aria-live="polite" className="numeros flex-1 text-center text-2xl font-bold">
           {formatarNumero(valor, casas)}
           {unidade && <span className="ml-1 text-base font-medium text-texto-2">{unidade}</span>}
         </output>

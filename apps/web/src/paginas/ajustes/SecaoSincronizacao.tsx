@@ -13,13 +13,17 @@ import {
   IconeSincronizado,
 } from '../../ui/icones'
 
-type Estado = { tipo: 'ocioso' } | { tipo: 'testando' } | { tipo: 'resultado'; resultado: ResultadoTeste }
+type Estado =
+  { tipo: 'ocioso' } | { tipo: 'testando' } | { tipo: 'resultado'; resultado: ResultadoTeste }
 
 const mensagens: Record<ResultadoTeste['estado'], { texto: string; ok: boolean }> = {
   conectado: { texto: 'Conectado. A sincronização vai usar esta chave.', ok: true },
   chave_invalida: { texto: 'Chave inválida. Confira e tente de novo.', ok: false },
   servidor_sem_chave: { texto: 'O servidor ainda não tem uma chave configurada.', ok: false },
-  sem_conexao: { texto: 'Sem conexão com o servidor. A chave foi salva e será testada depois.', ok: false },
+  sem_conexao: {
+    texto: 'Sem conexão com o servidor. A chave foi salva e será testada depois.',
+    ok: false,
+  },
   erro: { texto: 'Não foi possível testar a chave.', ok: false },
 }
 
@@ -47,7 +51,13 @@ export function SecaoSincronizacao() {
 
   const resultado = estado.tipo === 'resultado' ? estado.resultado : null
   const msg = resultado ? mensagens[resultado.estado] : null
-  const IconeResultado = !msg ? null : msg.ok ? IconeSincronizado : resultado?.estado === 'sem_conexao' ? IconeOffline : IconeAviso
+  const IconeResultado = !msg
+    ? null
+    : msg.ok
+      ? IconeSincronizado
+      : resultado?.estado === 'sem_conexao'
+        ? IconeOffline
+        : IconeAviso
 
   return (
     <Card titulo="Sincronização">
@@ -84,7 +94,10 @@ export function SecaoSincronizacao() {
         {msg && IconeResultado && (
           <p
             role="status"
-            className={cx('flex items-start gap-2 text-sm', msg.ok ? 'text-sucesso' : 'text-alerta')}
+            className={cx(
+              'flex items-start gap-2 text-sm',
+              msg.ok ? 'text-sucesso' : 'text-alerta',
+            )}
           >
             <IconeResultado aria-hidden width={20} height={20} className="mt-px shrink-0" />
             <span>

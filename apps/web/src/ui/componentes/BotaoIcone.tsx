@@ -9,7 +9,14 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
 }
 
 /** Botão só com ícone: ícone de 24 px numa área de toque de 48 px (ADR-0016). */
-export function BotaoIcone({ icone: Icone, rotulo, destaque, className, type = 'button', ...resto }: Props) {
+export function BotaoIcone({
+  icone: Icone,
+  rotulo,
+  destaque,
+  className,
+  type = 'button',
+  ...resto
+}: Props) {
   return (
     <button
       type={type}

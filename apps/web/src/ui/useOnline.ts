@@ -11,5 +11,9 @@ function inscrever(aviso: () => void) {
 
 /** `true` quando o navegador acha que há conexão. */
 export function useOnline(): boolean {
-  return useSyncExternalStore(inscrever, () => navigator.onLine, () => true)
+  return useSyncExternalStore(
+    inscrever,
+    () => navigator.onLine,
+    () => true,
+  )
 }

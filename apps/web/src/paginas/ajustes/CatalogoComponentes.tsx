@@ -78,7 +78,11 @@ export function CatalogoComponentes() {
         <Botao variante="secundario" larguraTotal onClick={() => setFolhaAberta(true)}>
           Abrir folha
         </Botao>
-        <FolhaInferior aberta={folhaAberta} onFechar={() => setFolhaAberta(false)} titulo="Calculadora de anilhas">
+        <FolhaInferior
+          aberta={folhaAberta}
+          onFechar={() => setFolhaAberta(false)}
+          titulo="Calculadora de anilhas"
+        >
           <p className="text-texto-2">Conteúdo da folha. Toque fora, use Esc ou o X para fechar.</p>
           <Botao larguraTotal onClick={() => setFolhaAberta(false)}>
             Entendi
@@ -96,7 +100,12 @@ export function CatalogoComponentes() {
                 key={nome}
                 className="flex flex-col items-center gap-1 rounded-xl bg-superficie-alta p-2 text-center text-[10px] leading-tight text-texto-2"
               >
-                <I aria-hidden width={24} height={24} className={ativo ? 'text-ouro' : 'text-texto'} />
+                <I
+                  aria-hidden
+                  width={24}
+                  height={24}
+                  className={ativo ? 'text-ouro' : 'text-texto'}
+                />
                 <span className="break-all">{nome.replace(/^Icone/, '')}</span>
               </li>
             )

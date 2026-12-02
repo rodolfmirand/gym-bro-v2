@@ -22,7 +22,10 @@ export function AvisoAtualizacao() {
 
   if (temAtualizacao) {
     return (
-      <div role="status" className="flex items-center gap-3 rounded-2xl border border-ouro/40 bg-superficie p-3">
+      <div
+        role="status"
+        className="flex items-center gap-3 rounded-2xl border border-ouro/40 bg-superficie p-3"
+      >
         <IconeAtualizar aria-hidden width={24} height={24} className="shrink-0 text-ouro" />
         <p className="flex-1 text-sm">Nova versão disponível.</p>
         <Botao onClick={() => updateServiceWorker(true)}>Atualizar</Botao>
@@ -32,7 +35,10 @@ export function AvisoAtualizacao() {
 
   if (prontoOffline) {
     return (
-      <div role="status" className="flex items-center gap-3 rounded-2xl border border-borda bg-superficie p-3">
+      <div
+        role="status"
+        className="flex items-center gap-3 rounded-2xl border border-borda bg-superficie p-3"
+      >
         <IconeConfirmar aria-hidden width={24} height={24} className="shrink-0 text-sucesso" />
         <p className="text-sm">Pronto para usar sem internet.</p>
       </div>

@@ -40,7 +40,9 @@ export async function testarConexao(chave: string): Promise<ResultadoTeste> {
     if (resposta.status === 503) return { estado: 'servidor_sem_chave' }
     if (!resposta.ok) return { estado: 'erro', detalhe: `HTTP ${resposta.status}` }
     const corpo = RespostaPing.safeParse(await resposta.json())
-    return corpo.success ? { estado: 'conectado' } : { estado: 'erro', detalhe: 'resposta inesperada' }
+    return corpo.success
+      ? { estado: 'conectado' }
+      : { estado: 'erro', detalhe: 'resposta inesperada' }
   } catch (e) {
     if (e instanceof DOMException && e.name === 'TimeoutError') {
       return { estado: 'erro', detalhe: 'o servidor demorou demais para responder' }
