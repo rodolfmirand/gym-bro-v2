@@ -1,8 +1,8 @@
 # ADR-0004: Stack tecnológica (API própria leve em vez de BaaS)
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-02
-- **Decisores:** Claude (proposta)
+- **Decisores:** Claude (proposta); Usuário (aceitou em 2026-12-02)
 - **Relacionadas:** ADR-0003, ADR-0005
 
 ## Contexto
@@ -14,9 +14,9 @@ tudo na Railway e até US$ 5/mês (ADR-0003). Essas restrições não fecham jun
 - **PocketBase** é leve, mas usa SQLite, não Postgres.
 - Nenhum BaaS resolve o requisito mais difícil, que é o offline-first com sincronização (ADR-0005).
 
-Esta proposta contraria o pedido original (BaaS) e por isso aguarda confirmação do usuário.
+Esta decisão substitui o pedido original (BaaS); o usuário aceitou a troca.
 
-## Decisão (proposta)
+## Decisão
 
 Um único serviço de aplicação na Railway + o Postgres da Railway.
 
@@ -43,7 +43,3 @@ A suspensão por inatividade (*serverless*) da Railway fica ligada no serviço d
 
 - Positivas: custo estimado de US$ 3–5/mês de uso, coberto pela franquia do plano Hobby; controle total do sync.
 - Negativas: não há painel administrativo pronto; o CRUD e o sync são código nosso.
-
-## Pendências
-
-- Confirmação do usuário para trocar BaaS por API própria.
