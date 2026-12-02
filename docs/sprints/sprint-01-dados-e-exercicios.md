@@ -25,7 +25,7 @@
   - Toda escrita atualiza `updatedAt` e entra na fila de sync (a fila só é enviada na Sprint 5).
   - **Pronto quando:** dados criados continuam lá depois de fechar o app e reabrir offline.
 
-- [ ] **S1.3 — Seed da biblioteca** · `G` · ADR-0007, ADR-0024
+- [x] **S1.3 — Seed da biblioteca** · `G` · ADR-0007, ADR-0024
   - Cerca de 100 exercícios em PT-BR, cobrindo musculação e os três levantamentos do powerlifting.
   - Variações ligadas ao exercício principal (ex.: supino pausado → supino reto).
   - Músculos primários e secundários e equipamento de cada um.
