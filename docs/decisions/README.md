@@ -19,3 +19,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0012](0012-adiar-o-mascote.md) | Adiar o mascote e focar no ícone | Aceita |
 | [0013](0013-icone-do-app.md) | Ícone do app a partir do logo da v1 | Aceita (alterada por ADR-0014) |
 | [0014](0014-cores-do-icone-amarelo.md) | Cores do ícone em amarelo (preto no amarelo + ouro no preto) | Aceita |
+| [0015](0015-organizar-em-sprints.md) | Organizar o trabalho em sprints | Aceita |

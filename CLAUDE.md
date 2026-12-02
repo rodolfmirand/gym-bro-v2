@@ -3,6 +3,13 @@
 PWA pessoal de treino de musculação e powerlifting, com o mascote GymBro (triceratops).
 Todo o conteúdo do projeto (código, comentários de domínio, docs, UI) é em **PT-BR**.
 
+## Planejamento (sprints)
+
+O trabalho segue as sprints em [`docs/sprints/`](docs/sprints/README.md) (ADR-0015).
+- Trabalhe na ordem das sprints e das tarefas; antes de começar uma tarefa, leia o arquivo da sprint e os ADRs citados nela.
+- Uma tarefa só é marcada `[x]` depois que o usuário aprova. Ao fechar a sprint, atualize o status no arquivo e na visão geral.
+- Tarefa nova ou mudança de escopo: atualize o arquivo da sprint ou o backlog (com ADR, se for uma decisão).
+
 ## Registro de decisões (obrigatório)
 
 Toda decisão de produto, técnica, de regra de negócio ou de design é registrada como **ADR**

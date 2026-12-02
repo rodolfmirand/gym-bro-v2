@@ -1,0 +1,43 @@
+# Sprint 3 — Execução do treino
+
+**Objetivo:** usar o app de verdade na academia: registrar séries rápido, com timer, aquecimento e anilhas.
+
+**Entrega:** um treino completo registrado no celular, offline, do início ao fim.
+
+**Status:** não iniciada
+
+## Tarefas
+
+- [ ] **S3.1 — Iniciar sessão** · `P`
+  - Começar o treino do dia do programa ativo, outro dia do programa ou um treino livre.
+  - Retomar uma sessão interrompida (app fechado no meio do treino).
+  - **Pronto quando:** fechar e reabrir o app no meio do treino volta para a mesma sessão.
+
+- [ ] **S3.2 — Tela de execução** · `G` · ADR-0010
+  - Exercícios da sessão com as séries prescritas; "última vez" visível em cada exercício.
+  - Concluir série com **um toque**, repetindo carga e reps planejadas ou da última vez.
+  - Steppers grandes de carga (kg) e reps; teclado numérico como alternativa.
+  - Adicionar, remover e reordenar séries e exercícios durante o treino; trocar por uma variação.
+  - **Pronto quando:** uma série é registrada com um toque e uma edição de carga leva no máximo dois.
+
+- [ ] **S3.3 — RPE, tipos de série e notas** · `M` · ADR-0007
+  - RPE de 6 a 10 com meio ponto, mostrando o RIR equivalente; RPE alvo ao lado do realizado.
+  - Tipo de série visível; aquecimento marcado à parte.
+  - Notas por série e por sessão.
+  - **Pronto quando:** RPE e tipo ficam salvos em cada série.
+
+- [ ] **S3.4 — Timer de descanso** · `G` · ADR-0008
+  - Inicia sozinho ao concluir uma série, com o tempo do exercício; ajustar ±15 s e pular.
+  - Calculado pelo horário de término; tela acesa (Wake Lock) durante o treino.
+  - No fim: vibração, som e notificação local. (A push do servidor fica na Sprint 6.)
+  - **Pronto quando:** o timer termina no horário certo mesmo depois de trocar de app e voltar.
+
+- [ ] **S3.5 — Aquecimento e anilhas** · `M` · ADR-0007
+  - Gerador de aquecimento: rampa até a carga de trabalho, com séries inseridas como aquecimento.
+  - Calculadora de anilhas: quais anilhas por lado, usando a barra e as anilhas de Ajustes.
+  - **Pronto quando:** tocar na carga mostra as anilhas por lado; o aquecimento é gerado em um toque.
+
+- [ ] **S3.6 — Finalizar sessão** · `M`
+  - Resumo: duração, séries, tonelagem, exercícios.
+  - Treino pulado no dia planejado fica registrado como pulado.
+  - **Pronto quando:** a sessão finalizada aparece salva e o programa avança para o próximo dia.
