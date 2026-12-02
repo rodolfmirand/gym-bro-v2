@@ -1,6 +1,6 @@
 # ADR-0013: Ícone do app a partir do logo da v1
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0014)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (forma: logo da v1; cor: variante A); Claude (formatos e enquadramento)
 - **Relacionadas:** ADR-0010, ADR-0012

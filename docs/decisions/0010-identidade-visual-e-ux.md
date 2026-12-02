@@ -17,17 +17,18 @@ estilo minimalista e clean em harmonia com o mascote, e gosta de verde escuro, v
 - Estilo minimalista e clean, harmônico com o mascote.
 - Alvos de toque grandes e fáceis de apertar; uso com uma mão.
 
-### Proposta de paleta (alinhada ao mascote v2, ver ADR-0011)
+### Proposta de paleta (alinhada ao ícone, ver ADR-0014)
 | Papel | Cor |
 |---|---|
 | Fundo | `#111111` |
-| Superfície (cards) | `#1C1C1C` |
-| Primário (ações, progresso, PR, XP) | verde-limão `#C6F432` |
-| Texto principal | creme `#F3FFCC` |
-| Alerta (erros, sarcasmo do mascote) | vermelho `#FF5A4E` |
+| Superfície (cards) | `#1D1A12` |
+| Primário (ações, progresso, PR) | amarelo ouro `#FFC21A` |
+| Texto principal | `#F5F0E6` |
+| Texto secundário | `#A89F8C` |
+| Alerta (erros) | vermelho `#FF5A4E` |
 
-O verde-limão fica entre o verde e o amarelo de que o usuário gosta; o vermelho entra só como alerta.
-A paleta v1 (verde floresta `#1F5C3A`, primário `#3FAE6A`, amarelo `#F2C94C`) foi descartada junto com o mascote v1.
+Histórico: a paleta v1 (verde floresta) caiu junto com o mascote v1; a paleta verde-limão `#C6F432`
+caiu quando o ícone mudou para amarelo (ADR-0014).
 
 ### Princípios de UX propostos
 - Concluir uma série com **um toque**, repetindo carga e reps da última vez.
@@ -41,5 +42,5 @@ A paleta v1 (verde floresta `#1F5C3A`, primário `#3FAE6A`, amarelo `#F2C94C`) f
 
 ## Pendências
 
-- Fundo `#111111` e primário verde-limão `#C6F432` ficaram confirmados pela escolha do ícone (variante A, ADR-0013).
-  Falta o usuário confirmar o resto: superfície, texto creme, vermelho de alerta e os princípios de UX.
+- Fundo `#111111` e primário ouro `#FFC21A` ficaram confirmados pela escolha do ícone (ADR-0014).
+  Falta o usuário confirmar o resto: superfície, textos, vermelho de alerta e os princípios de UX.
