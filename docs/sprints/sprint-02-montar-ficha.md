@@ -20,7 +20,7 @@
   - Duplicar a semana anterior.
   - **Pronto quando:** o usuário monta sua ficha real de segunda a sábado pelo celular.
 
-- [ ] **S2.3 — Prescrição por exercício** · `G` · ADR-0007, ADR-0024
+- [x] **S2.3 — Prescrição por exercício** · `G` · ADR-0007, ADR-0024, ADR-0030
   - Séries planejadas com tipo configurável (aquecimento, top set, back-off, AMRAP, drop set, rest-pause,
     myo-reps, cluster).
   - Alvo configurável por série: reps fixas ou faixa, carga fixa, RPE/RIR alvo ou % do 1RM.
