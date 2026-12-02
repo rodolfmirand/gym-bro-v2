@@ -4,9 +4,14 @@
 
 **Entrega:** aba de exercícios com busca, filtros, variações e exercícios personalizados, funcionando offline.
 
-**Status:** não iniciada
+**Status:** em andamento
 
 ## Tarefas
+
+- [x] **S1.0 — Navegação com Treinar no centro** · `P` · ADR-0021, ADR-0022
+  - Pedido depois do teste da Sprint 0: a aba principal (Treinar) fica no meio da barra inferior, em destaque.
+  - Abas só com ícone, sem texto (ADR-0022).
+  - **Pronto quando:** no celular, Treinar aparece no centro, maior e em ouro, e as abas mostram só os ícones.
 
 - [ ] **S1.1 — Modelo de dados** · `G` · ADR-0005, ADR-0007
   - Schemas Zod em `packages/shared` para: grupo muscular, exercício, variação, programa, dia de treino,

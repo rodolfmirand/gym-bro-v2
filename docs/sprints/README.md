@@ -5,16 +5,16 @@ Não há prazo fixo por sprint (ADR-0002: sem prazo definido); a sprint acaba qu
 
 ## Visão geral
 
-| Sprint | Objetivo | Entrega | Fase |
-|---|---|---|---|
-| [0](sprint-00-fundacao.md) | Fundação e deploy | App vazio instalável no Android, servido pela Railway | MVP |
-| [1](sprint-01-dados-e-exercicios.md) | Modelo de dados e biblioteca de exercícios | Biblioteca navegável com exercícios e variações | MVP |
-| [2](sprint-02-montar-ficha.md) | Montar ficha de treino | Criar e editar programas do zero ou a partir de modelos | MVP |
-| [3](sprint-03-execucao-do-treino.md) | Execução do treino | Treinar de verdade na academia, com timer e aquecimento | MVP |
-| [4](sprint-04-calculos-e-progresso.md) | Cálculos, histórico e progresso | PRs, sugestão de carga, histórico e gráficos | MVP |
-| [5](sprint-05-sincronizacao.md) | Sincronização entre dispositivos | Mesmos dados no celular e no navegador | MVP |
-| [6](sprint-06-lancamento-mvp.md) | Polimento e lançamento do MVP | MVP fechado, testado em uso real | MVP |
-| [Backlog](backlog.md) | Pós-MVP (fases 2 e 3) | — | 2 e 3 |
+| Sprint | Objetivo | Entrega | Fase | Status |
+|---|---|---|---|---|
+| [0](sprint-00-fundacao.md) | Fundação e deploy | App vazio instalável no Android, servido pela Railway | MVP | Concluída |
+| [1](sprint-01-dados-e-exercicios.md) | Modelo de dados e biblioteca de exercícios | Biblioteca navegável com exercícios e variações | MVP | Em andamento |
+| [2](sprint-02-montar-ficha.md) | Montar ficha de treino | Criar e editar programas do zero ou a partir de modelos | MVP | Não iniciada |
+| [3](sprint-03-execucao-do-treino.md) | Execução do treino | Treinar de verdade na academia, com timer e aquecimento | MVP | Não iniciada |
+| [4](sprint-04-calculos-e-progresso.md) | Cálculos, histórico e progresso | PRs, sugestão de carga, histórico e gráficos | MVP | Não iniciada |
+| [5](sprint-05-sincronizacao.md) | Sincronização entre dispositivos | Mesmos dados no celular e no navegador | MVP | Não iniciada |
+| [6](sprint-06-lancamento-mvp.md) | Polimento e lançamento do MVP | MVP fechado, testado em uso real | MVP | Não iniciada |
+| [Backlog](backlog.md) | Pós-MVP (fases 2 e 3) | — | 2 e 3 | — |
 
 A ordem segue a prioridade do ADR-0009: montar ficha é essencial, então entra logo depois da fundação.
 A sincronização vem depois do treino funcionar porque o app é local-first (ADR-0005): até lá os dados ficam
