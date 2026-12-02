@@ -22,5 +22,6 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0015](0015-organizar-em-sprints.md) | Organizar o trabalho em sprints | Aceita |
 | [0016](0016-biblioteca-de-icones.md) | Biblioteca de ícones: Phosphor (bold + fill) via Iconify no build | Aceita |
 | [0017](0017-zod-mini-nos-schemas-compartilhados.md) | Zod Mini nos schemas compartilhados | Aceita |
-| [0018](0018-deploy-com-dockerfile-e-painel-da-railway.md) | Deploy com Dockerfile e configuração no painel da Railway | Aceita |
+| [0018](0018-deploy-com-dockerfile-e-painel-da-railway.md) | Deploy com Dockerfile e configuração no painel da Railway | Aceita (alterada por ADR-0020) |
 | [0019](0019-padrao-de-commits.md) | Padrão de commits (Conventional Commits, escopo, inglês, sem co-autor) | Aceita |
+| [0020](0020-deploy-pela-cli-sem-github.md) | Deploy pela CLI da Railway, sem conectar o GitHub | Aceita |

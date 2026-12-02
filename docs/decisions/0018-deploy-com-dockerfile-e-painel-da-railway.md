@@ -1,6 +1,6 @@
 # ADR-0018: Deploy com Dockerfile e configuração no painel da Railway
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0020)
 - **Data:** 2026-12-02
 - **Decisores:** Claude (delegado)
 - **Relacionadas:** ADR-0003, ADR-0004, ADR-0006
