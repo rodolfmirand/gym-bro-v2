@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/* Paleta e tipografia (ADR-0010, ADR-0014). Só dark mode. */
+@theme {
+  --color-fundo: #111111;
+  --color-superficie: #1d1a12;
+  --color-superficie-alta: #2a2519;
+  --color-borda: #3a3426;
+  --color-ouro: #ffc21a;
+  --color-ouro-pressionado: #e6ad0f;
+  --color-texto: #f5f0e6;
+  --color-texto-2: #a89f8c;
+  --color-alerta: #ff5a4e;
+  --color-sucesso: #5fd38a;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-fundo);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-fundo);
+    color: var(--color-texto);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ouro);
+    outline-offset: 2px;
+  }
+
+  /* Números alinhados em cargas, reps e tempos. */
+  .numeros {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Folha inferior (bottom sheet) baseada em <dialog>. */
+dialog.folha-inferior {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 32rem;
+  max-height: 90dvh;
+  padding: 0;
+  border: none;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+dialog.folha-inferior[open] {
+  animation: folha-sobe 180ms ease-out;
+}
+
+dialog.folha-inferior::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+@keyframes folha-sobe {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.folha-inferior[open] {
+    animation: none;
+  }
+}
