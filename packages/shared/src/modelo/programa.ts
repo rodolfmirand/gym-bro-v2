@@ -1,27 +1,49 @@
 import * as z from 'zod/mini'
-import { ModoCarga, RegraProgressao, Rpe, TipoSerie } from './catalogos'
-import { camposRegistro, Id, Kg } from './registro'
+import { DiaSemana, ModoCarga, RegraProgressao, Rpe, TipoSerie } from './catalogos'
+import { camposRegistro, Id, Instante, Kg } from './registro'
 
-/** Programa de treino (o que a aba Fichas lista). Só um fica ativo por vez (ADR-0023). */
+/**
+ * Programa de treino (o que a aba Fichas lista). Só um fica ativo por vez (ADR-0023).
+ * Estrutura: programa → semanas → dias → exercícios prescritos (ADR-0028).
+ */
 export const Programa = z.object({
   ...camposRegistro,
   nome: z.string().check(z.trim(), z.minLength(1), z.maxLength(80)),
   descricao: z.string().check(z.maxLength(500)),
   ativo: z.boolean(),
-  /** Semanas do mesociclo; `null` quando o programa não tem duração fixa. */
-  semanasMesociclo: z.nullable(z.int().check(z.gte(1), z.lte(52))),
-  /** Deload programado a cada N semanas (ADR-0007); `null` sem deload programado. */
-  deloadACadaSemanas: z.nullable(z.int().check(z.gte(2), z.lte(52))),
+  /**
+   * Início do programa, para saber a semana atual (ADR-0028); preenchido ao ativar. Depois da última semana o
+   * ciclo recomeça na semana 1.
+   */
+  inicioEm: z.nullable(Instante),
   /** Modelo sugerido que deu origem ao programa, se houver (ex.: `modelo:5-3-1`). */
   modeloOrigem: z.nullable(z.string().check(z.maxLength(64))),
 })
 export type Programa = z.infer<typeof Programa>
 
-/** Dia de treino de um programa (ex.: "Treino A — Peito e tríceps"), na ordem de rodízio. */
+/**
+ * Semana de um programa (mesociclo), com os próprios dias e exercícios (ADR-0028): a semana 3 pode ter mais carga
+ * que a 1; a de deload, menos séries.
+ */
+export const SemanaPrograma = z.object({
+  ...camposRegistro,
+  programaId: Id,
+  /** 0 = semana 1. */
+  ordem: z.int().check(z.gte(0), z.lte(51)),
+  /** Deload programado nesta semana (ADR-0007). */
+  deload: z.boolean(),
+})
+export type SemanaPrograma = z.infer<typeof SemanaPrograma>
+
+/** Dia de treino de uma semana do programa (ex.: "Treino A — Peito e tríceps"). */
 export const DiaTreino = z.object({
   ...camposRegistro,
   programaId: Id,
+  semanaId: Id,
   nome: z.string().check(z.trim(), z.minLength(1), z.maxLength(80)),
+  /** Dia da semana em que é feito; `null` para quem treina em rodízio sem dia fixo (ADR-0028). */
+  diaSemana: z.nullable(DiaSemana),
+  /** Ordem dentro da semana (rodízio, ou desempate de dois treinos no mesmo dia). */
   ordem: z.int().check(z.gte(0)),
 })
 export type DiaTreino = z.infer<typeof DiaTreino>
@@ -58,3 +80,32 @@ export const ExercicioPrescrito = z.object({
   notas: z.string().check(z.maxLength(500)),
 })
 export type ExercicioPrescrito = z.infer<typeof ExercicioPrescrito>
+
+const DIA_MS = 24 * 60 * 60 * 1000
+
+/** Meia-noite da segunda-feira da semana de `instante`, no fuso do aparelho. */
+function inicioDaSemana(instante: number): Date {
+  const data = new Date(instante)
+  data.setHours(0, 0, 0, 0)
+  // getDay: 0 = domingo; a semana começa na segunda (ADR-0028).
+  data.setDate(data.getDate() - ((data.getDay() + 6) % 7))
+  return data
+}
+
+/**
+ * Índice (0 = semana 1) da semana atual do programa (ADR-0028). A semana vira na segunda-feira; depois da última
+ * semana o ciclo recomeça. Sem `inicioEm` (programa nunca ativado), é a semana 1.
+ */
+export function indiceSemanaAtual(
+  inicioEm: number | null,
+  totalSemanas: number,
+  agora: number = Date.now(),
+): number {
+  if (inicioEm === null || totalSemanas <= 0) return 0
+  // Arredonda porque a troca de horário de verão deixa um dia com 23 ou 25 horas.
+  const dias = Math.round(
+    (inicioDaSemana(agora).getTime() - inicioDaSemana(inicioEm).getTime()) / DIA_MS,
+  )
+  const semanas = Math.floor(dias / 7)
+  return ((semanas % totalSemanas) + totalSemanas) % totalSemanas
+}

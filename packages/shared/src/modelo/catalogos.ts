@@ -120,3 +120,33 @@ export type RegraProgressao = z.infer<typeof RegraProgressao>
 /** RPE de 6 a 10, com meio ponto (ADR-0007). RIR = 10 − RPE. */
 export const Rpe = z.number().check(z.gte(6), z.lte(10), z.multipleOf(0.5))
 export type Rpe = z.infer<typeof Rpe>
+
+/** Dias da semana, começando na segunda (ADR-0028). */
+export const DiaSemana = z.enum(['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'])
+export type DiaSemana = z.infer<typeof DiaSemana>
+
+export const rotuloDiaSemana: Record<DiaSemana, string> = {
+  seg: 'Segunda',
+  ter: 'Terça',
+  qua: 'Quarta',
+  qui: 'Quinta',
+  sex: 'Sexta',
+  sab: 'Sábado',
+  dom: 'Domingo',
+}
+
+export const rotuloCurtoDiaSemana: Record<DiaSemana, string> = {
+  seg: 'Seg',
+  ter: 'Ter',
+  qua: 'Qua',
+  qui: 'Qui',
+  sex: 'Sex',
+  sab: 'Sáb',
+  dom: 'Dom',
+}
+
+/** Dia da semana de uma data (no fuso do aparelho). */
+export function diaSemanaDe(data: Date): DiaSemana {
+  const ordem: DiaSemana[] = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab']
+  return ordem[data.getDay()] ?? 'seg'
+}
