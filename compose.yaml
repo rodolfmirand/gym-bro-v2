@@ -1,0 +1,15 @@
+# Só para desenvolvimento local: Postgres na porta 5433 (para não colidir com um Postgres já instalado).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gymbro
+      POSTGRES_PASSWORD: gymbro
+      POSTGRES_DB: gymbro
+    ports:
+      - '5433:5432'
+    volumes:
+      - gymbro-pg:/var/lib/postgresql/data
+
+volumes:
+  gymbro-pg:
