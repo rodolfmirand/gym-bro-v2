@@ -41,5 +41,5 @@ A paleta v1 (verde floresta `#1F5C3A`, primário `#3FAE6A`, amarelo `#F2C94C`) f
 
 ## Pendências
 
-- A paleta v2 foi pensada para o mascote, que foi adiado (ADR-0012). A paleta do app será definida
-  junto com a combinação de cores do ícone (ADR-0013).
+- Fundo `#111111` e primário verde-limão `#C6F432` ficaram confirmados pela escolha do ícone (variante A, ADR-0013).
+  Falta o usuário confirmar o resto: superfície, texto creme, vermelho de alerta e os princípios de UX.

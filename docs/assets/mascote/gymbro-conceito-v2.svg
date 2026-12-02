@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="370" viewBox="0 0 680 370" role="img">
+<title>Conceito do mascote GymBro (v2, estilo adesivo)</title>
+<desc>Cabeça de triceratops em estilo adesivo, com traço preto grosso, borda branca, gola verde-limão, rosto creme, chifres brancos e óculos redondos, em três estados: de boa, hype e julgando você. Abaixo, a paleta.</desc>
+<defs>
+<g id="sil">
+<polygon points="13.6,32 8.4,22 19.7,21.5" fill="#C6F432"/><polygon points="25.5,15.7 26,4.4 36,9.6" fill="#C6F432"/><polygon points="43.9,7.5 50,-2 56.1,7.5" fill="#C6F432"/><polygon points="64,9.6 74,4.4 74.5,15.7" fill="#C6F432"/><polygon points="80.3,21.5 91.6,22 86.4,32" fill="#C6F432"/><polygon points="11.5,39.9 2,46 11.5,52.1" fill="#C6F432"/><polygon points="88.5,39.9 98,46 88.5,52.1" fill="#C6F432"/>
+<circle cx="50" cy="46" r="40" fill="#C6F432"/>
+<path d="M37 39 Q22 32 21 14 Q33 25 45 34 Z" fill="#FFFFFF"/><path d="M63 39 Q78 32 79 14 Q67 25 55 34 Z" fill="#FFFFFF"/>
+<path d="M27 30 L33 26.5 M24.5 23.5 L28.5 21" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="round"/><path d="M73 30 L67 26.5 M75.5 23.5 L71.5 21" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="round"/>
+<ellipse cx="50" cy="56" rx="26" ry="24" fill="#F3FFCC"/>
+<ellipse cx="50" cy="67" rx="15" ry="10" fill="#C6F432"/>
+<path d="M50 51 L46 60 L54 60 Z" fill="#FFFFFF"/>
+</g>
+<g id="face">
+<circle cx="46" cy="64" r="1.1" fill="#111111"/><circle cx="54" cy="64" r="1.1" fill="#111111"/>
+<circle cx="41" cy="48" r="7" fill="none" stroke="#111111" stroke-width="2"/><circle cx="59" cy="48" r="7" fill="none" stroke="#111111" stroke-width="2"/><line x1="48" y1="47" x2="52" y2="47" stroke="#111111" stroke-width="2"/>
+</g>
+</defs>
+<rect width="680" height="370" fill="#111111"/>
+<g id="estado-de-boa" transform="translate(45 25) scale(1.8)">
+<use href="#sil" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/><use href="#sil" stroke="#111111" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="41" cy="49" r="2.6" fill="#111111"/><circle cx="59" cy="49" r="2.6" fill="#111111"/><circle cx="42" cy="48" r="0.9" fill="#FFFFFF"/><circle cx="60" cy="48" r="0.9" fill="#FFFFFF"/>
+<use href="#face"/>
+<path d="M44 70.5 Q50 75 56 70.5" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g id="estado-hype" transform="translate(250 25) scale(1.8)">
+<use href="#sil" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/><use href="#sil" stroke="#111111" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M37.5 50 Q41 45 44.5 50" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/><path d="M55.5 50 Q59 45 62.5 50" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+<use href="#face"/>
+<path d="M43 68 Q50 79 57 68 Z" fill="#111111" stroke="#111111" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M-4 9 L-2.5 12.5 L1 14 L-2.5 15.5 L-4 19 L-5.5 15.5 L-9 14 L-5.5 12.5 Z" fill="#C6F432" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M104 5 L105.5 8.5 L109 10 L105.5 11.5 L104 15 L102.5 11.5 L99 10 L102.5 8.5 Z" fill="#C6F432" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M98 72 L99.3 75 L102 76 L99.3 77 L98 80 L96.7 77 L94 76 L96.7 75 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+<g id="estado-julgando" transform="translate(455 25) scale(1.8)">
+<use href="#sil" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/><use href="#sil" stroke="#111111" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="41" cy="50.5" r="2.3" fill="#111111"/><circle cx="59" cy="50.5" r="2.3" fill="#111111"/>
+<line x1="35" y1="47.5" x2="47" y2="47.5" stroke="#111111" stroke-width="2.2" stroke-linecap="round"/><line x1="53" y1="47.5" x2="65" y2="47.5" stroke="#111111" stroke-width="2.2" stroke-linecap="round"/>
+<use href="#face"/>
+<path d="M53 37.5 Q59 34 65 37" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+<path d="M45 71.5 Q52 72.5 56 67.5" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g font-family="system-ui, sans-serif" text-anchor="middle">
+<text x="135" y="240" font-size="14" font-weight="500" fill="#F3FFCC">De boa</text>
+<text x="135" y="258" font-size="12" fill="#9AA58A">Dicas e descanso</text>
+<text x="340" y="240" font-size="14" font-weight="500" fill="#F3FFCC">Hype</text>
+<text x="340" y="258" font-size="12" fill="#9AA58A">Recorde e level up</text>
+<text x="545" y="240" font-size="14" font-weight="500" fill="#F3FFCC">Julgando você</text>
+<text x="545" y="258" font-size="12" fill="#9AA58A">Pulou treino</text>
+<circle cx="175" cy="300" r="14" fill="#111111" stroke="#FFFFFF" stroke-width="2"/><text x="175" y="332" font-size="12" fill="#9AA58A">Tinta #111111</text>
+<circle cx="295" cy="300" r="14" fill="#C6F432" stroke="#111111" stroke-width="2"/><text x="295" y="332" font-size="12" fill="#9AA58A">Limão #C6F432</text>
+<circle cx="415" cy="300" r="14" fill="#F3FFCC" stroke="#111111" stroke-width="2"/><text x="415" y="332" font-size="12" fill="#9AA58A">Creme #F3FFCC</text>
+<circle cx="535" cy="300" r="14" fill="#FFFFFF" stroke="#111111" stroke-width="2"/><text x="535" y="332" font-size="12" fill="#9AA58A">Branco</text>
+</g>
+</svg>
