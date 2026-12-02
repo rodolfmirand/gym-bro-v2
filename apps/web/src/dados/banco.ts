@@ -83,6 +83,17 @@ export class BancoGymBro extends Dexie {
       semanasPrograma: 'id, updatedAt, programaId',
       diasTreino: 'id, updatedAt, programaId, semanaId',
     })
+    // Incremento da progressão (ADR-0031): vazio = padrão do equipamento. Não muda índices.
+    this.version(3)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('exerciciosPrescritos')
+          .toCollection()
+          .modify((p: { incrementoKg?: number | null }) => {
+            if (p.incrementoKg === undefined) p.incrementoKg = null
+          }),
+      )
   }
 }
 

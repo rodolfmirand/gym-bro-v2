@@ -378,6 +378,7 @@ export function adicionarExercicios(diaId: string, exercicios: Exercicio[]): Pro
         descansoSegundos: PRESCRICAO_INICIAL.descansoSegundos,
         modoCarga: exercicio.modoCargaPadrao,
         regraProgressao: 'dupla',
+        incrementoKg: null,
         series: Array.from({ length: PRESCRICAO_INICIAL.series }, () => ({
           tipo: 'trabalho' as const,
           repsMin: PRESCRICAO_INICIAL.repsMin,
@@ -494,7 +495,10 @@ export function copiarDiaParaSemanas(diaId: string, semanaIds: string[]): Promis
 export async function editarPrescricao(
   prescritoId: string,
   mudancas: Partial<
-    Pick<ExercicioPrescrito, 'series' | 'descansoSegundos' | 'modoCarga' | 'notas'>
+    Pick<
+      ExercicioPrescrito,
+      'series' | 'descansoSegundos' | 'modoCarga' | 'notas' | 'regraProgressao' | 'incrementoKg'
+    >
   >,
 ): Promise<void> {
   await repositorio.editar('exerciciosPrescritos', prescritoId, mudancas)

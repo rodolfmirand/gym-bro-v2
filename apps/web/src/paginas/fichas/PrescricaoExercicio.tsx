@@ -38,6 +38,7 @@ import {
   IconeJuntar,
   IconeMais,
   IconeMenu,
+  IconeProgresso,
   IconeRemover,
   IconeSeparar,
   IconeSubir,
@@ -47,7 +48,15 @@ import {
 import { caminhoExercicio, explicacaoModo } from '../exercicios/dados'
 import { caminhoDia } from './caminhos'
 import { ItemMenu } from './ItemMenu'
-import { formatarDescanso, resumoSeries, textoAlvo, textoReps, unidadeCarga } from './prescricao'
+import { CardProgressao } from './CardProgressao'
+import {
+  formatarDescanso,
+  resumoSeries,
+  textoAlvo,
+  textoProgressao,
+  textoReps,
+  unidadeCarga,
+} from './prescricao'
 
 const MAX_SERIES = 30
 const tipos = TipoSerie.options
@@ -55,7 +64,10 @@ const modos = ModoCarga.options
 const atalhosDescanso = [60, 90, 120, 180, 240, 300]
 const valoresRpe = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
 
-/** Prescrição de um exercício do dia (S2.3, ADR-0030): séries, descanso, modo de carga e notas; salva na hora. */
+/**
+ * Prescrição de um exercício do dia (S2.3, ADR-0030): séries, progressão (S2.4, ADR-0031), descanso, modo de
+ * carga e notas; salva na hora.
+ */
 export function PrescricaoExercicio() {
   const { diaId, prescritoId } = useParams()
   const dados = useEditorDia(diaId)
@@ -141,6 +153,10 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
           {prescrito.modoCarga !== 'total' &&
             ` · carga ${rotuloModoCarga[prescrito.modoCarga].toLowerCase()}`}
         </p>
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-texto-2">
+          <IconeProgresso aria-hidden width={16} height={16} />
+          {textoProgressao(prescrito, exercicio?.equipamento ?? 'outro')}
+        </p>
       </section>
 
       {erro && (
@@ -199,6 +215,12 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
           Série
         </Botao>
       </Card>
+
+      <CardProgressao
+        prescrito={prescrito}
+        equipamento={exercicio?.equipamento ?? 'outro'}
+        onMudar={salvar}
+      />
 
       <Card titulo="Descanso entre séries">
         <div className="mb-3 flex flex-wrap gap-2">

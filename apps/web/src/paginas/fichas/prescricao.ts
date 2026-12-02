@@ -1,7 +1,10 @@
 // Textos da prescrição na ficha (S2.3, ADR-0030).
 import {
+  incrementoPadraoKg,
   rotuloTipoSerie,
+  type Equipamento,
   type ExercicioPrescrito,
+  type RegraProgressao,
   type ModoCarga,
   type SeriePrescrita,
   type TipoSerie,
@@ -80,4 +83,36 @@ export function resumoSeries(series: SeriePrescrita[], modo: ModoCarga): string 
 /** Resumo completo para listas: "3 × 8–12 · descanso 2 min". */
 export function resumoPrescricao(p: ExercicioPrescrito): string {
   return `${resumoSeries(p.series, p.modoCarga)} · descanso ${formatarDescanso(p.descansoSegundos)}`
+}
+
+/** Nome de cada regra de progressão (ADR-0031). */
+export const rotuloRegra: Record<RegraProgressao, string> = {
+  dupla: 'Progressão dupla',
+  rpe: 'RPE alvo',
+  percentual: '% do 1RM',
+  nenhuma: 'Nenhuma',
+}
+
+/** Faixas de reps das séries de trabalho (sem aquecimento), sem repetir: ["8–12"]. Vazio se não há faixa. */
+export function faixasDaProgressao(series: SeriePrescrita[]): string[] {
+  const faixas = series
+    .filter((s) => s.tipo !== 'aquecimento' && s.tipo !== 'amrap' && s.repsMax > s.repsMin)
+    .map((s) => `${s.repsMin}–${s.repsMax}`)
+  return [...new Set(faixas)]
+}
+
+/** Linha da progressão no resumo: "Progressão dupla · +2,5 kg", "Progressão por RPE alvo". */
+export function textoProgressao(p: ExercicioPrescrito, equipamento: Equipamento): string {
+  switch (p.regraProgressao) {
+    case 'dupla': {
+      const inc = p.incrementoKg ?? incrementoPadraoKg(equipamento)
+      return `Progressão dupla · +${formatarNumero(inc)}\u00a0${unidadeCarga(p.modoCarga)}`
+    }
+    case 'rpe':
+      return 'Progressão por RPE alvo'
+    case 'percentual':
+      return 'Progressão por % do 1RM'
+    case 'nenhuma':
+      return 'Sem progressão automática'
+  }
 }
