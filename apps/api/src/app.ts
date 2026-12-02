@@ -1,0 +1,31 @@
+import { Hono } from 'hono'
+import type { RespostaErro, RespostaPing, RespostaSaude } from '@gymbro/shared'
+import { estadoBanco } from './banco/conexao'
+import { exigirChave } from './chave'
+import { config } from './config'
+import { servirApp } from './estatico'
+
+export function criarApp(): Hono {
+  const app = new Hono()
+
+  app.use('/api/*', exigirChave)
+
+  // Pública: usada pelo healthcheck da Railway.
+  app.get('/api/saude', async (c) =>
+    c.json<RespostaSaude>({ status: 'ok', versao: config.versao, banco: await estadoBanco() }),
+  )
+
+  // Protegida: o app usa para testar a chave (S0.8).
+  app.get('/api/ping', (c) => c.json<RespostaPing>({ ok: true }))
+
+  app.all('/api/*', (c) => c.json<RespostaErro>({ erro: 'Rota não encontrada.' }, 404))
+
+  servirApp(app)
+
+  app.onError((erro, c) => {
+    console.error('[api] erro não tratado:', erro)
+    return c.json<RespostaErro>({ erro: 'Erro interno.' }, 500)
+  })
+
+  return app
+}
