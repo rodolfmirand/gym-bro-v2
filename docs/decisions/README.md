@@ -27,3 +27,5 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0020](0020-deploy-pela-cli-sem-github.md) | Deploy pela CLI da Railway, sem conectar o GitHub | Aceita |
 | [0021](0021-aba-treinar-no-centro.md) | Aba Treinar destacada no centro da navegação | Aceita (alterada por ADR-0022) |
 | [0022](0022-abas-so-com-icone.md) | Abas da navegação só com ícone | Aceita |
+| [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita |
+| [0024](0024-carga-por-lado-e-unilateral.md) | Carga total, por lado ou unilateral | Aceita |
