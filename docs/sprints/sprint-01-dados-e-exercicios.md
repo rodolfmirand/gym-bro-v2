@@ -20,7 +20,7 @@
   - Registrar o modelo num ADR novo.
   - **Pronto quando:** o ADR do modelo está escrito e os tipos compilam.
 
-- [ ] **S1.2 — Banco local (Dexie)** · `M` · ADR-0005
+- [x] **S1.2 — Banco local (Dexie)** · `M` · ADR-0005
   - Schema Dexie com índices; camada de repositório (criar, editar, soft delete, listar).
   - Toda escrita atualiza `updatedAt` e entra na fila de sync (a fila só é enviada na Sprint 5).
   - **Pronto quando:** dados criados continuam lá depois de fechar o app e reabrir offline.
