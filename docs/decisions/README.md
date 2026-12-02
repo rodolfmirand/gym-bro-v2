@@ -31,3 +31,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0024](0024-carga-por-lado-e-unilateral.md) | Carga total, por lado ou unilateral | Aceita |
 | [0025](0025-biblioteca-dentro-da-aba-fichas.md) | Biblioteca de exercícios dentro da aba Fichas | Aceita |
 | [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita |
+| [0027](0027-exercicios-personalizados.md) | Exercícios e variações personalizados | Proposta |
