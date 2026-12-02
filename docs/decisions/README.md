@@ -27,8 +27,9 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0020](0020-deploy-pela-cli-sem-github.md) | Deploy pela CLI da Railway, sem conectar o GitHub | Aceita |
 | [0021](0021-aba-treinar-no-centro.md) | Aba Treinar destacada no centro da navegação | Aceita (alterada por ADR-0022) |
 | [0022](0022-abas-so-com-icone.md) | Abas da navegação só com ícone | Aceita |
-| [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita |
+| [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita (alterada por ADR-0028) |
 | [0024](0024-carga-por-lado-e-unilateral.md) | Carga total, por lado ou unilateral | Aceita |
 | [0025](0025-biblioteca-dentro-da-aba-fichas.md) | Biblioteca de exercícios dentro da aba Fichas | Aceita |
 | [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita |
 | [0027](0027-exercicios-personalizados.md) | Exercícios e variações personalizados | Aceita |
+| [0028](0028-semanas-e-dias-da-semana.md) | Semanas do programa e dias da semana | Aceita |
