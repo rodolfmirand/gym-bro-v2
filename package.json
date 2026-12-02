@@ -16,7 +16,8 @@
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write .",
     "db:gerar": "pnpm --filter @gymbro/api db:gerar",
-    "prepare": "husky"
+    "prepare": "husky",
+    "publicar": "railway up --service gymbro"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

@@ -7,3 +7,6 @@ dev-dist/
 !.env.exemplo
 .DS_Store
 *.log
+
+# Railway CLI (link local do projeto)
+.railway/
