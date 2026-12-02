@@ -36,3 +36,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0029](0029-editor-de-ficha.md) | Editor de ficha | Aceita (alterada por ADR-0030) |
 | [0030](0030-prescricao-por-exercicio.md) | Prescrição por exercício | Aceita |
 | [0031](0031-regra-de-progressao.md) | Regra de progressão por exercício | Aceita |
+| [0032](0032-modelos-sugeridos.md) | Modelos de programa sugeridos | Aceita |
