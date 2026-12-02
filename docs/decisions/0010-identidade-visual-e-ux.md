@@ -30,6 +30,11 @@ estilo minimalista e clean em harmonia com o mascote, e gosta de verde escuro, v
 Histórico: a paleta v1 (verde floresta) caiu junto com o mascote v1; a paleta verde-limão `#C6F432`
 caiu quando o ícone mudou para amarelo (ADR-0014).
 
+### Tipografia proposta
+- Fonte do sistema (no Android, Roboto), sem baixar fonte: zero bytes a mais e funciona offline desde a primeira
+  abertura.
+- Números com algarismos de largura fixa (`tabular-nums`) em cargas, reps e timers, para não "pularem" ao mudar.
+
 ### Princípios de UX propostos
 - Concluir uma série com **um toque**, repetindo carga e reps da última vez.
 - Steppers de +/− grandes para carga e reps; teclado numérico como alternativa.

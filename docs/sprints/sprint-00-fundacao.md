@@ -4,7 +4,7 @@
 
 **Entrega:** abrir a URL da Railway no Android, instalar o app com o ícone do GymBro e navegar pelas abas vazias, inclusive offline.
 
-**Status:** não iniciada
+**Status:** em revisão (S0.1–S0.6 e S0.8 implementadas; S0.7 depende do deploy na sua conta da Railway)
 
 ## Tarefas
 
@@ -25,7 +25,7 @@
     bold como padrão e fill nos estados ativos (ex.: aba atual da navegação inferior).
   - Componentes base com alvos de toque grandes: botão, botão de ícone (área ≥ 48 px), card, stepper +/−,
     campo numérico, folha inferior (bottom sheet).
-  - Logo `gymbro-logo-ouro.svg` no topo.
+  - Logo `logo-ouro.svg` no topo.
   - **Pronto quando:** existe uma página interna de componentes e ícones para revisar visual e tamanho de toque.
 
 - [ ] **S0.4 — PWA instalável** · `M` · ADR-0005, ADR-0013, ADR-0014
@@ -36,16 +36,16 @@
   - **Pronto quando:** o Chrome do Android oferece instalar; o app abre em modo avião.
 
 - [ ] **S0.5 — API base** · `M` · ADR-0004, ADR-0006
-  - Hono em Node: rota `GET /api/health`; serve o build do `apps/web` como estático, com fallback para o SPA.
-  - Middleware que exige a chave secreta (variável `GYMBRO_API_KEY`) em `/api/*`, exceto health.
-  - **Pronto quando:** `/api/health` responde; rota protegida responde 401 sem a chave.
+  - Hono em Node: rota `GET /api/saude`; serve o build do `apps/web` como estático, com fallback para o SPA.
+  - Middleware que exige a chave secreta (variável `GYMBRO_API_KEY`) em `/api/*`, exceto `/api/saude`.
+  - **Pronto quando:** `/api/saude` responde; rota protegida responde 401 sem a chave.
 
 - [ ] **S0.6 — Banco e migrations** · `P` · ADR-0003, ADR-0004
   - Drizzle configurado para o Postgres; comando de migration; migrations rodam no start do serviço.
   - Ainda sem tabelas de domínio (entram na Sprint 5).
-  - **Pronto quando:** health informa que o banco está conectado.
+  - **Pronto quando:** `/api/saude` informa que o banco está conectado.
 
-- [ ] **S0.7 — Deploy na Railway** · `M` · ADR-0003
+- [ ] **S0.7 — Deploy na Railway** · `M` · ADR-0003, ADR-0018
   - Serviço único (web + API) + Postgres da Railway; build pelo monorepo.
   - Suspensão por inatividade (*serverless*) ligada no serviço.
   - `docs/deploy.md` com o passo a passo e as variáveis de ambiente.
