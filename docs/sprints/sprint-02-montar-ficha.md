@@ -4,11 +4,11 @@
 
 **Entrega:** aba Fichas com programas completos, prescrição configurável por exercício e modelos prontos.
 
-**Status:** não iniciada
+**Status:** em andamento
 
 ## Tarefas
 
-- [ ] **S2.1 — Estrutura do programa** · `M` · ADR-0007
+- [x] **S2.1 — Estrutura do programa** · `M` · ADR-0007
   - Programa → semanas (mesociclo) → dias de treino → exercícios prescritos.
   - Dias da semana do programa (o usuário treina de segunda a sábado).
   - Marcar uma semana como **deload** (deload programado; o automático fica no backlog).
