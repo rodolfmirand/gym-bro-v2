@@ -32,6 +32,16 @@ export { default as IconeRestaurar } from '~icons/ph/arrow-counter-clockwise-bol
 export { default as IconeVariacao } from '~icons/ph/git-fork-bold'
 export { default as IconeMostrar } from '~icons/ph/eye-bold'
 export { default as IconeOcultar } from '~icons/ph/eye-slash-bold'
+export { default as IconeMenu } from '~icons/ph/dots-three-vertical-bold'
+export { default as IconeArrastar } from '~icons/ph/dots-six-vertical-bold'
+export { default as IconeDuplicar } from '~icons/ph/copy-bold'
+export { default as IconeSubir } from '~icons/ph/arrow-up-bold'
+export { default as IconeDescer } from '~icons/ph/arrow-down-bold'
+export { default as IconeJuntar } from '~icons/ph/link-simple-bold'
+export { default as IconeSeparar } from '~icons/ph/link-break-bold'
+export { default as IconeCopiarSemanas } from '~icons/ph/arrows-clockwise-bold'
+export { default as IconeSelecionado } from '~icons/ph/check-circle-fill'
+export { default as IconeNaoSelecionado } from '~icons/ph/circle-bold'
 
 // Treino
 export { default as IconeExercicios } from '~icons/ph/books-bold'

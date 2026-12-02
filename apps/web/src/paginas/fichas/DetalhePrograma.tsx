@@ -1,15 +1,15 @@
 import {
-  DiaSemana,
   rotuloCurtoDiaSemana,
   rotuloDiaSemana,
   type DiaTreino,
   type SemanaPrograma,
 } from '@gymbro/shared'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   adicionarDia,
   adicionarSemana,
+  duplicarSemana,
   excluirPrograma,
   marcarDeload,
   MAX_SEMANAS,
@@ -26,14 +26,21 @@ import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import { Interruptor } from '../../ui/componentes/Interruptor'
 import { cx } from '../../ui/cx'
-import { IconeEditar, IconeFichas, IconeMais, IconeRemover, IconeVoltar } from '../../ui/icones'
-import { caminhoPrograma, plural } from './caminhos'
-
-const diasDaSemana = DiaSemana.options
+import {
+  IconeAvancar,
+  IconeDuplicar,
+  IconeEditar,
+  IconeFichas,
+  IconeMais,
+  IconeRemover,
+  IconeVoltar,
+} from '../../ui/icones'
+import { caminhoDia, caminhoPrograma, juntar, plural } from './caminhos'
+import { FolhaDia, primeiroDiaLivre } from './FolhaDia'
 
 /**
  * Estrutura do programa (S2.1, ADR-0028): semanas do mesociclo (com deload), e em cada semana os dias de treino
- * por dia da semana. A semana aberta fica no endereço (`?semana=2`).
+ * por dia da semana. A semana aberta fica no endereço (`?semana=2`). Tocar num dia abre o editor (S2.2).
  */
 export function DetalhePrograma() {
   const { id = '' } = useParams()
@@ -67,6 +74,7 @@ export function DetalhePrograma() {
   const semana = semanas[indice]
   const dias = semana ? (diasPorSemana.get(semana.id) ?? []) : []
   const deloads = semanas.filter((s) => s.deload).map((s) => s.ordem + 1)
+  const usados = new Set(dias.map((d) => d.diaSemana).filter((d) => d !== null))
 
   const abrirSemana = (numero: number) =>
     setParametros(numero > 1 ? { semana: String(numero) } : {}, { replace: true })
@@ -134,7 +142,12 @@ export function DetalhePrograma() {
           ) : (
             <ul className="-mx-4 divide-y divide-borda border-y border-borda">
               {dias.map((d) => (
-                <ItemDia key={d.id} dia={d} exercicios={exerciciosPorDia.get(d.id) ?? 0} />
+                <ItemDia
+                  key={d.id}
+                  dia={d}
+                  exercicios={exerciciosPorDia.get(d.id) ?? 0}
+                  para={caminhoDia(programa.id, d.id)}
+                />
               ))}
             </ul>
           )}
@@ -146,6 +159,21 @@ export function DetalhePrograma() {
             onClick={() => setNovoDiaAberto(true)}
           >
             Adicionar dia
+          </Botao>
+          <Botao
+            variante="fantasma"
+            icone={IconeDuplicar}
+            larguraTotal
+            className="mt-2"
+            disabled={semanas.length >= MAX_SEMANAS}
+            onClick={() =>
+              void executar(async () => {
+                await duplicarSemana(semana.id)
+                abrirSemana(semanas.length + 1)
+              })
+            }
+          >
+            Duplicar a semana {semana.ordem + 1}
           </Botao>
         </Card>
       )}
@@ -178,13 +206,16 @@ export function DetalhePrograma() {
       </div>
 
       {semana && (
-        <NovoDia
+        <FolhaDia
           // `key` zera o formulário a cada abertura, com o nome sugerido certo.
           key={`${semana.id}-${dias.length}-${novoDiaAberto}`}
           aberta={novoDiaAberto}
           onFechar={() => setNovoDiaAberto(false)}
-          semana={semana}
-          dias={dias}
+          titulo="Novo dia de treino"
+          rotuloBotao="Adicionar"
+          inicial={{ nome: nomeSugeridoDia(dias.length), diaSemana: primeiroDiaLivre(usados) }}
+          usados={usados}
+          onSalvar={(dados) => adicionarDia(semana, dados)}
         />
       )}
 
@@ -296,129 +327,31 @@ function SeletorSemanas({
   )
 }
 
-function ItemDia({ dia, exercicios }: { dia: DiaTreino; exercicios: number }) {
+function ItemDia({ dia, exercicios, para }: { dia: DiaTreino; exercicios: number; para: string }) {
   return (
-    <li className="flex min-h-16 items-center gap-3 px-4 py-2">
-      <span
-        className={cx(
-          'flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold',
-          dia.diaSemana ? 'bg-ouro/15 text-ouro' : 'bg-superficie-alta text-texto-2',
-        )}
-        aria-hidden
+    <li>
+      <Link
+        to={para}
+        className="flex min-h-16 items-center gap-3 px-4 py-2 active:bg-superficie-alta"
       >
-        {dia.diaSemana ? rotuloCurtoDiaSemana[dia.diaSemana] : '—'}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{dia.nome}</p>
-        <p className="text-sm text-texto-2">
-          {dia.diaSemana ? rotuloDiaSemana[dia.diaSemana] : 'Sem dia fixo'} ·{' '}
-          {exercicios === 0 ? 'sem exercícios' : plural(exercicios, 'exercício', 'exercícios')}
-        </p>
-      </div>
+        <span
+          className={cx(
+            'flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold',
+            dia.diaSemana ? 'bg-ouro/15 text-ouro' : 'bg-superficie-alta text-texto-2',
+          )}
+          aria-hidden
+        >
+          {dia.diaSemana ? rotuloCurtoDiaSemana[dia.diaSemana] : '—'}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium">{dia.nome}</p>
+          <p className="text-sm text-texto-2">
+            {dia.diaSemana ? rotuloDiaSemana[dia.diaSemana] : 'Sem dia fixo'} ·{' '}
+            {exercicios === 0 ? 'sem exercícios' : plural(exercicios, 'exercício', 'exercícios')}
+          </p>
+        </div>
+        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+      </Link>
     </li>
   )
-}
-
-function NovoDia({
-  aberta,
-  onFechar,
-  semana,
-  dias,
-}: {
-  aberta: boolean
-  onFechar: () => void
-  semana: SemanaPrograma
-  dias: DiaTreino[]
-}) {
-  const usados = new Set(dias.map((d) => d.diaSemana).filter(Boolean))
-  const [nome, setNome] = useState(nomeSugeridoDia(dias.length))
-  const [diaSemana, setDiaSemana] = useState<DiaSemana | null>(
-    diasDaSemana.find((d) => !usados.has(d)) ?? null,
-  )
-  const [erro, setErro] = useState<string | null>(null)
-
-  async function salvar(evento: FormEvent) {
-    evento.preventDefault()
-    if (!nome.trim()) {
-      setErro('Dê um nome ao dia.')
-      return
-    }
-    try {
-      await adicionarDia(semana, { nome, diaSemana })
-      onFechar()
-    } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
-    }
-  }
-
-  return (
-    <FolhaInferior aberta={aberta} onFechar={onFechar} titulo="Novo dia de treino">
-      <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="nome-dia" className="font-semibold">
-            Nome
-          </label>
-          <input
-            id="nome-dia"
-            value={nome}
-            onChange={(e) => {
-              setNome(e.target.value)
-              setErro(null)
-            }}
-            onFocus={(e) => e.currentTarget.select()}
-            maxLength={80}
-            autoComplete="off"
-            autoCapitalize="sentences"
-            aria-invalid={Boolean(erro)}
-            className={cx(
-              'h-12 w-full rounded-xl border bg-superficie px-4 text-base focus:outline-none',
-              erro ? 'border-alerta' : 'border-borda focus:border-ouro',
-            )}
-          />
-          {erro && (
-            <p role="alert" className="text-sm text-alerta">
-              {erro}
-            </p>
-          )}
-        </div>
-
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 font-semibold">Dia da semana</legend>
-          <div className="grid grid-cols-4 gap-2">
-            {diasDaSemana.map((d) => {
-              const ocupado = usados.has(d)
-              return (
-                <Chip
-                  key={d}
-                  ativo={diaSemana === d}
-                  disabled={ocupado}
-                  onClick={() => setDiaSemana(d)}
-                  aria-label={`${rotuloDiaSemana[d]}${ocupado ? ', já tem treino' : ''}`}
-                  className="justify-center disabled:opacity-35"
-                >
-                  {rotuloCurtoDiaSemana[d]}
-                </Chip>
-              )
-            })}
-            <Chip
-              ativo={diaSemana === null}
-              onClick={() => setDiaSemana(null)}
-              className="col-span-4 justify-center"
-            >
-              Sem dia fixo (rodízio)
-            </Chip>
-          </div>
-        </fieldset>
-
-        <Botao type="submit" larguraTotal>
-          Adicionar
-        </Botao>
-      </form>
-    </FolhaInferior>
-  )
-}
-
-/** "1, 2 e 4". */
-function juntar(itens: string[]): string {
-  return itens.length <= 1 ? (itens[0] ?? '') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`
 }
