@@ -1,8 +1,8 @@
 # ADR-0027: Exercícios e variações personalizados
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-02
-- **Decisores:** Claude (proposta, tarefa S1.5)
+- **Decisores:** Claude (proposta, tarefa S1.5); aprovado pelo usuário
 - **Relacionadas:** ADR-0007, ADR-0023, ADR-0024, ADR-0025, ADR-0026
 
 ## Contexto
