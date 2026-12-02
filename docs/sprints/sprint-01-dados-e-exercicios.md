@@ -13,7 +13,7 @@
   - Abas só com ícone, sem texto (ADR-0022).
   - **Pronto quando:** no celular, Treinar aparece no centro, maior e em ouro, e as abas mostram só os ícones.
 
-- [ ] **S1.1 — Modelo de dados** · `G` · ADR-0005, ADR-0007
+- [x] **S1.1 — Modelo de dados** · `G` · ADR-0005, ADR-0007, ADR-0023
   - Schemas Zod em `packages/shared` para: grupo muscular, exercício, variação, programa, dia de treino,
     exercício prescrito, sessão, série executada e configurações.
   - Todo registro tem `id` (UUID v7 gerado no cliente), `createdAt`, `updatedAt`, `deletedAt` e `deviceId`.
@@ -25,10 +25,11 @@
   - Toda escrita atualiza `updatedAt` e entra na fila de sync (a fila só é enviada na Sprint 5).
   - **Pronto quando:** dados criados continuam lá depois de fechar o app e reabrir offline.
 
-- [ ] **S1.3 — Seed da biblioteca** · `G` · ADR-0007
+- [ ] **S1.3 — Seed da biblioteca** · `G` · ADR-0007, ADR-0024
   - Cerca de 100 exercícios em PT-BR, cobrindo musculação e os três levantamentos do powerlifting.
   - Variações ligadas ao exercício principal (ex.: supino pausado → supino reto).
   - Músculos primários e secundários e equipamento de cada um.
+  - Modo de carga padrão de cada exercício (ex.: halteres → por lado), ADR-0024.
   - **Pronto quando:** o usuário revisa a lista e aprova nomes e grupos musculares.
 
 - [ ] **S1.4 — Tela da biblioteca** · `M`

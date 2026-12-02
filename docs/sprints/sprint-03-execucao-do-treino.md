@@ -13,11 +13,12 @@
   - Retomar uma sessão interrompida (app fechado no meio do treino).
   - **Pronto quando:** fechar e reabrir o app no meio do treino volta para a mesma sessão.
 
-- [ ] **S3.2 — Tela de execução** · `G` · ADR-0010
+- [ ] **S3.2 — Tela de execução** · `G` · ADR-0010, ADR-0024
   - Exercícios da sessão com as séries prescritas; "última vez" visível em cada exercício.
   - Concluir série com **um toque**, repetindo carga e reps planejadas ou da última vez.
   - Steppers grandes de carga (kg) e reps; teclado numérico como alternativa.
   - Adicionar, remover e reordenar séries e exercícios durante o treino; trocar por uma variação.
+  - Trocar o modo de carga da série na hora (total / por lado / unilateral); campo mostra "kg por lado" e o total (ADR-0024).
   - **Pronto quando:** uma série é registrada com um toque e uma edição de carga leva no máximo dois.
 
 - [ ] **S3.3 — RPE, tipos de série e notas** · `M` · ADR-0007

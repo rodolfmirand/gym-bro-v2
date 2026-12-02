@@ -8,15 +8,17 @@
 
 ## Tarefas
 
-- [ ] **S4.1 — Biblioteca de cálculos** · `M` · ADR-0007
+- [ ] **S4.1 — Biblioteca de cálculos** · `M` · ADR-0007, ADR-0024
   - Em `packages/shared`: e1RM (tabela RPE de Tuchscherer com RPE; Epley sem RPE; só séries de trabalho até 10 reps),
     volume por grupo muscular (primário 1, secundário 0,5), tonelagem, arredondamento para as anilhas.
   - Testes unitários desses cálculos (são poucos e evitam erro silencioso nos gráficos).
+  - Carga do movimento, tonelagem e volume conforme o modo de carga (ADR-0024).
   - **Pronto quando:** os testes passam com exemplos conferidos à mão.
 
-- [ ] **S4.2 — Recordes (PRs)** · `M` · ADR-0007
+- [ ] **S4.2 — Recordes (PRs)** · `M` · ADR-0007, ADR-0024
   - Detectar 1RM real, e1RM, recorde de reps por carga e volume da sessão por exercício.
   - Destaque na hora da série durante o treino (feedback de UI, já que o mascote foi adiado, ADR-0012).
+  - Recordes unilaterais separados dos bilaterais; total e por lado comparados pelo total (ADR-0024).
   - **Pronto quando:** bater um recorde mostra o aviso na hora e ele aparece no histórico do exercício.
 
 - [ ] **S4.3 — Sugestão de carga** · `M` · ADR-0007

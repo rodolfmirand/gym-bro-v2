@@ -20,11 +20,12 @@
   - Duplicar a semana anterior.
   - **Pronto quando:** o usuário monta sua ficha real de segunda a sábado pelo celular.
 
-- [ ] **S2.3 — Prescrição por exercício** · `G` · ADR-0007
+- [ ] **S2.3 — Prescrição por exercício** · `G` · ADR-0007, ADR-0024
   - Séries planejadas com tipo configurável (aquecimento, top set, back-off, AMRAP, drop set, rest-pause,
     myo-reps, cluster).
   - Alvo configurável por série: reps fixas ou faixa, carga fixa, RPE/RIR alvo ou % do 1RM.
   - Tempo de descanso por exercício (usado pelo timer na Sprint 3).
+  - Modo de carga do exercício na ficha: total, por lado ou unilateral (ADR-0024).
   - **Pronto quando:** a ficha mostra a prescrição de forma legível, ex.: "Agachamento · 1 × 3 @ 8 + 3 × 5 a 80%".
 
 - [ ] **S2.4 — Regra de progressão** · `P` · ADR-0007
