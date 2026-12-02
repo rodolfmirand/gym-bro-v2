@@ -32,8 +32,10 @@
   - Modo de carga padrão de cada exercício (ex.: halteres → por lado), ADR-0024.
   - **Pronto quando:** o usuário revisa a lista e aprova nomes e grupos musculares.
 
-- [ ] **S1.4 — Tela da biblioteca** · `M`
+- [x] **S1.4 — Tela da biblioteca** · `M` · ADR-0025, ADR-0026
   - Lista com busca por nome; filtros por grupo muscular e equipamento.
+  - Grade de grupos musculares com ícone; o filtro de equipamento aparece dentro do grupo, e cada exercício mostra
+    o ícone do equipamento (pedido do usuário, ADR-0025, ADR-0026).
   - Detalhe do exercício: músculos, variações e (a partir da Sprint 4) histórico.
   - **Pronto quando:** dá para achar qualquer exercício em poucos toques.
 
