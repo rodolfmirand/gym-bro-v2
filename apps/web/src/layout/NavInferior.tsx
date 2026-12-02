@@ -16,15 +16,37 @@ import {
 
 type Icone = ComponentType<SVGProps<SVGSVGElement>>
 
-const itens: Array<{ para: string; rotulo: string; icone: Icone; iconeAtivo: Icone }> = [
-  { para: '/', rotulo: 'Treinar', icone: IconeTreinar, iconeAtivo: IconeTreinarAtivo },
+type Item = { para: string; rotulo: string; icone: Icone; iconeAtivo: Icone; destaque?: boolean }
+
+/** Treinar fica no centro, em destaque (ADR-0021). */
+const itens: Item[] = [
   { para: '/fichas', rotulo: 'Fichas', icone: IconeFichas, iconeAtivo: IconeFichasAtivo },
-  { para: '/historico', rotulo: 'Histórico', icone: IconeHistorico, iconeAtivo: IconeHistoricoAtivo },
-  { para: '/progresso', rotulo: 'Progresso', icone: IconeProgresso, iconeAtivo: IconeProgressoAtivo },
+  {
+    para: '/historico',
+    rotulo: 'Histórico',
+    icone: IconeHistorico,
+    iconeAtivo: IconeHistoricoAtivo,
+  },
+  {
+    para: '/',
+    rotulo: 'Treinar',
+    icone: IconeTreinar,
+    iconeAtivo: IconeTreinarAtivo,
+    destaque: true,
+  },
+  {
+    para: '/progresso',
+    rotulo: 'Progresso',
+    icone: IconeProgresso,
+    iconeAtivo: IconeProgressoAtivo,
+  },
   { para: '/ajustes', rotulo: 'Ajustes', icone: IconeAjustes, iconeAtivo: IconeAjustesAtivo },
 ]
 
-/** Navegação inferior: ícone bold quando inativo, fill + ouro quando ativo (ADR-0016). */
+/**
+ * Navegação inferior só com ícones (ADR-0022): bold quando inativo, fill + ouro quando ativo (ADR-0016).
+ * A aba em destaque é um círculo ouro que sobe acima da barra (ADR-0021).
+ */
 export function NavInferior() {
   return (
     <nav
@@ -32,35 +54,44 @@ export function NavInferior() {
       className="border-t border-borda bg-fundo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <ul className="grid grid-cols-5">
-        {itens.map(({ para, rotulo, icone: Icone, iconeAtivo: IconeAtivo }) => (
+        {itens.map(({ para, rotulo, icone: Icone, iconeAtivo: IconeAtivo, destaque }) => (
           <li key={para}>
             <NavLink
               to={para}
               end={para === '/'}
+              // Sem texto visível (ADR-0022): o nome fica para leitores de tela.
+              aria-label={rotulo}
               className={({ isActive }) =>
                 cx(
-                  'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium',
+                  'flex min-h-14 items-center justify-center',
                   isActive ? 'text-ouro' : 'text-texto-2',
                 )
               }
             >
-              {({ isActive }) => (
-                <>
+              {({ isActive }) =>
+                destaque ? (
+                  <span className="-mt-6 flex size-14 items-center justify-center rounded-full bg-ouro text-fundo shadow-lg shadow-black/40 ring-4 ring-fundo transition-colors active:bg-ouro-pressionado">
+                    {isActive ? (
+                      <IconeAtivo aria-hidden width={28} height={28} />
+                    ) : (
+                      <Icone aria-hidden width={28} height={28} />
+                    )}
+                  </span>
+                ) : (
                   <span
                     className={cx(
-                      'flex h-8 w-14 items-center justify-center rounded-full transition-colors',
+                      'flex h-10 w-14 items-center justify-center rounded-full transition-colors',
                       isActive && 'bg-ouro/15',
                     )}
                   >
                     {isActive ? (
-                      <IconeAtivo aria-hidden width={24} height={24} />
+                      <IconeAtivo aria-hidden width={26} height={26} />
                     ) : (
-                      <Icone aria-hidden width={24} height={24} />
+                      <Icone aria-hidden width={26} height={26} />
                     )}
                   </span>
-                  {rotulo}
-                </>
-              )}
+                )
+              }
             </NavLink>
           </li>
         ))}

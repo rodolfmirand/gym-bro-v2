@@ -21,7 +21,8 @@ export function LayoutApp() {
         )}
       </header>
 
-      <main className="flex-1 px-4 pb-4">
+      {/* pb-10: espaço para o círculo da aba Treinar, que sobe acima da barra (ADR-0021). */}
+      <main className="flex-1 px-4 pb-10">
         <Outlet />
       </main>
 
