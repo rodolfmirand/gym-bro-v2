@@ -4,32 +4,38 @@ import {
   rotuloModoCarga,
   type GrupoMuscular,
 } from '@gymbro/shared'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
+import { repositorio } from '../../dados/repositorio'
 import { Pagina } from '../../layout/Pagina'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
 import { Etiqueta } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
-import { IconeExercicios, IconeVoltar } from '../../ui/icones'
+import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import {
+  IconeArquivar,
+  IconeEditar,
+  IconeExercicios,
+  IconeRestaurar,
+  IconeVariacao,
+  IconeVoltar,
+} from '../../ui/icones'
 import { filtrarExercicios } from './busca'
-import { useExercicios } from './dados'
+import { caminhoExercicio, explicacaoModo, useExercicios } from './dados'
 import { ItemExercicio } from './ItemExercicio'
 
-/** Como o peso é anotado em cada modo (ADR-0024). */
-const explicacaoModo = {
-  total: 'O peso anotado é o total do movimento.',
-  por_lado: 'O peso anotado é o de cada lado (ex.: cada halter).',
-  unilateral: 'Um lado por vez: peso e reps de um lado.',
-} as const
-
-/** Detalhe do exercício: músculos, equipamento, modo de carga e variações (S1.4, ADR-0025). */
+/**
+ * Detalhe do exercício: músculos, equipamento, modo de carga e variações (S1.4, ADR-0025); editar, criar variação,
+ * arquivar e restaurar (S1.5, ADR-0027).
+ */
 export function DetalheExercicio() {
   const { id = '' } = useParams()
   const navegar = useNavigate()
   const local = useLocation()
   const exercicios = useExercicios()
+  const [mudandoArquivo, setMudandoArquivo] = useState(false)
 
   const exercicio = exercicios?.find((e) => e.id === id && e.deletedAt === null)
   const principal = exercicio?.variacaoDeId
@@ -65,6 +71,18 @@ export function DetalheExercicio() {
     )
   }
 
+  const doUsuario = exercicio.origem === 'usuario'
+
+  async function alternarArquivo() {
+    if (!exercicio) return
+    setMudandoArquivo(true)
+    try {
+      await repositorio.editar('exercicios', exercicio.id, { arquivado: !exercicio.arquivado })
+    } finally {
+      setMudandoArquivo(false)
+    }
+  }
+
   const etiquetas = (musculos: GrupoMuscular[], destaque?: boolean) => (
     <div className="flex flex-wrap gap-2">
       {musculos.map((m) => (
@@ -76,11 +94,24 @@ export function DetalheExercicio() {
   )
 
   return (
-    <Pagina titulo={exercicio.nome} voltar={botaoVoltar}>
-      {exercicio.arquivado && (
-        <p className="rounded-xl bg-superficie-alta px-4 py-3 text-sm text-texto-2">
-          Exercício arquivado: não aparece na busca.
-        </p>
+    <Pagina
+      titulo={exercicio.nome}
+      voltar={botaoVoltar}
+      acao={
+        doUsuario && (
+          <BotaoIcone
+            icone={IconeEditar}
+            rotulo="Editar exercício"
+            onClick={() => navegar(`${caminhoExercicio(exercicio.id)}/editar`)}
+          />
+        )
+      }
+    >
+      {(doUsuario || exercicio.arquivado) && (
+        <div className="-mt-2 flex flex-wrap gap-2">
+          {doUsuario && <Etiqueta destaque>Personalizado</Etiqueta>}
+          {exercicio.arquivado && <Etiqueta>Arquivado: não aparece na busca</Etiqueta>}
+        </div>
       )}
 
       <Card titulo="Músculos">
@@ -100,9 +131,16 @@ export function DetalheExercicio() {
 
       <Card>
         <dl className="flex flex-col gap-4">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex items-center justify-between gap-4">
             <dt className="text-texto-2">Equipamento</dt>
-            <dd className="font-medium">{rotuloEquipamento[exercicio.equipamento]}</dd>
+            <dd className="flex items-center gap-2 font-medium">
+              <IconeEquipamento
+                equipamento={exercicio.equipamento}
+                tamanho={20}
+                className="text-ouro"
+              />
+              {rotuloEquipamento[exercicio.equipamento]}
+            </dd>
           </div>
           <div className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between gap-4">
@@ -113,6 +151,12 @@ export function DetalheExercicio() {
           </div>
         </dl>
       </Card>
+
+      {exercicio.notas && (
+        <Card titulo="Notas">
+          <p className="whitespace-pre-line text-texto-2">{exercicio.notas}</p>
+        </Card>
+      )}
 
       {principal && (
         <section className="flex flex-col gap-2">
@@ -140,6 +184,26 @@ export function DetalheExercicio() {
           aqui.
         </p>
       </Card>
+
+      <div className="flex flex-col gap-2">
+        <Botao
+          variante="secundario"
+          icone={IconeVariacao}
+          larguraTotal
+          onClick={() => navegar(`/exercicios/novo?variacaoDe=${encodeURIComponent(exercicio.id)}`)}
+        >
+          Criar variação
+        </Botao>
+        <Botao
+          variante="fantasma"
+          icone={exercicio.arquivado ? IconeRestaurar : IconeArquivar}
+          larguraTotal
+          disabled={mudandoArquivo}
+          onClick={alternarArquivo}
+        >
+          {exercicio.arquivado ? 'Restaurar exercício' : 'Arquivar exercício'}
+        </Botao>
+      </div>
     </Pagina>
   )
 }

@@ -16,3 +16,10 @@ export function caminhoExercicio(id: string): string {
 export function caminhoGrupo(grupo: string): string {
   return `/exercicios/grupo/${grupo}`
 }
+
+/** Como o peso é anotado em cada modo de carga (ADR-0024). */
+export const explicacaoModo = {
+  total: 'O peso anotado é o total do movimento.',
+  por_lado: 'O peso anotado é o de cada lado (ex.: cada halter).',
+  unilateral: 'Um lado por vez: peso e reps de um lado.',
+} as const

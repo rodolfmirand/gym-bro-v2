@@ -1,0 +1,379 @@
+import {
+  Equipamento,
+  GrupoMuscular,
+  rotuloEquipamento,
+  rotuloGrupoMuscular,
+  rotuloModoCarga,
+  type Exercicio,
+  type ModoCarga,
+} from '@gymbro/shared'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { repositorio } from '../../dados/repositorio'
+import { Pagina } from '../../layout/Pagina'
+import { Botao } from '../../ui/componentes/Botao'
+import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
+import { Chip } from '../../ui/componentes/Chip'
+import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
+import { cx } from '../../ui/cx'
+import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { IconeExercicios, IconeFechar } from '../../ui/icones'
+import { normalizar } from './busca'
+import { caminhoExercicio, explicacaoModo, useExercicios } from './dados'
+
+const grupos = Object.keys(rotuloGrupoMuscular) as GrupoMuscular[]
+const equipamentos = Object.keys(rotuloEquipamento) as Equipamento[]
+const modos = Object.keys(rotuloModoCarga) as ModoCarga[]
+
+/** Modo de carga sugerido pelo equipamento: halteres são anotados por lado (ADR-0024). */
+const modoDoEquipamento = (q: Equipamento): ModoCarga => (q === 'halteres' ? 'por_lado' : 'total')
+
+type Valores = {
+  nome: string
+  primarios: GrupoMuscular[]
+  secundarios: GrupoMuscular[]
+  equipamento: Equipamento | null
+  modo: ModoCarga
+  /** O usuário escolheu o modo: trocar o equipamento não muda mais o modo. */
+  modoEscolhido: boolean
+  notas: string
+}
+
+type Erros = Partial<Record<'nome' | 'primarios' | 'equipamento', string>>
+
+/**
+ * Criar ou editar exercício próprio (S1.5, ADR-0027).
+ * `/exercicios/novo?grupo=…` começa com o grupo; `?variacaoDe=…` copia músculos, equipamento e modo da origem.
+ * `/exercicios/:id/editar` edita um exercício do usuário.
+ */
+export function FormularioExercicio() {
+  const exercicios = useExercicios()
+  const { id } = useParams()
+
+  if (exercicios === undefined) return null
+  const editando = id ? exercicios.find((e) => e.id === id && e.deletedAt === null) : undefined
+  if (id && (!editando || editando.origem !== 'usuario')) {
+    return <NaoEditavel />
+  }
+  // `key` recria o formulário com os valores iniciais certos ao trocar de exercício.
+  return <Formulario key={id ?? 'novo'} exercicios={exercicios} editando={editando} />
+}
+
+function NaoEditavel() {
+  const navegar = useNavigate()
+  return (
+    <Pagina titulo="Editar exercício">
+      <EstadoVazio
+        icone={IconeExercicios}
+        titulo="Este exercício não pode ser editado"
+        texto="Só os exercícios que você criou podem ser editados. Para mudar um da biblioteca, crie uma variação."
+        acao={<Botao onClick={() => navegar('/exercicios')}>Ver exercícios</Botao>}
+      />
+    </Pagina>
+  )
+}
+
+function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editando?: Exercicio }) {
+  const navegar = useNavigate()
+  const local = useLocation()
+  const [parametros] = useSearchParams()
+
+  // Variação: na edição, a do próprio exercício; na criação, a do endereço. Variação de variação vira variação
+  // do mesmo principal, para a ligação ter um nível só (ADR-0027).
+  const origem = editando
+    ? undefined
+    : exercicios.find((e) => e.id === parametros.get('variacaoDe') && e.deletedAt === null)
+  const idPrincipal = editando
+    ? editando.variacaoDeId
+    : (origem?.variacaoDeId ?? origem?.id ?? null)
+  const principal = exercicios.find((e) => e.id === idPrincipal)
+
+  const [valores, setValores] = useState<Valores>(() => {
+    if (editando)
+      return {
+        nome: editando.nome,
+        primarios: editando.musculosPrimarios,
+        secundarios: editando.musculosSecundarios,
+        equipamento: editando.equipamento,
+        modo: editando.modoCargaPadrao,
+        modoEscolhido: true,
+        notas: editando.notas,
+      }
+    if (origem)
+      return {
+        nome: '',
+        primarios: origem.musculosPrimarios,
+        secundarios: origem.musculosSecundarios,
+        equipamento: origem.equipamento,
+        modo: origem.modoCargaPadrao,
+        modoEscolhido: true,
+        notas: '',
+      }
+    const grupo = GrupoMuscular.safeParse(parametros.get('grupo'))
+    return {
+      nome: '',
+      primarios: grupo.success ? [grupo.data] : [],
+      secundarios: [],
+      equipamento: null,
+      modo: 'total',
+      modoEscolhido: false,
+      notas: '',
+    }
+  })
+  const [erros, setErros] = useState<Erros>({})
+  const [salvando, setSalvando] = useState(false)
+  const [falha, setFalha] = useState<string | null>(null)
+
+  const mudar = (parcial: Partial<Valores>) => setValores((v) => ({ ...v, ...parcial }))
+
+  function alternarPrimario(g: GrupoMuscular) {
+    setValores((v) =>
+      v.primarios.includes(g)
+        ? { ...v, primarios: v.primarios.filter((m) => m !== g) }
+        : // Um músculo não pode ser principal e secundário ao mesmo tempo.
+          {
+            ...v,
+            primarios: [...v.primarios, g],
+            secundarios: v.secundarios.filter((m) => m !== g),
+          },
+    )
+    setErros((e) => ({ ...e, primarios: undefined }))
+  }
+
+  function alternarSecundario(g: GrupoMuscular) {
+    setValores((v) => ({
+      ...v,
+      secundarios: v.secundarios.includes(g)
+        ? v.secundarios.filter((m) => m !== g)
+        : [...v.secundarios, g],
+    }))
+  }
+
+  function escolherEquipamento(q: Equipamento) {
+    setValores((v) => ({
+      ...v,
+      equipamento: q,
+      modo: v.modoEscolhido ? v.modo : modoDoEquipamento(q),
+    }))
+    setErros((e) => ({ ...e, equipamento: undefined }))
+  }
+
+  function validar(): Erros {
+    const novos: Erros = {}
+    const nome = valores.nome.trim()
+    if (!nome) novos.nome = 'Dê um nome ao exercício.'
+    else if (
+      exercicios.some(
+        (e) =>
+          e.deletedAt === null && e.id !== editando?.id && normalizar(e.nome) === normalizar(nome),
+      )
+    )
+      novos.nome = 'Já existe um exercício com esse nome.'
+    if (valores.primarios.length === 0) novos.primarios = 'Escolha pelo menos um músculo principal.'
+    if (!valores.equipamento) novos.equipamento = 'Escolha o equipamento.'
+    return novos
+  }
+
+  async function salvar(evento: FormEvent) {
+    evento.preventDefault()
+    const novos = validar()
+    setErros(novos)
+    if (Object.keys(novos).length > 0 || !valores.equipamento) return
+
+    const dados = {
+      nome: valores.nome.trim(),
+      musculosPrimarios: valores.primarios,
+      musculosSecundarios: valores.secundarios,
+      equipamento: valores.equipamento,
+      modoCargaPadrao: valores.modo,
+      notas: valores.notas.trim(),
+    }
+    setSalvando(true)
+    setFalha(null)
+    try {
+      const salvo = editando
+        ? await repositorio.editar('exercicios', editando.id, dados)
+        : await repositorio.criar('exercicios', {
+            ...dados,
+            variacaoDeId: idPrincipal,
+            origem: 'usuario',
+            arquivado: false,
+          })
+      // `replace`: voltar do detalhe não reabre o formulário.
+      navegar(caminhoExercicio(salvo.id), { replace: true })
+    } catch {
+      setFalha('Não deu para salvar. Tente de novo.')
+      setSalvando(false)
+    }
+  }
+
+  const cancelar = () => (local.key === 'default' ? navegar('/exercicios') : navegar(-1))
+  const titulo = editando ? 'Editar exercício' : principal ? 'Nova variação' : 'Novo exercício'
+  const secundariosPossiveis = grupos.filter((g) => !valores.primarios.includes(g))
+
+  return (
+    <Pagina
+      titulo={titulo}
+      voltar={<BotaoIcone icone={IconeFechar} rotulo="Cancelar" onClick={cancelar} />}
+    >
+      <form onSubmit={salvar} noValidate className="flex flex-col gap-6">
+        {principal && (
+          <p className="rounded-xl bg-superficie px-4 py-3 text-texto-2">
+            Variação de <span className="font-medium text-texto">{principal.nome}</span>
+          </p>
+        )}
+
+        <Campo titulo="Nome" htmlFor="nome-exercicio" erro={erros.nome}>
+          <input
+            id="nome-exercicio"
+            value={valores.nome}
+            onChange={(e) => {
+              mudar({ nome: e.target.value })
+              setErros((er) => ({ ...er, nome: undefined }))
+            }}
+            maxLength={80}
+            autoComplete="off"
+            autoCapitalize="sentences"
+            placeholder={
+              principal ? `Ex.: ${principal.nome} com pausa` : 'Ex.: Supino com corrente'
+            }
+            aria-invalid={Boolean(erros.nome)}
+            className={cx(
+              'h-12 w-full rounded-xl border bg-superficie px-4 text-base placeholder:text-texto-2 focus:outline-none',
+              erros.nome ? 'border-alerta' : 'border-borda focus:border-ouro',
+            )}
+          />
+        </Campo>
+
+        <Campo titulo="Músculos principais" erro={erros.primarios}>
+          <div role="group" aria-label="Músculos principais" className="flex flex-wrap gap-2">
+            {grupos.map((g) => (
+              <Chip
+                key={g}
+                ativo={valores.primarios.includes(g)}
+                onClick={() => alternarPrimario(g)}
+              >
+                {rotuloGrupoMuscular[g]}
+              </Chip>
+            ))}
+          </div>
+        </Campo>
+
+        <Campo titulo="Músculos secundários" dica="Opcional. Contam meia série no volume semanal.">
+          <div role="group" aria-label="Músculos secundários" className="flex flex-wrap gap-2">
+            {secundariosPossiveis.map((g) => (
+              <Chip
+                key={g}
+                ativo={valores.secundarios.includes(g)}
+                onClick={() => alternarSecundario(g)}
+              >
+                {rotuloGrupoMuscular[g]}
+              </Chip>
+            ))}
+          </div>
+        </Campo>
+
+        <Campo titulo="Equipamento" erro={erros.equipamento}>
+          <div role="group" aria-label="Equipamento" className="flex flex-wrap gap-2">
+            {equipamentos.map((q) => (
+              <Chip
+                key={q}
+                ativo={valores.equipamento === q}
+                onClick={() => escolherEquipamento(q)}
+              >
+                <IconeEquipamento equipamento={q} tamanho={18} className="-ml-1" />
+                {rotuloEquipamento[q]}
+              </Chip>
+            ))}
+          </div>
+        </Campo>
+
+        <Campo titulo="Como anotar a carga" dica={explicacaoModo[valores.modo]}>
+          <div
+            role="radiogroup"
+            aria-label="Como anotar a carga"
+            className="grid grid-cols-3 gap-1 rounded-xl bg-superficie p-1"
+          >
+            {modos.map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={valores.modo === m}
+                onClick={() => mudar({ modo: m, modoEscolhido: true })}
+                className={cx(
+                  'min-h-11 rounded-lg text-sm font-medium transition-colors',
+                  valores.modo === m
+                    ? 'bg-ouro text-fundo'
+                    : 'text-texto active:bg-superficie-alta',
+                )}
+              >
+                {rotuloModoCarga[m]}
+              </button>
+            ))}
+          </div>
+        </Campo>
+
+        <Campo
+          titulo="Notas"
+          htmlFor="notas-exercicio"
+          dica="Opcional: pegada, ajuste do aparelho, cuidados."
+        >
+          <textarea
+            id="notas-exercicio"
+            value={valores.notas}
+            onChange={(e) => mudar({ notas: e.target.value })}
+            maxLength={500}
+            rows={3}
+            className="w-full rounded-xl border border-borda bg-superficie px-4 py-3 text-base focus:border-ouro focus:outline-none"
+          />
+        </Campo>
+
+        {falha && (
+          <p role="alert" className="text-alerta">
+            {falha}
+          </p>
+        )}
+
+        <Botao type="submit" larguraTotal disabled={salvando}>
+          {editando ? 'Salvar alterações' : 'Criar exercício'}
+        </Botao>
+      </form>
+    </Pagina>
+  )
+}
+
+function Campo({
+  titulo,
+  htmlFor,
+  dica,
+  erro,
+  children,
+}: {
+  titulo: string
+  htmlFor?: string
+  dica?: string
+  erro?: string
+  children: ReactNode
+}) {
+  const classeTitulo = 'text-base font-semibold'
+  return (
+    <div className="flex flex-col gap-2">
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className={classeTitulo}>
+          {titulo}
+        </label>
+      ) : (
+        <h2 className={classeTitulo}>{titulo}</h2>
+      )}
+      {children}
+      {erro ? (
+        <p role="alert" className="text-sm text-alerta">
+          {erro}
+        </p>
+      ) : (
+        dica && <p className="text-sm text-texto-2">{dica}</p>
+      )}
+    </div>
+  )
+}

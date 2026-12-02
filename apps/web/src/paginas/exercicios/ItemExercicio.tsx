@@ -23,7 +23,14 @@ export function ItemExercicio({ exercicio, principal }: Props) {
           <IconeEquipamento equipamento={exercicio.equipamento} tamanho={26} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium">{exercicio.nome}</p>
+          <p className="font-medium">
+            {exercicio.nome}
+            {exercicio.origem === 'usuario' && (
+              <span className="ml-2 inline-block rounded-md bg-ouro/15 px-1.5 py-0.5 align-middle text-xs font-medium text-ouro">
+                Personalizado
+              </span>
+            )}
+          </p>
           <p className="text-sm text-texto-2">
             {musculos} · {rotuloEquipamento[exercicio.equipamento]}
           </p>

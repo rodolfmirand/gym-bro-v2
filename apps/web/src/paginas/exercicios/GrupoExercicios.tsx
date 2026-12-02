@@ -6,7 +6,7 @@ import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Chip } from '../../ui/componentes/Chip'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
-import { IconeVoltar } from '../../ui/icones'
+import { IconeMais, IconeVoltar } from '../../ui/icones'
 import { filtrarExercicios } from './busca'
 import { useExercicios } from './dados'
 import { ListaDeExercicios } from './ItemExercicio'
@@ -47,7 +47,17 @@ export function GrupoExercicios() {
     <Pagina
       titulo={rotuloGrupoMuscular[grupo]}
       voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
-      acao={<IconeMusculo grupo={grupo} tamanho={48} />}
+      acao={
+        <>
+          <IconeMusculo grupo={grupo} tamanho={48} />
+          <BotaoIcone
+            icone={IconeMais}
+            rotulo={`Novo exercício de ${rotuloGrupoMuscular[grupo]}`}
+            destaque
+            onClick={() => navegar(`/exercicios/novo?grupo=${grupo}`)}
+          />
+        </>
+      }
     >
       {equipamentos.length > 1 && (
         <div

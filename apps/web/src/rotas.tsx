@@ -3,6 +3,8 @@ import { LayoutApp } from './layout/LayoutApp'
 import { Ajustes } from './paginas/ajustes/Ajustes'
 import { CatalogoComponentes } from './paginas/ajustes/CatalogoComponentes'
 import { DetalheExercicio } from './paginas/exercicios/DetalheExercicio'
+import { ExerciciosArquivados } from './paginas/exercicios/ExerciciosArquivados'
+import { FormularioExercicio } from './paginas/exercicios/FormularioExercicio'
 import { GrupoExercicios } from './paginas/exercicios/GrupoExercicios'
 import { ListaExercicios } from './paginas/exercicios/ListaExercicios'
 import { Fichas } from './paginas/Fichas'
@@ -18,6 +20,9 @@ export const roteador = createBrowserRouter([
       { path: 'fichas', element: <Fichas /> },
       { path: 'exercicios', element: <ListaExercicios /> },
       { path: 'exercicios/grupo/:grupo', element: <GrupoExercicios /> },
+      { path: 'exercicios/novo', element: <FormularioExercicio /> },
+      { path: 'exercicios/arquivados', element: <ExerciciosArquivados /> },
+      { path: 'exercicios/:id/editar', element: <FormularioExercicio /> },
       { path: 'exercicios/:id', element: <DetalheExercicio /> },
       { path: 'historico', element: <Historico /> },
       { path: 'progresso', element: <Progresso /> },

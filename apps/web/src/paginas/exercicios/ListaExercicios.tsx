@@ -5,7 +5,15 @@ import { Pagina } from '../../layout/Pagina'
 import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
-import { IconeBusca, IconeExercicios, IconeLimpar, IconeVoltar } from '../../ui/icones'
+import {
+  IconeArquivar,
+  IconeAvancar,
+  IconeBusca,
+  IconeExercicios,
+  IconeLimpar,
+  IconeMais,
+  IconeVoltar,
+} from '../../ui/icones'
 import { filtrarExercicios } from './busca'
 import { caminhoGrupo, useExercicios } from './dados'
 import { ListaDeExercicios } from './ItemExercicio'
@@ -40,6 +48,8 @@ export function ListaExercicios() {
     [exercicios, texto],
   )
 
+  const arquivados = exercicios?.filter((e) => e.deletedAt === null && e.arquivado).length ?? 0
+
   // A busca fica no endereço: voltar do detalhe mantém o que foi digitado.
   const buscar = (valor: string) => setParametros(valor ? { q: valor } : {}, { replace: true })
 
@@ -51,6 +61,14 @@ export function ListaExercicios() {
           icone={IconeVoltar}
           rotulo="Voltar para Fichas"
           onClick={() => navegar('/fichas')}
+        />
+      }
+      acao={
+        <BotaoIcone
+          icone={IconeMais}
+          rotulo="Novo exercício"
+          destaque
+          onClick={() => navegar('/exercicios/novo')}
         />
       }
     >
@@ -111,6 +129,17 @@ export function ListaExercicios() {
             </li>
           ))}
         </ul>
+      )}
+
+      {!texto.trim() && arquivados > 0 && (
+        <Link
+          to="/exercicios/arquivados"
+          className="flex min-h-12 items-center gap-3 rounded-xl px-4 text-texto-2 active:bg-superficie"
+        >
+          <IconeArquivar aria-hidden width={20} height={20} />
+          <span className="flex-1">Arquivados ({arquivados})</span>
+          <IconeAvancar aria-hidden width={20} height={20} />
+        </Link>
       )}
     </Pagina>
   )
