@@ -4,7 +4,8 @@
 
 **Entrega:** aba de exercícios com busca, filtros, variações e exercícios personalizados, funcionando offline.
 
-**Status:** em andamento
+**Status:** concluída em 2026-12-02 (biblioteca com 96 exercícios, ícones de músculo e equipamento, exercícios
+personalizados e equipamento em Ajustes; ADR-0023 a ADR-0027)
 
 ## Tarefas
 
@@ -43,6 +44,6 @@
   - Criar, editar e arquivar exercício próprio ou variação de um existente.
   - **Pronto quando:** um exercício criado aparece na busca e pode ser usado numa ficha.
 
-- [ ] **S1.6 — Equipamento** · `P` · ADR-0007
+- [x] **S1.6 — Equipamento** · `P` · ADR-0007
   - Em Ajustes: peso da barra (padrão 20 kg) e anilhas disponíveis em kg (com quantidade).
   - **Pronto quando:** as configurações persistem e ficam disponíveis para a calculadora de anilhas.

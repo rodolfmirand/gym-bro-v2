@@ -8,7 +8,7 @@ Não há prazo fixo por sprint (ADR-0002: sem prazo definido); a sprint acaba qu
 | Sprint | Objetivo | Entrega | Fase | Status |
 |---|---|---|---|---|
 | [0](sprint-00-fundacao.md) | Fundação e deploy | App vazio instalável no Android, servido pela Railway | MVP | Concluída |
-| [1](sprint-01-dados-e-exercicios.md) | Modelo de dados e biblioteca de exercícios | Biblioteca navegável com exercícios e variações | MVP | Em andamento |
+| [1](sprint-01-dados-e-exercicios.md) | Modelo de dados e biblioteca de exercícios | Biblioteca navegável com exercícios e variações | MVP | Concluída |
 | [2](sprint-02-montar-ficha.md) | Montar ficha de treino | Criar e editar programas do zero ou a partir de modelos | MVP | Não iniciada |
 | [3](sprint-03-execucao-do-treino.md) | Execução do treino | Treinar de verdade na academia, com timer e aquecimento | MVP | Não iniciada |
 | [4](sprint-04-calculos-e-progresso.md) | Cálculos, histórico e progresso | PRs, sugestão de carga, histórico e gráficos | MVP | Não iniciada |
