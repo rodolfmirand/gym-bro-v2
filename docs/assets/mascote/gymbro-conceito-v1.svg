@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="440" viewBox="0 0 680 440" role="img">
+<title>Conceito do mascote GymBro (v1)</title>
+<desc>Triceratops verde com gola em formato de anilha, chifres amarelo creme, faixa vermelha na testa e óculos nerd, em três estados: de boa, hype e julgando você. Abaixo, a paleta proposta.</desc>
+<defs>
+<g id="tail"><polygon points="44,-26 60,-34 56,-20" fill="#D94A3A"/><polygon points="44,-22 58,-12 50,-8" fill="#B83A2C"/></g>
+<g id="frill"><circle r="80" fill="#1F5C3A"/><circle r="68" fill="none" stroke="#2E7D4F" stroke-width="6"/><circle cx="0" cy="-74" r="4" fill="#163F29"/><circle cx="-64" cy="-37" r="4" fill="#163F29"/><circle cx="64" cy="-37" r="4" fill="#163F29"/><circle cx="-74" cy="10" r="4" fill="#163F29"/><circle cx="74" cy="10" r="4" fill="#163F29"/></g>
+<g id="horns"><path d="M-34 -36 Q-50 -80 -42 -110 Q-22 -78 -12 -42 Z" fill="#F2D27A" stroke="#C9A24A" stroke-width="2"/><path d="M34 -36 Q50 -80 42 -110 Q22 -78 12 -42 Z" fill="#F2D27A" stroke="#C9A24A" stroke-width="2"/></g>
+<g id="body"><ellipse cx="-20" cy="112" rx="13" ry="7" fill="#357F50"/><ellipse cx="20" cy="112" rx="13" ry="7" fill="#357F50"/><ellipse cx="0" cy="86" rx="42" ry="28" fill="#3E9A5E"/><ellipse cx="0" cy="90" rx="24" ry="16" fill="#8FD3A2"/></g>
+<g id="head"><ellipse cx="0" cy="8" rx="54" ry="52" fill="#4CAF6E"/><polygon points="-33,-32 33,-32 45,-18 -45,-18" fill="#D94A3A"/><use href="#tail"/><ellipse cx="0" cy="40" rx="32" ry="20" fill="#7BC98F"/><ellipse cx="-8" cy="32" rx="2.5" ry="2" fill="#1F5C3A"/><ellipse cx="8" cy="32" rx="2.5" ry="2" fill="#1F5C3A"/><path d="M-7 24 L0 6 L7 24 Z" fill="#F2D27A" stroke="#C9A24A" stroke-width="1.5"/><circle cx="-21" cy="-2" r="15" fill="#FFFFFF"/><circle cx="21" cy="-2" r="15" fill="#FFFFFF"/></g>
+<g id="glasses"><circle cx="-21" cy="-2" r="15" fill="none" stroke="#1A1A1A" stroke-width="3"/><circle cx="21" cy="-2" r="15" fill="none" stroke="#1A1A1A" stroke-width="3"/><line x1="-6" y1="-4" x2="6" y2="-4" stroke="#1A1A1A" stroke-width="3"/></g>
+</defs>
+<rect width="680" height="440" fill="#0F1411"/>
+<g id="estado-de-boa" transform="translate(150 150)">
+<use href="#frill"/><use href="#horns"/><use href="#body"/>
+<ellipse cx="-40" cy="84" rx="8" ry="13" fill="#3E9A5E"/><ellipse cx="40" cy="84" rx="8" ry="13" fill="#3E9A5E"/>
+<use href="#head"/>
+<circle cx="-19" cy="0" r="5" fill="#1A1A1A"/><circle cx="23" cy="0" r="5" fill="#1A1A1A"/><circle cx="-17" cy="-2" r="1.6" fill="#FFFFFF"/><circle cx="25" cy="-2" r="1.6" fill="#FFFFFF"/>
+<use href="#glasses"/>
+<path d="M-13 45 Q0 54 13 45" fill="none" stroke="#1F3A2A" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="estado-hype" transform="translate(340 150)">
+<use href="#frill"/><use href="#horns"/><use href="#body"/>
+<ellipse cx="-54" cy="58" rx="8" ry="16" fill="#3E9A5E" transform="rotate(-35 -54 58)"/><ellipse cx="54" cy="58" rx="8" ry="16" fill="#3E9A5E" transform="rotate(35 54 58)"/>
+<use href="#head"/>
+<path d="M-28 2 Q-21 -8 -14 2" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/><path d="M14 2 Q21 -8 28 2" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
+<use href="#glasses"/>
+<path d="M-15 42 Q0 64 15 42 Z" fill="#7A1F1F"/><ellipse cx="0" cy="52" rx="6" ry="3" fill="#E57373"/>
+<path d="M-88 -60 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 Z" fill="#F2C94C"/>
+<path d="M78 -76 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 Z" fill="#F2C94C"/>
+<path d="M84 40 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 Z" fill="#F2C94C"/>
+<circle cx="-82" cy="20" r="4" fill="#D94A3A"/><circle cx="70" cy="-10" r="3" fill="#3FAE6A"/><circle cx="-62" cy="-96" r="3" fill="#3FAE6A"/>
+</g>
+<g id="estado-julgando" transform="translate(530 150)">
+<use href="#frill"/><use href="#horns"/><use href="#body"/>
+<rect x="-32" y="72" width="64" height="15" rx="7" fill="#357F50"/>
+<use href="#head"/>
+<circle cx="-21" cy="4" r="5" fill="#1A1A1A"/><circle cx="21" cy="4" r="5" fill="#1A1A1A"/>
+<path d="M-36 -2 A15 15 0 0 1 -6 -2 Z" fill="#4CAF6E"/><path d="M6 -2 A15 15 0 0 1 36 -2 Z" fill="#4CAF6E"/>
+<line x1="-36" y1="-2" x2="-6" y2="-2" stroke="#1F3A2A" stroke-width="2.5"/><line x1="6" y1="-2" x2="36" y2="-2" stroke="#1F3A2A" stroke-width="2.5"/>
+<use href="#glasses"/>
+<path d="M-10 47 Q4 50 15 40" fill="none" stroke="#1F3A2A" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g font-family="system-ui, sans-serif" text-anchor="middle">
+<text x="150" y="300" font-size="14" font-weight="500" fill="#E6EDE8">De boa</text>
+<text x="150" y="318" font-size="12" fill="#9AA8A0">Dicas e descanso</text>
+<text x="340" y="300" font-size="14" font-weight="500" fill="#E6EDE8">Hype</text>
+<text x="340" y="318" font-size="12" fill="#9AA8A0">Recorde e level up</text>
+<text x="530" y="300" font-size="14" font-weight="500" fill="#E6EDE8">Julgando você</text>
+<text x="530" y="318" font-size="12" fill="#9AA8A0">Pulou treino</text>
+<circle cx="120" cy="366" r="16" fill="#0F1411" stroke="#3A4A40"/><text x="120" y="400" font-size="12" fill="#9AA8A0">Fundo</text><text x="120" y="416" font-size="12" fill="#9AA8A0">#0F1411</text>
+<circle cx="230" cy="366" r="16" fill="#1F5C3A"/><text x="230" y="400" font-size="12" fill="#9AA8A0">Verde floresta</text><text x="230" y="416" font-size="12" fill="#9AA8A0">#1F5C3A</text>
+<circle cx="340" cy="366" r="16" fill="#3FAE6A"/><text x="340" y="400" font-size="12" fill="#9AA8A0">Primário</text><text x="340" y="416" font-size="12" fill="#9AA8A0">#3FAE6A</text>
+<circle cx="450" cy="366" r="16" fill="#F2C94C"/><text x="450" y="400" font-size="12" fill="#9AA8A0">PR e XP</text><text x="450" y="416" font-size="12" fill="#9AA8A0">#F2C94C</text>
+<circle cx="560" cy="366" r="16" fill="#E5484D"/><text x="560" y="400" font-size="12" fill="#9AA8A0">Alerta</text><text x="560" y="416" font-size="12" fill="#9AA8A0">#E5484D</text>
+</g>
+</svg>
