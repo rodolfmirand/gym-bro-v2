@@ -14,5 +14,12 @@ createRoot(raiz).render(
   </StrictMode>,
 )
 
+// Só em desenvolvimento: expõe o banco e o repositório no console para testes manuais.
+if (import.meta.env.DEV) {
+  void Promise.all([import('./dados/banco'), import('./dados/repositorio')]).then(([b, r]) => {
+    Object.assign(window, { gymbro: { banco: b.banco, repositorio: r.repositorio } })
+  })
+}
+
 // Primeira abertura: pede armazenamento persistente para os dados locais (ADR-0005).
 void pedirArmazenamentoPersistente()

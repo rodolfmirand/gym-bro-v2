@@ -1,0 +1,80 @@
+// Banco local (IndexedDB via Dexie): a fonte da verdade dos dados (ADR-0005, ADR-0023).
+import {
+  Configuracoes,
+  DiaTreino,
+  Exercicio,
+  ExercicioPrescrito,
+  Programa,
+  SerieExecutada,
+  Sessao,
+} from '@gymbro/shared'
+import { Dexie, type EntityTable } from 'dexie'
+
+/** Tabelas de registros sincronizáveis e o schema que valida cada uma. */
+export const esquemas = {
+  exercicios: Exercicio,
+  programas: Programa,
+  diasTreino: DiaTreino,
+  exerciciosPrescritos: ExercicioPrescrito,
+  sessoes: Sessao,
+  seriesExecutadas: SerieExecutada,
+  configuracoes: Configuracoes,
+} as const
+
+export type NomeTabela = keyof typeof esquemas
+
+export type RegistroDe<T extends NomeTabela> = {
+  exercicios: Exercicio
+  programas: Programa
+  diasTreino: DiaTreino
+  exerciciosPrescritos: ExercicioPrescrito
+  sessoes: Sessao
+  seriesExecutadas: SerieExecutada
+  configuracoes: Configuracoes
+}[T]
+
+/**
+ * Registro alterado que ainda não foi enviado ao servidor. Uma entrada por registro: o envio manda o estado
+ * mais recente, então alterações repetidas do mesmo registro não acumulam (o envio entra na Sprint 5).
+ */
+export interface PendenciaSync {
+  tabela: NomeTabela
+  idRegistro: string
+  enfileiradoEm: number
+}
+
+/** Valores locais do aparelho, que não sincronizam (id do aparelho, cursor do sync, versão do seed). */
+export interface MetaLocal {
+  chave: string
+  valor: string | number
+}
+
+export class BancoGymBro extends Dexie {
+  exercicios!: EntityTable<Exercicio, 'id'>
+  programas!: EntityTable<Programa, 'id'>
+  diasTreino!: EntityTable<DiaTreino, 'id'>
+  exerciciosPrescritos!: EntityTable<ExercicioPrescrito, 'id'>
+  sessoes!: EntityTable<Sessao, 'id'>
+  seriesExecutadas!: EntityTable<SerieExecutada, 'id'>
+  configuracoes!: EntityTable<Configuracoes, 'id'>
+  filaSync!: EntityTable<PendenciaSync, 'tabela'>
+  meta!: EntityTable<MetaLocal, 'chave'>
+
+  constructor(nome = 'gymbro') {
+    super(nome)
+    // Só campos indexados entram aqui; `null` não é indexável no IndexedDB, então `deletedAt` é filtrado em memória.
+    this.version(1).stores({
+      exercicios: 'id, updatedAt, nome, variacaoDeId, equipamento, *musculosPrimarios',
+      programas: 'id, updatedAt',
+      diasTreino: 'id, updatedAt, programaId',
+      exerciciosPrescritos: 'id, updatedAt, diaTreinoId, exercicioId',
+      sessoes: 'id, updatedAt, iniciadaEm, programaId',
+      seriesExecutadas: 'id, updatedAt, sessaoId, [exercicioId+concluidaEm]',
+      configuracoes: 'id, updatedAt',
+      filaSync: '[tabela+idRegistro], enfileiradoEm',
+      meta: 'chave',
+    })
+  }
+}
+
+export const banco = new BancoGymBro()
