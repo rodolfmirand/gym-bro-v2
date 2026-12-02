@@ -12,6 +12,7 @@ import { Fichas } from './paginas/Fichas'
 import { DetalhePrograma } from './paginas/fichas/DetalhePrograma'
 import { EditorDia } from './paginas/fichas/EditorDia'
 import { FormularioPrograma } from './paginas/fichas/FormularioPrograma'
+import { PrescricaoExercicio } from './paginas/fichas/PrescricaoExercicio'
 import { SeletorExercicios } from './paginas/fichas/SeletorExercicios'
 import { Historico } from './paginas/Historico'
 import { Progresso } from './paginas/Progresso'
@@ -28,6 +29,10 @@ export const roteador = createBrowserRouter([
       { path: 'fichas/:id', element: <DetalhePrograma /> },
       { path: 'fichas/:id/dia/:diaId', element: <EditorDia /> },
       { path: 'fichas/:id/dia/:diaId/adicionar', element: <SeletorExercicios /> },
+      {
+        path: 'fichas/:id/dia/:diaId/exercicio/:prescritoId',
+        element: <PrescricaoExercicio />,
+      },
       { path: 'exercicios', element: <ListaExercicios /> },
       { path: 'exercicios/grupo/:grupo', element: <GrupoExercicios /> },
       { path: 'exercicios/novo', element: <FormularioExercicio /> },

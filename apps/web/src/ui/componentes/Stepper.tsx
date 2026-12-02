@@ -11,6 +11,8 @@ type Props = {
   max?: number
   unidade?: string
   casas?: number
+  /** Texto do valor no lugar do número formatado (ex.: "1 min 30 s"). */
+  formatar?: (valor: number) => string
 }
 
 /** Stepper +/− grande para carga e reps: botões de 56 px, valor no centro. */
@@ -23,6 +25,7 @@ export function Stepper({
   max = Number.POSITIVE_INFINITY,
   unidade,
   casas = 2,
+  formatar,
 }: Props) {
   const id = useId()
   const ajustar = (delta: number) => {
@@ -51,7 +54,7 @@ export function Stepper({
           <IconeMenos aria-hidden width={24} height={24} />
         </button>
         <output aria-live="polite" className="numeros flex-1 text-center text-2xl font-bold">
-          {formatarNumero(valor, casas)}
+          {formatar ? formatar(valor) : formatarNumero(valor, casas)}
           {unidade && <span className="ml-1 text-base font-medium text-texto-2">{unidade}</span>}
         </output>
         <button

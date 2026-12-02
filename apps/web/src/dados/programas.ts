@@ -487,3 +487,15 @@ export function copiarDiaParaSemanas(diaId: string, semanaIds: string[]): Promis
     }
   })
 }
+
+// ---- Prescrição (S2.3, ADR-0030) ----
+
+/** Salva na hora uma mudança na prescrição de um exercício do dia. */
+export async function editarPrescricao(
+  prescritoId: string,
+  mudancas: Partial<
+    Pick<ExercicioPrescrito, 'series' | 'descansoSegundos' | 'modoCarga' | 'notas'>
+  >,
+): Promise<void> {
+  await repositorio.editar('exerciciosPrescritos', prescritoId, mudancas)
+}

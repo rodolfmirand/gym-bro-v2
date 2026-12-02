@@ -17,17 +17,14 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { rotuloDiaSemana, type ExercicioPrescrito, type SemanaPrograma } from '@gymbro/shared'
-import { useEffect, useState, type ComponentType, type SVGProps } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import {
   copiarDiaParaSemanas,
   duplicarDia,
   editarDia,
-  juntarExercicioComProximo,
   removerDia,
-  removerExercicio,
   reordenarExercicios,
-  separarExercicio,
   useEditorDia,
   type EditorDia as DadosEditor,
 } from '../../dados/programas'
@@ -41,32 +38,23 @@ import { IconeEquipamento } from '../../ui/IconeEquipamento'
 import {
   IconeArrastar,
   IconeCopiarSemanas,
-  IconeDescer,
   IconeDuplicar,
   IconeEditar,
   IconeExercicios,
   IconeFichas,
-  IconeJuntar,
   IconeMais,
   IconeMenu,
   IconeNaoSelecionado,
   IconeRemover,
   IconeSelecionado,
-  IconeSeparar,
-  IconeSubir,
   IconeVoltar,
 } from '../../ui/icones'
-import { caminhoExercicio } from '../exercicios/dados'
-import { caminhoDia, caminhoPrograma, juntar, plural } from './caminhos'
+import { caminhoDia, caminhoPrescricao, caminhoPrograma, juntar, plural } from './caminhos'
+import { ItemMenu } from './ItemMenu'
 import { FolhaDia } from './FolhaDia'
 import { resumoPrescricao } from './prescricao'
 
-type Folha =
-  | { tipo: 'menu' }
-  | { tipo: 'editar' }
-  | { tipo: 'copiar' }
-  | { tipo: 'remover' }
-  | { tipo: 'exercicio'; id: string }
+type Folha = { tipo: 'menu' } | { tipo: 'editar' } | { tipo: 'copiar' } | { tipo: 'remover' }
 
 /** Arrastar só na vertical. */
 const soVertical: Modifier = ({ transform }) => ({ ...transform, x: 0 })
@@ -144,10 +132,6 @@ function Editor({ dados }: { dados: DadosEditor }) {
     mover(arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))))
   }
 
-  const selecionado =
-    folha?.tipo === 'exercicio' ? lista.findIndex((e) => e.prescrito.id === folha.id) : -1
-  const exSelecionado = lista[selecionado]
-
   return (
     <Pagina
       titulo={dia.nome}
@@ -212,7 +196,7 @@ function Editor({ dados }: { dados: DadosEditor }) {
                     e.prescrito.grupoSuperset !== null &&
                     lista[i - 1]?.prescrito.grupoSuperset !== e.prescrito.grupoSuperset
                   }
-                  onAbrir={() => setFolha({ tipo: 'exercicio', id: e.prescrito.id })}
+                  onAbrir={() => navegar(caminhoPrescricao(programa.id, dia.id, e.prescrito.id))}
                 />
               ))}
             </ol>
@@ -222,7 +206,7 @@ function Editor({ dados }: { dados: DadosEditor }) {
 
       {lista.length > 1 && (
         <p className="-mt-2 text-sm text-texto-2">
-          Arraste pela alça para mudar a ordem; toque num exercício para mais opções.
+          Arraste pela alça para mudar a ordem; toque num exercício para editar as séries.
         </p>
       )}
 
@@ -335,73 +319,6 @@ function Editor({ dados }: { dados: DadosEditor }) {
           </Botao>
         </div>
       </FolhaInferior>
-
-      {/* Opções de um exercício */}
-      <FolhaInferior
-        aberta={folha?.tipo === 'exercicio' && exSelecionado !== undefined}
-        onFechar={() => fechar('exercicio')}
-        titulo={exSelecionado?.exercicio?.nome ?? 'Exercício'}
-      >
-        {exSelecionado && (
-          <ul className="-mx-4 flex flex-col">
-            <ItemMenu
-              icone={IconeSubir}
-              rotulo="Mover para cima"
-              disabled={selecionado === 0}
-              onClick={() => mover(arrayMove(ids, selecionado, selecionado - 1))}
-            />
-            <ItemMenu
-              icone={IconeDescer}
-              rotulo="Mover para baixo"
-              disabled={selecionado === lista.length - 1}
-              onClick={() => mover(arrayMove(ids, selecionado, selecionado + 1))}
-            />
-            {selecionado < lista.length - 1 &&
-              (exSelecionado.prescrito.grupoSuperset === null ||
-                lista[selecionado + 1]?.prescrito.grupoSuperset !==
-                  exSelecionado.prescrito.grupoSuperset) && (
-                <ItemMenu
-                  icone={IconeJuntar}
-                  rotulo="Juntar com o próximo"
-                  descricao={`Superset com ${lista[selecionado + 1]?.exercicio?.nome ?? 'o próximo'}.`}
-                  onClick={() => {
-                    setFolha(null)
-                    void executar(() => juntarExercicioComProximo(exSelecionado.prescrito.id))
-                  }}
-                />
-              )}
-            {exSelecionado.prescrito.grupoSuperset !== null && (
-              <ItemMenu
-                icone={IconeSeparar}
-                rotulo={`Tirar do superset ${exSelecionado.prescrito.grupoSuperset}`}
-                onClick={() => {
-                  setFolha(null)
-                  void executar(() => separarExercicio(exSelecionado.prescrito.id))
-                }}
-              />
-            )}
-            {exSelecionado.exercicio && (
-              <ItemMenu
-                icone={IconeExercicios}
-                rotulo="Ver na biblioteca"
-                onClick={() => {
-                  setFolha(null)
-                  navegar(caminhoExercicio(exSelecionado.prescrito.exercicioId))
-                }}
-              />
-            )}
-            <ItemMenu
-              icone={IconeRemover}
-              rotulo="Remover do dia"
-              perigo
-              onClick={() => {
-                setFolha(null)
-                void executar(() => removerExercicio(exSelecionado.prescrito.id))
-              }}
-            />
-          </ul>
-        )}
-      </FolhaInferior>
     </Pagina>
   )
 }
@@ -477,42 +394,6 @@ function LinhaExercicio({
         className="flex w-12 shrink-0 cursor-grab touch-none items-center justify-center self-stretch text-texto-2 active:cursor-grabbing"
       >
         <IconeArrastar aria-hidden width={22} height={22} />
-      </button>
-    </li>
-  )
-}
-
-function ItemMenu({
-  icone: Icone,
-  rotulo,
-  descricao,
-  perigo,
-  disabled,
-  onClick,
-}: {
-  icone: ComponentType<SVGProps<SVGSVGElement>>
-  rotulo: string
-  descricao?: string
-  perigo?: boolean
-  disabled?: boolean
-  onClick: () => void
-}) {
-  return (
-    <li>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onClick}
-        className={cx(
-          'flex min-h-14 w-full items-center gap-4 px-4 py-2 text-left active:bg-superficie-alta disabled:opacity-35',
-          perigo ? 'text-alerta' : 'text-texto',
-        )}
-      >
-        <Icone aria-hidden width={22} height={22} className="shrink-0" />
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium">{rotulo}</span>
-          {descricao && <span className="block text-sm text-texto-2">{descricao}</span>}
-        </span>
       </button>
     </li>
   )
