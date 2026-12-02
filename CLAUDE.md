@@ -29,6 +29,7 @@ Detalhe de implementação reversível e local (nome de variável, estrutura de 
 |---|---|
 | `Proposta` | Claude sugeriu e o usuário ainda não confirmou. Não implementar algo irreversível com base nela. |
 | `Aceita` | O usuário decidiu, confirmou, ou delegou a decisão a Claude. |
+| `Adiada` | O usuário deixou o assunto de lado por enquanto; pode voltar a ser `Proposta` depois. |
 | `Rejeitada` | Avaliada e descartada (manter o arquivo para histórico). |
 | `Substituída por ADR-NNNN` | Uma decisão posterior a substituiu. |
 
@@ -37,7 +38,8 @@ Detalhe de implementação reversível e local (nome de variável, estrutura de 
 
 ### Regras
 - **Nunca reescreva um ADR `Aceita`.** Para mudar a decisão, crie um ADR novo que a substitui e, no antigo,
-  altere apenas a linha de status para `Substituída por ADR-NNNN`.
+  altere apenas a linha de status para `Substituída por ADR-NNNN`. Se a mudança for só de uma parte,
+  use `Aceita (alterada por ADR-NNNN)`.
 - ADRs `Proposta` podem ser editados livremente até serem aceitos ou rejeitados.
 - Ao implementar algo que contradiga ou estenda um ADR aceito, crie o ADR **antes** do código.
 - Ao concluir uma tarefa que gerou decisões, confira se todas foram registradas e se o índice está atualizado.
