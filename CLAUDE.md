@@ -8,6 +8,14 @@ Todo o conteúdo do projeto (código, comentários de domínio, docs, UI) é em 
 - Ícones: só Phosphor, pesos `bold` (padrão) e `fill` (estado ativo), importados via `~icons/ph/...` **apenas** em
   `apps/web/src/ui/icones.ts` e usados pelos nomes semânticos de lá (ADR-0016).
 
+## Commits
+
+- Padrão do ADR-0019, conferido pelo `commitlint` no hook `commit-msg`: Conventional Commits **em inglês**,
+  **escopo obrigatório** da lista em `commitlint.config.js` (ex.: `feat(web): add rest timer`).
+- **Sem co-autor:** nunca adicione `Co-Authored-By` nem outra linha de atribuição em commits ou PRs.
+- Exceção à regra de PT-BR: mensagens de commit são em inglês. Prefira um commit por escopo.
+- Nunca use `--no-verify`.
+
 ## Planejamento (sprints)
 
 O trabalho segue as sprints em [`docs/sprints/`](docs/sprints/README.md) (ADR-0015).

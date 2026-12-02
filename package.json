@@ -1,0 +1,28 @@
+{
+  "name": "gym-bro-v2",
+  "private": true,
+  "description": "GymBro — PWA pessoal de treino de musculação e powerlifting",
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm --filter @gymbro/web build && pnpm --filter @gymbro/api build",
+    "start": "node apps/api/dist/index.js",
+    "start:local": "node --env-file=apps/api/.env apps/api/dist/index.js",
+    "db:subir": "docker compose up -d postgres",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write .",
+    "db:gerar": "pnpm --filter @gymbro/api db:gerar",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
+}
