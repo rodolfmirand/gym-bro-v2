@@ -17,14 +17,17 @@ estilo minimalista e clean em harmonia com o mascote, e gosta de verde escuro, v
 - Estilo minimalista e clean, harmônico com o mascote.
 - Alvos de toque grandes e fáceis de apertar; uso com uma mão.
 
-### Proposta de paleta
+### Proposta de paleta (alinhada ao mascote v2, ver ADR-0011)
 | Papel | Cor |
 |---|---|
-| Fundo | `#0F1411` |
-| Verde floresta (superfícies de marca, gola do mascote) | `#1F5C3A` |
-| Primário (ações, progresso) | `#3FAE6A` |
-| PR e XP (destaques, conquistas) | `#F2C94C` |
-| Alerta (erros, sarcasmo do mascote) | `#E5484D` |
+| Fundo | `#111111` |
+| Superfície (cards) | `#1C1C1C` |
+| Primário (ações, progresso, PR, XP) | verde-limão `#C6F432` |
+| Texto principal | creme `#F3FFCC` |
+| Alerta (erros, sarcasmo do mascote) | vermelho `#FF5A4E` |
+
+O verde-limão fica entre o verde e o amarelo de que o usuário gosta; o vermelho entra só como alerta.
+A paleta v1 (verde floresta `#1F5C3A`, primário `#3FAE6A`, amarelo `#F2C94C`) foi descartada junto com o mascote v1.
 
 ### Princípios de UX propostos
 - Concluir uma série com **um toque**, repetindo carga e reps da última vez.
@@ -38,4 +41,5 @@ estilo minimalista e clean em harmonia com o mascote, e gosta de verde escuro, v
 
 ## Pendências
 
-- O usuário quer alterar o mascote; a paleta pode mudar junto.
+- A paleta v2 foi pensada para o mascote, que foi adiado (ADR-0012). A paleta do app será definida
+  junto com a combinação de cores do ícone (ADR-0013).

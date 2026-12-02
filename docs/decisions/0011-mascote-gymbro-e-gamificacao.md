@@ -1,6 +1,6 @@
 # ADR-0011: Mascote GymBro e gamificação
 
-- **Status:** Proposta
+- **Status:** Adiada (ver ADR-0012)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (conceito, personalidade, regras de presença); Claude (proposta: visual e gamificação)
 - **Relacionadas:** ADR-0009, ADR-0010
@@ -24,13 +24,27 @@ feedback de descanso.
 - **Animações leves.**
 - **Gamificação** desejada.
 
-### Proposta visual (conceito v1, em revisão)
-Arquivo: [`docs/assets/mascote/gymbro-conceito-v1.svg`](../assets/mascote/gymbro-conceito-v1.svg)
+### Proposta visual (conceito v2, estilo adesivo)
+Arquivo: [`docs/assets/mascote/gymbro-conceito-v2.svg`](../assets/mascote/gymbro-conceito-v2.svg)
 
-- Corpo verde (`#4CAF6E`), com a **gola em formato de anilha** (verde floresta `#1F5C3A`).
-- Chifres amarelo creme (`#F2D27A`), faixa vermelha na testa (`#D94A3A`), óculos redondos de nerd.
-- Estilo chibi frontal (cabeça grande, corpo pequeno), em SVG, animado com CSS/Motion.
-- **Estados:** "De boa" (dicas e descanso), "Hype" (PR e subida de nível), "Julgando você" (pulou treino ou estourou o descanso).
+Referência de **estilo** escolhida pelo usuário: o mascote (uma preguiça) do app 23:59 de um amigo.
+Copiamos as regras de estilo, não o personagem:
+
+- **Traço** preto grosso e uniforme (`#111111`), cantos arredondados.
+- **Borda branca de adesivo** em volta da silhueta inteira.
+- **Paleta curta:** verde-limão neon (`#C6F432`), creme (`#F3FFCC`), branco e preto. Sem degradê nem sombra.
+- **Só a cabeça**, frontal, poucas formas (cerca de 20 elementos SVG), legível em 32 px.
+
+Elementos do GymBro:
+- Gola verde-limão com espinhos em volta da borda.
+- Dois chifres brancos curvos para fora, com listras pretas; chifre pequeno branco no focinho.
+- Rosto creme, focinho verde-limão com narinas, óculos redondos de nerd.
+
+**Estados:** "De boa" (dicas e descanso), "Hype" (PR e subida de nível, com brilhos), "Julgando você"
+(olhos semicerrados, sobrancelha levantada e sorriso de canto; pulou treino ou estourou o descanso).
+
+Histórico: o conceito v1 ([`gymbro-conceito-v1.svg`](../assets/mascote/gymbro-conceito-v1.svg): corpo inteiro,
+gola de anilha, faixa vermelha) foi **rejeitado** pelo usuário em 2026-12-02.
 
 ### Proposta de gamificação
 - XP por série concluída e por PR.
@@ -45,4 +59,5 @@ Arquivo: [`docs/assets/mascote/gymbro-conceito-v1.svg`](../assets/mascote/gymbro
 
 ## Pendências
 
-- **O usuário quer fazer alterações no mascote.** Atualizar este ADR (ainda `Proposta`) e gerar o conceito v2.
+- Em 2026-12-02 o usuário decidiu deixar o mascote de lado e focar no ícone (ADR-0012, ADR-0013).
+  O conceito v2 não foi aprovado nem rejeitado; retomar daqui quando o mascote voltar.

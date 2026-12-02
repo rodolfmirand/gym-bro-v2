@@ -13,6 +13,8 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0006](0006-acesso-sem-login-com-chave.md) | Acesso sem login, protegido por chave de API | Aceita |
 | [0007](0007-regras-de-treino.md) | Regras de negócio do treino | Aceita |
 | [0008](0008-timer-de-descanso.md) | Timer de descanso confiável no Android | Aceita |
-| [0009](0009-escopo-do-mvp-e-roadmap.md) | Escopo do MVP e roadmap | Aceita |
+| [0009](0009-escopo-do-mvp-e-roadmap.md) | Escopo do MVP e roadmap | Aceita (alterada por ADR-0012) |
 | [0010](0010-identidade-visual-e-ux.md) | Identidade visual e princípios de UX | Proposta |
-| [0011](0011-mascote-gymbro-e-gamificacao.md) | Mascote GymBro e gamificação | Proposta |
+| [0011](0011-mascote-gymbro-e-gamificacao.md) | Mascote GymBro e gamificação | Adiada |
+| [0012](0012-adiar-o-mascote.md) | Adiar o mascote e focar no ícone | Aceita |
+| [0013](0013-icone-do-app.md) | Ícone do app a partir do logo da v1 | Proposta |
