@@ -234,6 +234,9 @@ importers:
         specifier: ^8.5.3
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@iconify-json/iconoven':
+        specifier: ^1.2.1
+        version: 1.2.1
       '@iconify-json/ph':
         specifier: ^1.2.2
         version: 1.2.2
@@ -1337,6 +1340,9 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
+
+  '@iconify-json/iconoven@1.2.1':
+    resolution: {integrity: sha512-Vio1/pSFZtmQbH3I/L5nvg8QMYVtPgVMXnu4TW17DQlwfAsZ69B2OUUf8sSyBasRgabDmNIxtBEmOpVLj+pO/Q==}
 
   '@iconify-json/ph@1.2.2':
     resolution: {integrity: sha512-PgkEZNtqa8hBGjHXQa4pMwZa93hmfu8FUSjs/nv4oUU6yLsgv+gh9nu28Kqi8Fz9CCVu4hj1MZs9/60J57IzFw==}
@@ -4546,6 +4552,10 @@ snapshots:
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
       hono: 4.13.23
+
+  '@iconify-json/iconoven@1.2.1':
+    dependencies:
+      '@iconify/types': 2.0.0
 
   '@iconify-json/ph@1.2.2':
     dependencies:
