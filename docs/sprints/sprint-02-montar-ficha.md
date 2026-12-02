@@ -34,7 +34,7 @@
   - Só configuração; o cálculo da sugestão entra na Sprint 4.
   - **Pronto quando:** a regra fica salva e aparece no detalhe do exercício na ficha.
 
-- [ ] **S2.5 — Modelos sugeridos** · `M` · ADR-0007
+- [x] **S2.5 — Modelos sugeridos** · `M` · ADR-0007, ADR-0032
   - 3 a 4 modelos: hipertrofia (push/pull/legs), upper/lower, força (base nos três levantamentos) e
     powerbuilding de segunda a sábado alternando hipertrofia e força.
   - "Usar modelo" cria uma cópia editável.
