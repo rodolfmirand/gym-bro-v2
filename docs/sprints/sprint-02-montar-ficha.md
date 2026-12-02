@@ -14,7 +14,7 @@
   - Marcar uma semana como **deload** (deload programado; o automático fica no backlog).
   - **Pronto quando:** dá para criar um programa com várias semanas e dias e ver a estrutura.
 
-- [ ] **S2.2 — Editor de ficha** · `G`
+- [x] **S2.2 — Editor de ficha** · `G` · ADR-0029
   - Criar programa do zero; adicionar, renomear, duplicar e remover dias.
   - Adicionar exercícios pela biblioteca; reordenar arrastando; agrupar em superset/biset.
   - Duplicar a semana anterior.
