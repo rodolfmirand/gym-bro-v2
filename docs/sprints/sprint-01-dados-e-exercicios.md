@@ -39,7 +39,7 @@
   - Detalhe do exercício: músculos, variações e (a partir da Sprint 4) histórico.
   - **Pronto quando:** dá para achar qualquer exercício em poucos toques.
 
-- [ ] **S1.5 — Exercícios e variações personalizados** · `M` · ADR-0007
+- [x] **S1.5 — Exercícios e variações personalizados** · `M` · ADR-0007, ADR-0027
   - Criar, editar e arquivar exercício próprio ou variação de um existente.
   - **Pronto quando:** um exercício criado aparece na busca e pode ser usado numa ficha.
 
