@@ -1,5 +1,12 @@
 import * as z from 'zod/mini'
-import { DiaSemana, ModoCarga, RegraProgressao, Rpe, TipoSerie } from './catalogos'
+import {
+  DiaSemana,
+  ModoCarga,
+  RegraProgressao,
+  Rpe,
+  TipoSerie,
+  type Equipamento,
+} from './catalogos'
 import { camposRegistro, Id, Instante, Kg } from './registro'
 
 /**
@@ -76,10 +83,30 @@ export const ExercicioPrescrito = z.object({
   /** Como a carga das séries é lida (ADR-0024); começa pelo padrão do exercício. */
   modoCarga: ModoCarga,
   regraProgressao: RegraProgressao,
+  /**
+   * Quanto a carga sobe na progressão (ADR-0031), no modo de carga do exercício (por lado em halteres).
+   * `null` = padrão do equipamento (`incrementoPadraoKg`).
+   */
+  incrementoKg: z.nullable(z.number().check(z.gte(0.5), z.lte(20))),
   series: z.array(SeriePrescrita).check(z.minLength(1), z.maxLength(30)),
   notas: z.string().check(z.maxLength(500)),
 })
 export type ExercicioPrescrito = z.infer<typeof ExercicioPrescrito>
+
+/** Incremento padrão da progressão por equipamento (ADR-0031); halteres é por lado. */
+export function incrementoPadraoKg(equipamento: Equipamento): number {
+  switch (equipamento) {
+    case 'halteres':
+      return 2
+    case 'kettlebell':
+      return 4
+    case 'maquina':
+    case 'polia':
+      return 5
+    default:
+      return 2.5
+  }
+}
 
 const DIA_MS = 24 * 60 * 60 * 1000
 
