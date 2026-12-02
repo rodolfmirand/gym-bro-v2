@@ -1,15 +1,16 @@
 import { Link, useNavigate } from 'react-router'
+import { modelos, SEMANAS_MODELO, type Modelo } from '../dados/modelos'
 import { useProgramas, type ResumoPrograma } from '../dados/programas'
 import { Pagina } from '../layout/Pagina'
 import { Botao } from '../ui/componentes/Botao'
 import { BotaoIcone } from '../ui/componentes/BotaoIcone'
 import { EstadoVazio } from '../ui/componentes/EstadoVazio'
-import { IconeAvancar, IconeExercicios, IconeFichas, IconeMais } from '../ui/icones'
+import { IconeAvancar, IconeExercicios, IconeFichas, IconeMais, IconeModelo } from '../ui/icones'
 import { filtrarExercicios } from './exercicios/busca'
 import { useExercicios } from './exercicios/dados'
 import { caminhoPrograma, plural } from './fichas/caminhos'
 
-/** Aba Fichas: programas de treino (S2.1) e a biblioteca de exercícios (ADR-0025). */
+/** Aba Fichas: programas de treino (S2.1), modelos sugeridos (S2.5) e a biblioteca de exercícios (ADR-0025). */
 export function Fichas() {
   const navegar = useNavigate()
   const exercicios = useExercicios()
@@ -72,6 +73,18 @@ export function Fichas() {
           </ul>
         </section>
       )}
+
+      {/* Modelos prontos: tocar abre a prévia; "Usar modelo" cria uma cópia editável (ADR-0032). */}
+      <section aria-labelledby="titulo-modelos" className="flex flex-col gap-2">
+        <h2 id="titulo-modelos" className="text-sm font-semibold text-texto-2">
+          Modelos
+        </h2>
+        <ul className="flex flex-col gap-2">
+          {modelos.map((m) => (
+            <ItemModelo key={m.slug} modelo={m} />
+          ))}
+        </ul>
+      </section>
     </Pagina>
   )
 }
@@ -101,6 +114,29 @@ function ItemPrograma({
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{programa.nome}</span>
           <span className="block text-sm text-texto-2">{detalhes.join(' · ')}</span>
+        </span>
+        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+      </Link>
+    </li>
+  )
+}
+
+function ItemModelo({ modelo }: { modelo: Modelo }) {
+  return (
+    <li>
+      <Link
+        to={`/fichas/modelos/${modelo.slug}`}
+        className="flex min-h-16 items-center gap-4 rounded-2xl border border-borda bg-superficie p-4 active:bg-superficie-alta"
+      >
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
+          <IconeModelo aria-hidden width={24} height={24} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{modelo.nome}</span>
+          <span className="block text-sm text-texto-2">{modelo.objetivo}</span>
+          <span className="block text-xs text-texto-2">
+            {plural(modelo.dias.length, 'dia', 'dias')} por semana · {SEMANAS_MODELO} semanas
+          </span>
         </span>
         <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
       </Link>

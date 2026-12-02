@@ -45,6 +45,7 @@ export { default as IconeNaoSelecionado } from '~icons/ph/circle-bold'
 
 // Treino
 export { default as IconeExercicios } from '~icons/ph/books-bold'
+export { default as IconeModelo } from '~icons/ph/sparkle-bold'
 export { default as IconeTimer } from '~icons/ph/timer-bold'
 export { default as IconeRecorde } from '~icons/ph/trophy-bold'
 export { default as IconeRecordeAtivo } from '~icons/ph/trophy-fill'

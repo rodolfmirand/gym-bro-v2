@@ -10,6 +10,7 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from './banco'
 import { repositorio } from './repositorio'
+import { SEMANAS_MODELO, type Modelo } from './modelos'
 import { juntarComProximo, normalizarGrupos, separarDoGrupo } from './superset'
 
 /** Limite de semanas de um programa (`ordem` vai de 0 a 51). */
@@ -502,4 +503,61 @@ export async function editarPrescricao(
   >,
 ): Promise<void> {
   await repositorio.editar('exerciciosPrescritos', prescritoId, mudancas)
+}
+
+// ---- Modelos sugeridos (S2.5, ADR-0032) ----
+
+/**
+ * Cria um programa comum a partir do modelo: 4 semanas (a última de deload), com dias e exercícios. O modo de carga
+ * vem de cada exercício; o incremento segue o padrão do equipamento.
+ */
+export async function criarProgramaDoModelo(modelo: Modelo): Promise<Programa> {
+  const ids = [...new Set(modelo.dias.flatMap((d) => d.exercicios.map((e) => e.exercicioId)))]
+  const cadastro = new Map(
+    (await banco.exercicios.bulkGet(ids)).filter((e) => e !== undefined).map((e) => [e.id, e]),
+  )
+  return emTransacao(async () => {
+    const programa = await repositorio.criar('programas', {
+      nome: modelo.nome,
+      descricao: modelo.descricao,
+      ativo: false,
+      inicioEm: null,
+      modeloOrigem: `modelo:${modelo.slug}`,
+    })
+    for (let ordemSemana = 0; ordemSemana < SEMANAS_MODELO; ordemSemana++) {
+      const semana = await repositorio.criar('semanasPrograma', {
+        programaId: programa.id,
+        ordem: ordemSemana,
+        deload: ordemSemana === SEMANAS_MODELO - 1,
+      })
+      for (const [ordemDia, diaModelo] of modelo.dias.entries()) {
+        const dia = await repositorio.criar('diasTreino', {
+          programaId: programa.id,
+          semanaId: semana.id,
+          nome: diaModelo.nome,
+          diaSemana: diaModelo.diaSemana,
+          ordem: ordemDia,
+        })
+        let ordem = 0
+        for (const ex of diaModelo.exercicios) {
+          const exercicio = cadastro.get(ex.exercicioId)
+          // Exercício que não está no banco (não deveria acontecer com a biblioteca) fica de fora.
+          if (!exercicio) continue
+          await repositorio.criar('exerciciosPrescritos', {
+            diaTreinoId: dia.id,
+            exercicioId: ex.exercicioId,
+            ordem: ordem++,
+            grupoSuperset: null,
+            descansoSegundos: ex.descansoSegundos,
+            modoCarga: exercicio.modoCargaPadrao,
+            regraProgressao: ex.regraProgressao,
+            incrementoKg: null,
+            series: ex.series(ordemSemana),
+            notas: '',
+          })
+        }
+      }
+    }
+    return programa
+  })
 }
