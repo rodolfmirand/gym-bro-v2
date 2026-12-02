@@ -9,6 +9,8 @@ import { FormularioExercicio } from './paginas/exercicios/FormularioExercicio'
 import { GrupoExercicios } from './paginas/exercicios/GrupoExercicios'
 import { ListaExercicios } from './paginas/exercicios/ListaExercicios'
 import { Fichas } from './paginas/Fichas'
+import { DetalhePrograma } from './paginas/fichas/DetalhePrograma'
+import { FormularioPrograma } from './paginas/fichas/FormularioPrograma'
 import { Historico } from './paginas/Historico'
 import { Progresso } from './paginas/Progresso'
 import { Treinar } from './paginas/Treinar'
@@ -19,6 +21,9 @@ export const roteador = createBrowserRouter([
     children: [
       { index: true, element: <Treinar /> },
       { path: 'fichas', element: <Fichas /> },
+      { path: 'fichas/novo', element: <FormularioPrograma /> },
+      { path: 'fichas/:id/editar', element: <FormularioPrograma /> },
+      { path: 'fichas/:id', element: <DetalhePrograma /> },
       { path: 'exercicios', element: <ListaExercicios /> },
       { path: 'exercicios/grupo/:grupo', element: <GrupoExercicios /> },
       { path: 'exercicios/novo', element: <FormularioExercicio /> },

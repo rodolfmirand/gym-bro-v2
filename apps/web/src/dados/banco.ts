@@ -5,6 +5,7 @@ import {
   Exercicio,
   ExercicioPrescrito,
   Programa,
+  SemanaPrograma,
   SerieExecutada,
   Sessao,
 } from '@gymbro/shared'
@@ -14,6 +15,7 @@ import { Dexie, type EntityTable } from 'dexie'
 export const esquemas = {
   exercicios: Exercicio,
   programas: Programa,
+  semanasPrograma: SemanaPrograma,
   diasTreino: DiaTreino,
   exerciciosPrescritos: ExercicioPrescrito,
   sessoes: Sessao,
@@ -26,6 +28,7 @@ export type NomeTabela = keyof typeof esquemas
 export type RegistroDe<T extends NomeTabela> = {
   exercicios: Exercicio
   programas: Programa
+  semanasPrograma: SemanaPrograma
   diasTreino: DiaTreino
   exerciciosPrescritos: ExercicioPrescrito
   sessoes: Sessao
@@ -52,6 +55,7 @@ export interface MetaLocal {
 export class BancoGymBro extends Dexie {
   exercicios!: EntityTable<Exercicio, 'id'>
   programas!: EntityTable<Programa, 'id'>
+  semanasPrograma!: EntityTable<SemanaPrograma, 'id'>
   diasTreino!: EntityTable<DiaTreino, 'id'>
   exerciciosPrescritos!: EntityTable<ExercicioPrescrito, 'id'>
   sessoes!: EntityTable<Sessao, 'id'>
@@ -73,6 +77,11 @@ export class BancoGymBro extends Dexie {
       configuracoes: 'id, updatedAt',
       filaSync: '[tabela+idRegistro], enfileiradoEm',
       meta: 'chave',
+    })
+    // Semanas do programa (ADR-0028). Ainda não havia tela de programas, então não há dados a migrar.
+    this.version(2).stores({
+      semanasPrograma: 'id, updatedAt, programaId',
+      diasTreino: 'id, updatedAt, programaId, semanaId',
     })
   }
 }
