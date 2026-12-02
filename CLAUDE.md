@@ -3,6 +3,11 @@
 PWA pessoal de treino de musculação e powerlifting, com o mascote GymBro (triceratops).
 Todo o conteúdo do projeto (código, comentários de domínio, docs, UI) é em **PT-BR**.
 
+## Convenções de UI
+
+- Ícones: só Phosphor, pesos `bold` (padrão) e `fill` (estado ativo), importados via `~icons/ph/...` **apenas** em
+  `apps/web/src/ui/icones.ts` e usados pelos nomes semânticos de lá (ADR-0016).
+
 ## Planejamento (sprints)
 
 O trabalho segue as sprints em [`docs/sprints/`](docs/sprints/README.md) (ADR-0015).

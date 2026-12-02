@@ -20,3 +20,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0013](0013-icone-do-app.md) | Ícone do app a partir do logo da v1 | Aceita (alterada por ADR-0014) |
 | [0014](0014-cores-do-icone-amarelo.md) | Cores do ícone em amarelo (preto no amarelo + ouro no preto) | Aceita |
 | [0015](0015-organizar-em-sprints.md) | Organizar o trabalho em sprints | Aceita |
+| [0016](0016-biblioteca-de-icones.md) | Biblioteca de ícones: Phosphor (bold + fill) via Iconify no build | Aceita |

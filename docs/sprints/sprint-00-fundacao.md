@@ -19,11 +19,14 @@
   - Telas vazias com estado vazio simples.
   - **Pronto quando:** dá para navegar pelas 5 abas no celular.
 
-- [ ] **S0.3 — Tema e componentes base** · `M` · ADR-0010, ADR-0014
+- [ ] **S0.3 — Tema, ícones e componentes base** · `M` · ADR-0010, ADR-0014, ADR-0016
   - Tokens da paleta (fundo `#111111`, ouro `#FFC21A`, cards, textos, alerta) só em dark mode.
-  - Componentes base com alvos de toque grandes: botão, card, stepper +/−, campo numérico, folha inferior (bottom sheet).
+  - Ícones: `unplugin-icons` + `@iconify-json/ph`; arquivo central `src/ui/icones.ts` com nomes semânticos;
+    bold como padrão e fill nos estados ativos (ex.: aba atual da navegação inferior).
+  - Componentes base com alvos de toque grandes: botão, botão de ícone (área ≥ 48 px), card, stepper +/−,
+    campo numérico, folha inferior (bottom sheet).
   - Logo `gymbro-logo-ouro.svg` no topo.
-  - **Pronto quando:** existe uma página interna de componentes para revisar visual e tamanho de toque.
+  - **Pronto quando:** existe uma página interna de componentes e ícones para revisar visual e tamanho de toque.
 
 - [ ] **S0.4 — PWA instalável** · `M` · ADR-0005, ADR-0013, ADR-0014
   - `vite-plugin-pwa` com manifest (nome, ícones de `docs/assets/icone/pwa/`, `theme_color` e `background_color` `#111111`, `display: standalone`).
