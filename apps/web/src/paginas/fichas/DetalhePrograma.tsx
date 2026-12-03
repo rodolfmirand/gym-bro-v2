@@ -1,11 +1,6 @@
-import {
-  rotuloCurtoDiaSemana,
-  rotuloDiaSemana,
-  type DiaTreino,
-  type SemanaPrograma,
-} from '@gymbro/shared'
+import { indiceSemanaAtual, type SemanaPrograma } from '@gymbro/shared'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   adicionarDia,
   adicionarSemana,
@@ -24,10 +19,11 @@ import { Card } from '../../ui/componentes/Card'
 import { Chip } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
+import { CardAtivacao } from './CardAtivacao'
+import { ItemDia } from './ItemDia'
 import { Interruptor } from '../../ui/componentes/Interruptor'
 import { cx } from '../../ui/cx'
 import {
-  IconeAvancar,
   IconeDuplicar,
   IconeEditar,
   IconeFichas,
@@ -69,7 +65,9 @@ export function DetalhePrograma() {
     )
 
   const { programa, semanas, diasPorSemana, exerciciosPorDia } = estrutura
-  const pedida = Number(parametros.get('semana') ?? '1')
+  // Sem `?semana`, abre a semana atual do programa ativo (ADR-0035); a de um inativo é a 1.
+  const atualDoAtivo = programa.ativo ? indiceSemanaAtual(programa.inicioEm, semanas.length) : 0
+  const pedida = Number(parametros.get('semana') ?? String(atualDoAtivo + 1))
   const indice = Number.isInteger(pedida) ? Math.min(Math.max(pedida, 1), semanas.length) - 1 : 0
   const semana = semanas[indice]
   const dias = semana ? (diasPorSemana.get(semana.id) ?? []) : []
@@ -77,7 +75,7 @@ export function DetalhePrograma() {
   const usados = new Set(dias.map((d) => d.diaSemana).filter((d) => d !== null))
 
   const abrirSemana = (numero: number) =>
-    setParametros(numero > 1 ? { semana: String(numero) } : {}, { replace: true })
+    setParametros(numero !== atualDoAtivo + 1 ? { semana: String(numero) } : {}, { replace: true })
 
   async function executar(acao: () => Promise<unknown>) {
     setErro(null)
@@ -103,6 +101,8 @@ export function DetalhePrograma() {
       {programa.descricao && (
         <p className="-mt-2 whitespace-pre-line text-texto-2">{programa.descricao}</p>
       )}
+
+      <CardAtivacao programa={programa} semanas={semanas} onErro={setErro} />
 
       <p className="text-sm text-texto-2">
         {plural(semanas.length, 'semana', 'semanas')}
@@ -324,34 +324,5 @@ function SeletorSemanas({
         Semana
       </Chip>
     </div>
-  )
-}
-
-function ItemDia({ dia, exercicios, para }: { dia: DiaTreino; exercicios: number; para: string }) {
-  return (
-    <li>
-      <Link
-        to={para}
-        className="flex min-h-16 items-center gap-3 px-4 py-2 active:bg-superficie-alta"
-      >
-        <span
-          className={cx(
-            'flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold',
-            dia.diaSemana ? 'bg-ouro/15 text-ouro' : 'bg-superficie-alta text-texto-2',
-          )}
-          aria-hidden
-        >
-          {dia.diaSemana ? rotuloCurtoDiaSemana[dia.diaSemana] : '—'}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{dia.nome}</p>
-          <p className="text-sm text-texto-2">
-            {dia.diaSemana ? rotuloDiaSemana[dia.diaSemana] : 'Sem dia fixo'} ·{' '}
-            {exercicios === 0 ? 'sem exercícios' : plural(exercicios, 'exercício', 'exercícios')}
-          </p>
-        </div>
-        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
-      </Link>
-    </li>
   )
 }

@@ -1,6 +1,7 @@
 // Programas de treino (S2.1, ADR-0028): programa → semanas → dias → exercícios prescritos.
 import {
   DiaSemana,
+  inicioParaSemana,
   type DiaTreino,
   type Exercicio,
   type ExercicioPrescrito,
@@ -89,31 +90,60 @@ export type EstruturaPrograma = {
   exerciciosPorDia: Map<string, number>
 }
 
+async function carregarEstrutura(id: string): Promise<EstruturaPrograma | null> {
+  const programa = await repositorio.obter('programas', id)
+  if (!programa) return null
+  const [semanas, dias] = await Promise.all([
+    banco.semanasPrograma.where('programaId').equals(id).toArray(),
+    banco.diasTreino.where('programaId').equals(id).toArray(),
+  ])
+  const diasVivos = vivos(dias)
+  const exercicios = vivos(
+    await banco.exerciciosPrescritos
+      .where('diaTreinoId')
+      .anyOf(diasVivos.map((d) => d.id))
+      .toArray(),
+  )
+  const diasPorSemana = new Map<string, DiaTreino[]>()
+  const semanasVivas = vivos(semanas).sort((a, b) => a.ordem - b.ordem)
+  for (const s of semanasVivas)
+    diasPorSemana.set(s.id, ordenarDias(diasVivos.filter((d) => d.semanaId === s.id)))
+  const exerciciosPorDia = new Map<string, number>()
+  for (const e of exercicios)
+    exerciciosPorDia.set(e.diaTreinoId, (exerciciosPorDia.get(e.diaTreinoId) ?? 0) + 1)
+  return { programa, semanas: semanasVivas, diasPorSemana, exerciciosPorDia }
+}
+
 export function useEstruturaPrograma(id: string | undefined): EstruturaPrograma | null | undefined {
+  return useLiveQuery(() => (id ? carregarEstrutura(id) : null), [id])
+}
+
+/** Estrutura do programa ativo (ADR-0035); `null` se nenhum está ativo, `undefined` enquanto carrega. */
+export function useProgramaAtivo(): EstruturaPrograma | null | undefined {
   return useLiveQuery(async () => {
-    if (!id) return null
-    const programa = await repositorio.obter('programas', id)
-    if (!programa) return null
-    const [semanas, dias] = await Promise.all([
-      banco.semanasPrograma.where('programaId').equals(id).toArray(),
-      banco.diasTreino.where('programaId').equals(id).toArray(),
-    ])
-    const diasVivos = vivos(dias)
-    const exercicios = vivos(
-      await banco.exerciciosPrescritos
-        .where('diaTreinoId')
-        .anyOf(diasVivos.map((d) => d.id))
-        .toArray(),
-    )
-    const diasPorSemana = new Map<string, DiaTreino[]>()
-    const semanasVivas = vivos(semanas).sort((a, b) => a.ordem - b.ordem)
-    for (const s of semanasVivas)
-      diasPorSemana.set(s.id, ordenarDias(diasVivos.filter((d) => d.semanaId === s.id)))
-    const exerciciosPorDia = new Map<string, number>()
-    for (const e of exercicios)
-      exerciciosPorDia.set(e.diaTreinoId, (exerciciosPorDia.get(e.diaTreinoId) ?? 0) + 1)
-    return { programa, semanas: semanasVivas, diasPorSemana, exerciciosPorDia }
-  }, [id])
+    const ativo = vivos(await banco.programas.toArray()).find((p) => p.ativo)
+    return ativo ? carregarEstrutura(ativo.id) : null
+  })
+}
+
+/**
+ * Ativa o programa com `indiceSemana` (0 = semana 1) como a semana atual e desativa o que estava ativo, na mesma
+ * transação: só um fica ativo (ADR-0023, ADR-0035). Também serve para mudar a semana atual do programa ativo.
+ */
+export function ativarPrograma(id: string, indiceSemana: number): Promise<void> {
+  return emTransacao(async () => {
+    const outros = vivos(await banco.programas.toArray()).filter((p) => p.ativo && p.id !== id)
+    for (const p of outros) await repositorio.editar('programas', p.id, { ativo: false })
+    await repositorio.editar('programas', id, {
+      ativo: true,
+      inicioEm: inicioParaSemana(indiceSemana),
+    })
+  })
+}
+
+/** Desativa o programa; o `inicioEm` fica, mas a semana é perguntada de novo ao ativar (ADR-0035). */
+export async function desativarPrograma(id: string): Promise<void> {
+  await repositorio.editar('programas', id, { ativo: false })
 }
 
 /** Cria o programa já com a semana 1, vazia. */

@@ -112,7 +112,14 @@ function ItemPrograma({
           <IconeFichas aria-hidden width={24} height={24} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{programa.nome}</span>
+          <span className="flex items-center gap-2">
+            <span className="truncate font-semibold">{programa.nome}</span>
+            {programa.ativo && (
+              <span className="shrink-0 rounded-md bg-ouro/15 px-1.5 py-0.5 text-xs font-medium text-ouro">
+                Ativo
+              </span>
+            )}
+          </span>
           <span className="block text-sm text-texto-2">{detalhes.join(' · ')}</span>
         </span>
         <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
