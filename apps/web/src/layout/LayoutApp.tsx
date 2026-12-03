@@ -1,15 +1,31 @@
-import { useState } from 'react'
-import { Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router'
+import { sessaoEmAndamento } from '../dados/sessoes'
 import { AvisoAtualizacao } from '../pwa/AvisoAtualizacao'
 import { IconeOffline } from '../ui/icones'
 import { useOnline } from '../ui/useOnline'
 import { EspacoVoltar } from './espacoVoltar'
 import { NavInferior } from './NavInferior'
 
+/** A retomada da sessão só acontece uma vez, na abertura do app (o StrictMode roda o efeito duas vezes). */
+let aberturaVerificada = false
+
 /** Casca do app: mobile-only, centralizada em telas largas (ADR-0002). */
 export function LayoutApp() {
   const online = useOnline()
   const [espacoVoltar, setEspacoVoltar] = useState<HTMLDivElement | null>(null)
+  const navegar = useNavigate()
+  const { pathname } = useLocation()
+
+  // Ao abrir o app (o PWA sempre abre em "/") com um treino em andamento, vai direto para ele (ADR-0037).
+  useEffect(() => {
+    if (aberturaVerificada) return
+    aberturaVerificada = true
+    if (pathname !== '/') return
+    void sessaoEmAndamento().then((sessao) => {
+      if (sessao) navegar(`/treino/${sessao.id}`)
+    })
+  }, [pathname, navegar])
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">

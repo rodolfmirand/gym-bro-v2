@@ -4,6 +4,7 @@ import {
   DiaTreino,
   Exercicio,
   ExercicioPrescrito,
+  ExercicioSessao,
   Programa,
   SemanaPrograma,
   SerieExecutada,
@@ -19,6 +20,7 @@ export const esquemas = {
   diasTreino: DiaTreino,
   exerciciosPrescritos: ExercicioPrescrito,
   sessoes: Sessao,
+  exerciciosSessao: ExercicioSessao,
   seriesExecutadas: SerieExecutada,
   configuracoes: Configuracoes,
 } as const
@@ -32,6 +34,7 @@ export type RegistroDe<T extends NomeTabela> = {
   diasTreino: DiaTreino
   exerciciosPrescritos: ExercicioPrescrito
   sessoes: Sessao
+  exerciciosSessao: ExercicioSessao
   seriesExecutadas: SerieExecutada
   configuracoes: Configuracoes
 }[T]
@@ -59,6 +62,7 @@ export class BancoGymBro extends Dexie {
   diasTreino!: EntityTable<DiaTreino, 'id'>
   exerciciosPrescritos!: EntityTable<ExercicioPrescrito, 'id'>
   sessoes!: EntityTable<Sessao, 'id'>
+  exerciciosSessao!: EntityTable<ExercicioSessao, 'id'>
   seriesExecutadas!: EntityTable<SerieExecutada, 'id'>
   configuracoes!: EntityTable<Configuracoes, 'id'>
   filaSync!: EntityTable<PendenciaSync, 'tabela'>
@@ -94,6 +98,11 @@ export class BancoGymBro extends Dexie {
             if (p.incrementoKg === undefined) p.incrementoKg = null
           }),
       )
+    // Plano da sessão (ADR-0037). Ainda não havia tela de treino, então não há séries a migrar.
+    this.version(4).stores({
+      exerciciosSessao: 'id, updatedAt, sessaoId',
+      seriesExecutadas: 'id, updatedAt, sessaoId, exercicioSessaoId, [exercicioId+concluidaEm]',
+    })
   }
 }
 

@@ -1,3 +1,4 @@
+import { useSessaoEmAndamento } from '../dados/sessoes'
 import type { ComponentType, SVGProps } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { cx } from '../ui/cx'
@@ -48,6 +49,8 @@ const itens: Item[] = [
     icone: IconeTreinar,
     iconeAtivo: IconeTreinarAtivo,
     destaque: true,
+    // A tela da sessão de treino (ADR-0037).
+    tambem: ['/treino'],
   },
   {
     para: '/progresso',
@@ -64,6 +67,7 @@ const itens: Item[] = [
  */
 export function NavInferior() {
   const { pathname } = useLocation()
+  const emAndamento = useSessaoEmAndamento()
   const ativaPorOutraRota = (tambem?: string[]) =>
     tambem?.some((r) => pathname === r || pathname.startsWith(`${r}/`)) ?? false
 
@@ -79,7 +83,7 @@ export function NavInferior() {
               to={para}
               end={para === '/'}
               // Sem texto visível (ADR-0022): o nome fica para leitores de tela.
-              aria-label={rotulo}
+              aria-label={destaque && emAndamento ? `${rotulo}, treino em andamento` : rotulo}
               className={({ isActive }) =>
                 cx(
                   'flex min-h-14 items-center justify-center',
@@ -90,11 +94,18 @@ export function NavInferior() {
               {({ isActive: ativaNaRota }) => {
                 const isActive = ativaNaRota || ativaPorOutraRota(tambem)
                 return destaque ? (
-                  <span className="-mt-6 flex size-14 items-center justify-center rounded-full bg-ouro text-fundo shadow-lg shadow-black/40 ring-4 ring-fundo transition-colors active:bg-ouro-pressionado">
+                  <span className="relative -mt-6 flex size-14 items-center justify-center rounded-full bg-ouro text-fundo shadow-lg shadow-black/40 ring-4 ring-fundo transition-colors active:bg-ouro-pressionado">
                     {isActive ? (
                       <IconeAtivo aria-hidden width={28} height={28} />
                     ) : (
                       <Icone aria-hidden width={28} height={28} />
+                    )}
+                    {/* Ponto de treino em andamento (ADR-0037). */}
+                    {emAndamento && (
+                      <span
+                        aria-hidden
+                        className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-ouro ring-3 ring-fundo"
+                      />
                     )}
                   </span>
                 ) : (
