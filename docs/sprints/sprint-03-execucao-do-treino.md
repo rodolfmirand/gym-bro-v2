@@ -13,7 +13,7 @@
   - Retomar uma sessão interrompida (app fechado no meio do treino).
   - **Pronto quando:** fechar e reabrir o app no meio do treino volta para a mesma sessão.
 
-- [ ] **S3.2 — Tela de execução** · `G` · ADR-0010, ADR-0024
+- [x] **S3.2 — Tela de execução** · `G` · ADR-0010, ADR-0024, ADR-0038
   - Exercícios da sessão com as séries prescritas; "última vez" visível em cada exercício.
   - Concluir série com **um toque**, repetindo carga e reps planejadas ou da última vez.
   - Steppers grandes de carga (kg) e reps; teclado numérico como alternativa.
