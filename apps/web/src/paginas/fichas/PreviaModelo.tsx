@@ -8,7 +8,8 @@ import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
-import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
+import { TagEquipamento } from '../../ui/TagEquipamento'
 import { IconeFichas, IconeInfo, IconeVoltar } from '../../ui/icones'
 import { useExercicios } from '../exercicios/dados'
 import { caminhoPrograma } from './caminhos'
@@ -82,13 +83,15 @@ export function PreviaModelo() {
               if (!exercicio) return null
               return (
                 <li key={ex.exercicioId} className="flex min-h-14 items-center gap-3 px-4 py-2">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
-                    <IconeEquipamento equipamento={exercicio.equipamento} tamanho={22} />
+                  {/* Músculo em destaque; o equipamento vai como tag (ADR-0033). */}
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta">
+                    <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{exercicio.nome}</span>
-                    <span className="block text-sm text-texto-2">
-                      {resumoSeries(ex.series(0), exercicio.modoCargaPadrao)}
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto-2">
+                      <span>{resumoSeries(ex.series(0), exercicio.modoCargaPadrao)}</span>
+                      <TagEquipamento equipamento={exercicio.equipamento} />
                     </span>
                   </span>
                 </li>

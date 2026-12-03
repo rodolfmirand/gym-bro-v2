@@ -16,7 +16,12 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { rotuloDiaSemana, type ExercicioPrescrito, type SemanaPrograma } from '@gymbro/shared'
+import {
+  rotuloDiaSemana,
+  type Exercicio,
+  type ExercicioPrescrito,
+  type SemanaPrograma,
+} from '@gymbro/shared'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import {
@@ -34,7 +39,9 @@ import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import { cx } from '../../ui/cx'
+import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { TagEquipamento } from '../../ui/TagEquipamento'
 import {
   IconeArrastar,
   IconeCopiarSemanas,
@@ -191,7 +198,7 @@ function Editor({ dados }: { dados: DadosEditor }) {
                   numero={i + 1}
                   prescrito={e.prescrito}
                   nome={e.exercicio?.nome ?? 'Exercício removido'}
-                  equipamento={e.exercicio?.equipamento ?? 'outro'}
+                  exercicio={e.exercicio}
                   inicioGrupo={
                     e.prescrito.grupoSuperset !== null &&
                     lista[i - 1]?.prescrito.grupoSuperset !== e.prescrito.grupoSuperset
@@ -327,14 +334,14 @@ function LinhaExercicio({
   numero,
   prescrito,
   nome,
-  equipamento,
+  exercicio,
   inicioGrupo,
   onAbrir,
 }: {
   numero: number
   prescrito: ExercicioPrescrito
   nome: string
-  equipamento: Parameters<typeof IconeEquipamento>[0]['equipamento']
+  exercicio: Exercicio | undefined
   inicioGrupo: boolean
   onAbrir: () => void
 }) {
@@ -369,8 +376,13 @@ function LinhaExercicio({
         <span className="numeros w-5 shrink-0 text-center text-sm font-semibold text-texto-2">
           {numero}
         </span>
+        {/* Músculo em destaque; o equipamento vai como tag na linha do resumo (ADR-0033). */}
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
-          <IconeEquipamento equipamento={equipamento} tamanho={26} />
+          {exercicio ? (
+            <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
+          ) : (
+            <IconeEquipamento equipamento="outro" tamanho={26} />
+          )}
         </span>
         <span className="min-w-0 flex-1">
           {grupo !== null && inicioGrupo && (
@@ -379,9 +391,12 @@ function LinhaExercicio({
             </span>
           )}
           <span className="block font-medium">{nome}</span>
-          <span className="block text-sm text-texto-2">
-            {resumoPrescricao(prescrito)}
-            {grupo !== null && <span className="sr-only">, superset {grupo}</span>}
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto-2">
+            <span>
+              {resumoPrescricao(prescrito)}
+              {grupo !== null && <span className="sr-only">, superset {grupo}</span>}
+            </span>
+            {exercicio && <TagEquipamento equipamento={exercicio.equipamento} />}
           </span>
         </span>
       </button>
