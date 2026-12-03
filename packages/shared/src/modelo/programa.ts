@@ -136,3 +136,14 @@ export function indiceSemanaAtual(
   const semanas = Math.floor(dias / 7)
   return ((semanas % totalSemanas) + totalSemanas) % totalSemanas
 }
+
+/**
+ * `inicioEm` para que a semana atual seja a de índice `indice` (0 = semana 1): a segunda-feira desta semana, menos
+ * `indice` semanas (ADR-0035). Ex.: escolher a semana 3 numa quarta faz a próxima segunda ser a semana 4.
+ */
+export function inicioParaSemana(indice: number, agora: number = Date.now()): number {
+  const data = inicioDaSemana(agora)
+  // setDate (e não subtrair milissegundos) para não errar a hora na troca de horário de verão.
+  data.setDate(data.getDate() - indice * 7)
+  return data.getTime()
+}
