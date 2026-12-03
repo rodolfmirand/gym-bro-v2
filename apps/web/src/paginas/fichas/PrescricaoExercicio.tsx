@@ -126,7 +126,7 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
   return (
     <Pagina
       titulo={exercicio?.nome ?? 'Exercício'}
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
       acao={
         <BotaoIcone
           icone={IconeMenu}

@@ -32,7 +32,14 @@ export function CatalogoComponentes() {
   return (
     <Pagina
       titulo="Componentes"
-      voltar={<BotaoIcone icone={icones.IconeVoltar} rotulo="Voltar" onClick={() => navegar(-1)} />}
+      voltar={
+        <BotaoIcone
+          icone={icones.IconeVoltar}
+          rotulo="Voltar"
+          fantasma
+          onClick={() => navegar(-1)}
+        />
+      }
     >
       <Card titulo="Cores">
         <ul className="grid grid-cols-3 gap-3">

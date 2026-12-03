@@ -46,7 +46,7 @@ export function GrupoExercicios() {
   return (
     <Pagina
       titulo={rotuloGrupoMuscular[grupo]}
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
       acao={
         <>
           <IconeMusculo grupo={grupo} tamanho={48} />

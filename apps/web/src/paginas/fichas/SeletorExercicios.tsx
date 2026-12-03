@@ -120,7 +120,7 @@ export function SeletorExercicios() {
   return (
     <Pagina
       titulo={grupo && !buscando ? rotuloGrupoMuscular[grupo] : 'Adicionar exercícios'}
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
     >
       <p className="-mt-2 text-sm text-texto-2">Para {dia.nome}</p>
 

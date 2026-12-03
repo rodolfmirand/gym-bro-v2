@@ -69,7 +69,7 @@ export function Equipamento() {
   return (
     <Pagina
       titulo="Equipamento"
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
     >
       <p className="-mt-2 text-texto-2">
         Usado na calculadora de anilhas e para arredondar as cargas sugeridas.

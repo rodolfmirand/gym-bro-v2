@@ -79,7 +79,7 @@ function Formulario({
   return (
     <Pagina
       titulo={id ? 'Editar programa' : 'Novo programa'}
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
     >
       <form onSubmit={salvar} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">

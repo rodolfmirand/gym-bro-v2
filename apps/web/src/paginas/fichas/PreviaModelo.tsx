@@ -29,7 +29,7 @@ export function PreviaModelo() {
   const [erro, setErro] = useState<string | null>(null)
 
   const voltar = () => (local.key === 'default' ? navegar('/fichas') : navegar(-1))
-  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />
+  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />
 
   if (!modelo)
     return (

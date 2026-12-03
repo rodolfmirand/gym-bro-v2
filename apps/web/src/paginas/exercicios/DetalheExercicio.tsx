@@ -54,7 +54,7 @@ export function DetalheExercicio() {
 
   // Aberto direto pelo endereço não há para onde voltar no app: vai para a lista.
   const voltar = () => (local.key === 'default' ? navegar('/exercicios') : navegar(-1))
-  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />
+  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />
 
   if (exercicios === undefined) return null
 

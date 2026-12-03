@@ -19,7 +19,7 @@ export function ExerciciosArquivados() {
   return (
     <Pagina
       titulo="Arquivados"
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
     >
       {exercicios === undefined ? null : arquivados.length === 0 ? (
         <EstadoVazio
