@@ -4,11 +4,11 @@
 
 **Entrega:** um treino completo registrado no celular, offline, do início ao fim.
 
-**Status:** não iniciada
+**Status:** em andamento
 
 ## Tarefas
 
-- [ ] **S3.1 — Iniciar sessão** · `P`
+- [x] **S3.1 — Iniciar sessão** · `P` · ADR-0037
   - Começar o treino do dia do programa ativo, outro dia do programa ou um treino livre.
   - Retomar uma sessão interrompida (app fechado no meio do treino).
   - **Pronto quando:** fechar e reabrir o app no meio do treino volta para a mesma sessão.
