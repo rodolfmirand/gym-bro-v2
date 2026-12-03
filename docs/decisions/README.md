@@ -39,3 +39,5 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0032](0032-modelos-sugeridos.md) | Modelos de programa sugeridos | Aceita |
 | [0033](0033-icone-de-musculo-nos-programas.md) | Ícone do grupo muscular nos exercícios de programas e modelos | Aceita |
 | [0034](0034-voltar-no-cabecalho.md) | Botão de voltar no cabeçalho e logo à direita | Aceita |
+| [0035](0035-programa-ativo-e-treino-do-dia.md) | Programa ativo e treino do dia | Aceita |
+| [0036](0036-cronometro-do-treino.md) | Cronômetro do treino | Aceita |

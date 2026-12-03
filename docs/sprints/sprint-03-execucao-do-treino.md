@@ -42,3 +42,9 @@
   - Resumo: duração, séries, tonelagem, exercícios.
   - Treino pulado no dia planejado fica registrado como pulado.
   - **Pronto quando:** a sessão finalizada aparece salva e o programa avança para o próximo dia.
+
+- [ ] **S3.7 — Cronômetro do treino** · `P` · ADR-0036
+  - Ao iniciar a sessão, começa um cronômetro do tempo de treino, calculado pelo horário de início.
+  - Aparece no topo da tela de execução e no card do treino em andamento na aba Treinar; para ao finalizar.
+  - Só registra o tempo: sem pausa nem alertas. A duração vai para o resumo (S3.6) e o histórico.
+  - **Pronto quando:** o cronômetro mostra o tempo certo mesmo depois de fechar e reabrir o app.
