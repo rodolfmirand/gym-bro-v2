@@ -42,3 +42,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0035](0035-programa-ativo-e-treino-do-dia.md) | Programa ativo e treino do dia | Aceita |
 | [0036](0036-cronometro-do-treino.md) | Cronômetro do treino | Aceita |
 | [0037](0037-iniciar-e-retomar-sessao.md) | Iniciar e retomar a sessão de treino | Aceita |
+| [0038](0038-tela-de-execucao-do-treino.md) | Tela de execução do treino | Aceita |
