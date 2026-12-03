@@ -1,5 +1,6 @@
 import * as z from 'zod/mini'
 import { ModoCarga, Rpe, TipoSerie } from './catalogos'
+import { SeriePrescrita } from './programa'
 import { camposRegistro, Id, Instante, Kg } from './registro'
 
 /** Sessão de treino executada. Pode ser livre (sem programa) ou de um dia de um programa. */
@@ -18,12 +19,34 @@ export const Sessao = z.object({
 export type Sessao = z.infer<typeof Sessao>
 
 /**
+ * Exercício da sessão (ADR-0037): o plano do treino, copiado do dia da ficha ao começar. Depois da cópia, ficha e
+ * sessão são independentes; adicionar, remover ou trocar exercícios no treino mexe só aqui.
+ */
+export const ExercicioSessao = z.object({
+  ...camposRegistro,
+  sessaoId: Id,
+  exercicioId: Id,
+  /** Exercício prescrito de origem; `null` em exercício adicionado na hora ou sessão livre. */
+  exercicioPrescritoId: z.nullable(Id),
+  ordem: z.int().check(z.gte(0)),
+  grupoSuperset: z.nullable(z.string().check(z.minLength(1), z.maxLength(8))),
+  /** Séries planejadas (cópia das da ficha); as feitas são `SerieExecutada`. */
+  series: z.array(SeriePrescrita).check(z.maxLength(30)),
+  descansoSegundos: z.int().check(z.gte(0), z.lte(1800)),
+  modoCarga: ModoCarga,
+  notas: z.string().check(z.maxLength(500)),
+})
+export type ExercicioSessao = z.infer<typeof ExercicioSessao>
+
+/**
  * Série executada: um registro por série, para cada toque em "concluir série" ser uma escrita pequena.
  * Volume, tonelagem, e1RM e PRs são calculados a partir daqui, não guardados (ADR-0007).
  */
 export const SerieExecutada = z.object({
   ...camposRegistro,
   sessaoId: Id,
+  /** Exercício da sessão a que a série pertence (ADR-0037). */
+  exercicioSessaoId: Id,
   exercicioId: Id,
   /** Exercício prescrito de origem; `null` em exercício adicionado na hora ou sessão livre. */
   exercicioPrescritoId: z.nullable(Id),
