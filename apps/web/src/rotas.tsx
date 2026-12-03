@@ -17,6 +17,7 @@ import { PrescricaoExercicio } from './paginas/fichas/PrescricaoExercicio'
 import { SeletorExercicios } from './paginas/fichas/SeletorExercicios'
 import { Historico } from './paginas/Historico'
 import { Progresso } from './paginas/Progresso'
+import { AdicionarExercicioSessao } from './paginas/treino/AdicionarExercicioSessao'
 import { TelaSessao } from './paginas/treino/TelaSessao'
 import { Treinar } from './paginas/Treinar'
 
@@ -26,6 +27,7 @@ export const roteador = createBrowserRouter([
     children: [
       { index: true, element: <Treinar /> },
       { path: 'treino/:id', element: <TelaSessao /> },
+      { path: 'treino/:id/adicionar', element: <AdicionarExercicioSessao /> },
       { path: 'fichas', element: <Fichas /> },
       { path: 'fichas/novo', element: <FormularioPrograma /> },
       { path: 'fichas/modelos/:slug', element: <PreviaModelo /> },

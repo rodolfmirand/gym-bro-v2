@@ -1,28 +1,77 @@
+import type { Exercicio, SerieExecutada } from '@gymbro/shared'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { descartarSessao, useSessao } from '../../dados/sessoes'
+import {
+  exercicioDaVez,
+  primeiraPendente,
+  proximoAposConcluir,
+  resumoUltimaVez,
+  sugestao,
+  type ExercicioEmExecucao,
+} from '../../dados/execucao'
+import {
+  adicionarSerie,
+  concluirSerie,
+  descartarSessao,
+  desfazerSerie,
+  moverExercicio,
+  mudarModoCarga,
+  removerExercicioSessao,
+  removerSerie,
+  trocarExercicio,
+  useSessao,
+  type ValoresSerie,
+} from '../../dados/sessoes'
 import { Pagina } from '../../layout/Pagina'
-import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
-import { IconeMenu, IconeRemover, IconeTreinar, IconeVoltar } from '../../ui/icones'
-import { TagEquipamento } from '../../ui/TagEquipamento'
+import {
+  IconeDescer,
+  IconeMais,
+  IconeMenos,
+  IconeMenu,
+  IconeRemover,
+  IconeSubir,
+  IconeTreinar,
+  IconeVariacao,
+  IconeVoltar,
+} from '../../ui/icones'
+import { useExercicios } from '../exercicios/dados'
 import { ItemMenu } from '../fichas/ItemMenu'
-import { formatarDescanso, resumoSeries } from '../fichas/prescricao'
+import { CardExercicio, type ValoresTela } from './CardExercicio'
 
 const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
+type Folha =
+  | { tipo: 'sessao' }
+  | { tipo: 'descartar' }
+  | { tipo: 'exercicio'; id: string }
+  | { tipo: 'trocar'; id: string }
+  | { tipo: 'remover'; id: string }
+
+/** Valores alterados e ainda não concluídos, por série (`exercicioSessaoId:ordem`); só na tela (ADR-0038). */
+type Rascunhos = Record<string, Partial<ValoresSerie>>
+const chave = (exercicioSessaoId: string, ordem: number) => `${exercicioSessaoId}:${ordem}`
+
+/** Card fechado por escolha do usuário (nenhum aberto). */
+const NENHUM = ''
+
 /**
- * Tela da sessão de treino (S3.1, ADR-0037). Por enquanto mostra o plano copiado da ficha e permite descartar;
- * registrar as séries é a S3.2 e finalizar, a S3.6. Voltar não encerra a sessão: ela continua em andamento.
+ * Tela de execução do treino (S3.2, ADR-0038): um card por exercício, o da vez aberto, com a série em foco num
+ * painel (steppers e "Concluir série"). Voltar não encerra a sessão: ela continua em andamento (ADR-0037).
  */
 export function TelaSessao() {
   const { id } = useParams()
   const navegar = useNavigate()
   const dados = useSessao(id)
-  const [folha, setFolha] = useState<'menu' | 'descartar' | null>(null)
+  const biblioteca = useExercicios()
+  const [folha, setFolha] = useState<Folha | null>(null)
+  // `null` = segue o exercício da vez; NENHUM = o usuário fechou o card aberto.
+  const [aberto, setAberto] = useState<string | null>(null)
+  const [foco, setFoco] = useState<{ id: string; ordem: number } | null>(null)
+  const [rascunhos, setRascunhos] = useState<Rascunhos>({})
   const [erro, setErro] = useState<string | null>(null)
 
   const botaoVoltar = (
@@ -42,7 +91,7 @@ export function TelaSessao() {
       </Pagina>
     )
 
-  const { sessao, titulo, programa, semana, exercicios } = dados
+  const { sessao, titulo, programa, semana, exercicios, ultimaVez } = dados
   const contexto = [
     programa?.nome,
     semana && `semana ${semana.ordem + 1}`,
@@ -50,22 +99,104 @@ export function TelaSessao() {
     `começou às ${formatoHora.format(sessao.iniciadaEm)}`,
   ].filter(Boolean)
 
-  async function descartar() {
-    setFolha(null)
+  const lista: ExercicioEmExecucao[] = exercicios.map(({ exercicioSessao, feitas }) => ({
+    exercicioSessao,
+    feitas: new Map(feitas.map((f) => [f.ordem, f])),
+  }))
+  const daVez = exercicioDaVez(lista)
+  const idAberto = aberto ?? daVez?.exercicioSessao.id ?? NENHUM
+
+  async function executar(acao: () => Promise<unknown>) {
+    setErro(null)
     try {
-      await descartarSessao(sessao.id)
-      navegar('/', { replace: true })
+      await acao()
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível descartar o treino.')
+      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
     }
   }
+
+  /** Valores de uma série na tela: rascunho por cima do feito ou do sugerido. */
+  function valoresDe(item: ExercicioEmExecucao, ordem: number): ValoresTela {
+    const e = item.exercicioSessao
+    const feita = item.feitas.get(ordem)
+    const rascunho = rascunhos[chave(e.id, ordem)] ?? {}
+    if (feita)
+      return {
+        cargaKg: rascunho.cargaKg ?? feita.cargaKg,
+        reps: rascunho.reps ?? feita.reps,
+        modoCarga: rascunho.modoCarga ?? feita.modoCarga,
+        cargaVazia: false,
+      }
+    const sugerida = sugestao(item, ordem, ultimaVez.get(e.exercicioId) ?? [])
+    const carga = rascunho.cargaKg ?? sugerida.cargaKg
+    return {
+      cargaKg: carga ?? 0,
+      reps: rascunho.reps ?? sugerida.reps,
+      modoCarga: e.modoCarga,
+      cargaVazia: carga === null,
+    }
+  }
+
+  function mudar(item: ExercicioEmExecucao, ordem: number, mudancas: Partial<ValoresSerie>) {
+    const e = item.exercicioSessao
+    // Numa série pendente, o modo vale para as próximas do exercício (ADR-0038): vai para o plano da sessão.
+    if (mudancas.modoCarga && !item.feitas.has(ordem))
+      void executar(() => mudarModoCarga(e.id, mudancas.modoCarga ?? e.modoCarga))
+    const k = chave(e.id, ordem)
+    setRascunhos((r) => ({ ...r, [k]: { ...r[k], ...mudancas } }))
+  }
+
+  function concluir(item: ExercicioEmExecucao, ordem: number) {
+    const e = item.exercicioSessao
+    const { cargaKg, reps, modoCarga } = valoresDe(item, ordem)
+    const k = chave(e.id, ordem)
+    void executar(async () => {
+      const correcao = item.feitas.has(ordem)
+      await concluirSerie(e.id, ordem, { cargaKg, reps, modoCarga })
+      setRascunhos(({ [k]: _, ...resto }) => resto)
+      setFoco(null)
+      // Corrigir uma série feita não muda de exercício; concluir uma nova passa ao próximo (superset alterna).
+      setAberto(correcao ? e.id : proximoAposConcluir(lista, e.id, ordem))
+    })
+  }
+
+  function desfazer(item: ExercicioEmExecucao, feita: SerieExecutada) {
+    const k = chave(item.exercicioSessao.id, feita.ordem)
+    void executar(async () => {
+      await desfazerSerie(feita.id)
+      // Volta a pendente com os mesmos valores.
+      setRascunhos((r) => ({
+        ...r,
+        [k]: { cargaKg: feita.cargaKg, reps: feita.reps, modoCarga: feita.modoCarga },
+      }))
+      setFoco({ id: item.exercicioSessao.id, ordem: feita.ordem })
+      setAberto(item.exercicioSessao.id)
+    })
+  }
+
+  async function descartar() {
+    setFolha(null)
+    await executar(async () => {
+      await descartarSessao(sessao.id)
+      navegar('/', { replace: true })
+    })
+  }
+
+  const daFolha =
+    folha && 'id' in folha ? exercicios.find((x) => x.exercicioSessao.id === folha.id) : undefined
+  const posicao = daFolha ? exercicios.indexOf(daFolha) : -1
+  const fecharFolha = (tipo: Folha['tipo']) => () => setFolha((f) => (f?.tipo === tipo ? null : f))
 
   return (
     <Pagina
       titulo={titulo}
       voltar={botaoVoltar}
       acao={
-        <BotaoIcone icone={IconeMenu} rotulo="Opções do treino" onClick={() => setFolha('menu')} />
+        <BotaoIcone
+          icone={IconeMenu}
+          rotulo="Opções do treino"
+          onClick={() => setFolha({ tipo: 'sessao' })}
+        />
       }
     >
       <p className="-mt-2 text-sm text-texto-2 first-letter:uppercase">{contexto.join(' · ')}</p>
@@ -74,36 +205,35 @@ export function TelaSessao() {
         <EstadoVazio
           icone={IconeTreinar}
           titulo="Nenhum exercício ainda"
-          texto="Os exercícios do treino aparecem aqui."
+          texto="Adicione os exercícios que vai fazer."
         />
       ) : (
-        <ol className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie">
-          {exercicios.map(({ exercicioSessao: e, exercicio }) => (
-            <li key={e.id} className="flex min-h-16 items-center gap-3 px-4 py-2">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta">
-                {exercicio && (
-                  <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">
-                  {e.grupoSuperset !== null && (
-                    <span className="mr-1.5 text-xs font-semibold text-ouro">
-                      {e.grupoSuperset}
-                    </span>
-                  )}
-                  {exercicio?.nome ?? 'Exercício removido'}
-                </span>
-                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto-2">
-                  <span>
-                    {resumoSeries(e.series, e.modoCarga)} · descanso{' '}
-                    {formatarDescanso(e.descansoSegundos)}
-                  </span>
-                  {exercicio && <TagEquipamento equipamento={exercicio.equipamento} />}
-                </span>
-              </span>
-            </li>
-          ))}
+        <ol className="flex flex-col gap-2">
+          {lista.map((item, i) => {
+            const e = item.exercicioSessao
+            const abertoAqui = e.id === idAberto
+            const focoAqui = foco?.id === e.id ? foco.ordem : primeiraPendente(item)
+            return (
+              <CardExercicio
+                key={e.id}
+                item={item}
+                exercicio={exercicios[i]?.exercicio}
+                aberto={abertoAqui}
+                foco={abertoAqui ? focoAqui : null}
+                ultimaVez={resumoUltimaVez(ultimaVez.get(e.exercicioId) ?? [])}
+                valoresDe={(ordem) => valoresDe(item, ordem)}
+                onAlternar={() => {
+                  setFoco(null)
+                  setAberto(abertoAqui ? NENHUM : e.id)
+                }}
+                onFocar={(ordem) => setFoco({ id: e.id, ordem })}
+                onMudar={(ordem, m) => mudar(item, ordem, m)}
+                onConcluir={(ordem) => concluir(item, ordem)}
+                onDesfazer={(feita) => desfazer(item, feita)}
+                onMenu={() => setFolha({ tipo: 'exercicio', id: e.id })}
+              />
+            )
+          })}
         </ol>
       )}
 
@@ -113,9 +243,19 @@ export function TelaSessao() {
         </p>
       )}
 
+      <Botao
+        variante="secundario"
+        icone={IconeMais}
+        larguraTotal
+        onClick={() => navegar(`/treino/${sessao.id}/adicionar`)}
+      >
+        Adicionar exercício
+      </Botao>
+
+      {/* Menu do treino */}
       <FolhaInferior
-        aberta={folha === 'menu'}
-        onFechar={() => setFolha((f) => (f === 'menu' ? null : f))}
+        aberta={folha?.tipo === 'sessao'}
+        onFechar={fecharFolha('sessao')}
         titulo="Opções do treino"
       >
         <ul className="-mx-4">
@@ -124,14 +264,14 @@ export function TelaSessao() {
             rotulo="Descartar treino"
             descricao="Apaga este treino e as séries feitas nele."
             perigo
-            onClick={() => setFolha('descartar')}
+            onClick={() => setFolha({ tipo: 'descartar' })}
           />
         </ul>
       </FolhaInferior>
 
       <FolhaInferior
-        aberta={folha === 'descartar'}
-        onFechar={() => setFolha((f) => (f === 'descartar' ? null : f))}
+        aberta={folha?.tipo === 'descartar'}
+        onFechar={fecharFolha('descartar')}
         titulo="Descartar o treino?"
       >
         <p className="text-texto-2">
@@ -146,6 +286,173 @@ export function TelaSessao() {
           </Botao>
         </div>
       </FolhaInferior>
+
+      {/* Menu de um exercício (ADR-0038): mexe só no treino, nunca na ficha. */}
+      <FolhaInferior
+        aberta={folha?.tipo === 'exercicio'}
+        onFechar={fecharFolha('exercicio')}
+        titulo={daFolha?.exercicio?.nome ?? 'Exercício'}
+      >
+        {daFolha && (
+          <ul className="-mx-4">
+            <ItemMenu
+              icone={IconeMais}
+              rotulo="Adicionar série"
+              descricao="Igual à última série planejada."
+              onClick={() => {
+                setFolha(null)
+                void executar(() => adicionarSerie(daFolha.exercicioSessao.id))
+              }}
+            />
+            <ItemMenu
+              icone={IconeMenos}
+              rotulo="Remover série"
+              descricao={
+                ultimaFeita(daFolha.exercicioSessao.series.length, daFolha.feitas)
+                  ? 'Desfaça a última série para removê-la.'
+                  : 'Tira a última série planejada.'
+              }
+              disabled={
+                daFolha.exercicioSessao.series.length === 0 ||
+                ultimaFeita(daFolha.exercicioSessao.series.length, daFolha.feitas)
+              }
+              onClick={() => {
+                setFolha(null)
+                void executar(() => removerSerie(daFolha.exercicioSessao.id))
+              }}
+            />
+            <ItemMenu
+              icone={IconeVariacao}
+              rotulo="Trocar por variação"
+              onClick={() => setFolha({ tipo: 'trocar', id: daFolha.exercicioSessao.id })}
+            />
+            <ItemMenu
+              icone={IconeSubir}
+              rotulo="Subir"
+              disabled={posicao <= 0}
+              onClick={() => {
+                setFolha(null)
+                void executar(() => moverExercicio(daFolha.exercicioSessao.id, -1))
+              }}
+            />
+            <ItemMenu
+              icone={IconeDescer}
+              rotulo="Descer"
+              disabled={posicao < 0 || posicao >= exercicios.length - 1}
+              onClick={() => {
+                setFolha(null)
+                void executar(() => moverExercicio(daFolha.exercicioSessao.id, 1))
+              }}
+            />
+            <ItemMenu
+              icone={IconeRemover}
+              rotulo="Remover do treino"
+              perigo
+              onClick={() => {
+                if (daFolha.feitas.length > 0)
+                  setFolha({ tipo: 'remover', id: daFolha.exercicioSessao.id })
+                else {
+                  setFolha(null)
+                  void executar(() => removerExercicioSessao(daFolha.exercicioSessao.id))
+                }
+              }}
+            />
+          </ul>
+        )}
+      </FolhaInferior>
+
+      <FolhaInferior
+        aberta={folha?.tipo === 'trocar'}
+        onFechar={fecharFolha('trocar')}
+        titulo="Trocar por variação"
+      >
+        {daFolha && (
+          <ListaVariacoes
+            atual={daFolha.exercicio}
+            biblioteca={biblioteca ?? []}
+            onEscolher={(novo) => {
+              setFolha(null)
+              void executar(() => trocarExercicio(daFolha.exercicioSessao.id, novo))
+            }}
+          />
+        )}
+      </FolhaInferior>
+
+      <FolhaInferior
+        aberta={folha?.tipo === 'remover'}
+        onFechar={fecharFolha('remover')}
+        titulo="Remover do treino?"
+      >
+        <p className="text-texto-2">
+          As séries feitas de {daFolha?.exercicio?.nome ?? 'este exercício'} neste treino também
+          serão apagadas. A ficha não muda.
+        </p>
+        <div className="flex flex-col gap-2">
+          <Botao
+            variante="perigo"
+            larguraTotal
+            onClick={() => {
+              setFolha(null)
+              if (daFolha) void executar(() => removerExercicioSessao(daFolha.exercicioSessao.id))
+            }}
+          >
+            Remover
+          </Botao>
+          <Botao variante="fantasma" larguraTotal onClick={() => setFolha(null)}>
+            Cancelar
+          </Botao>
+        </div>
+      </FolhaInferior>
     </Pagina>
+  )
+}
+
+/** A última série planejada já foi feita? (então não dá para removê-la sem desfazer). */
+function ultimaFeita(total: number, feitas: SerieExecutada[]): boolean {
+  return total > 0 && feitas.some((f) => f.ordem === total - 1)
+}
+
+/** O exercício principal e as variações dele (ADR-0027), sem o atual e sem os arquivados. */
+function ListaVariacoes({
+  atual,
+  biblioteca,
+  onEscolher,
+}: {
+  atual: Exercicio | undefined
+  biblioteca: Exercicio[]
+  onEscolher: (novo: Exercicio) => void
+}) {
+  if (!atual) return <p className="text-texto-2">Exercício não encontrado.</p>
+  const principal = atual.variacaoDeId ?? atual.id
+  const opcoes = biblioteca
+    .filter(
+      (x) =>
+        x.deletedAt === null &&
+        !x.arquivado &&
+        x.id !== atual.id &&
+        (x.id === principal || x.variacaoDeId === principal),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.id === principal) - Number(a.id === principal) || a.nome.localeCompare(b.nome),
+    )
+  if (opcoes.length === 0)
+    return (
+      <p className="text-texto-2">
+        {atual.nome} não tem variações na biblioteca. Dá para cadastrar uma no detalhe do exercício.
+      </p>
+    )
+  return (
+    <ul className="-mx-4">
+      {opcoes.map((x) => (
+        <ItemMenu
+          key={x.id}
+          icone={IconeVariacao}
+          rotulo={x.nome}
+          descricao={x.id === principal ? 'Exercício principal' : undefined}
+          onClick={() => onEscolher(x)}
+        />
+      ))}
+    </ul>
   )
 }

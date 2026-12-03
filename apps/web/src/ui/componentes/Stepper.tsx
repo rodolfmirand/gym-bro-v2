@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { formatarNumero } from '../formato'
 import { IconeMais, IconeMenos } from '../icones'
 
@@ -13,6 +13,10 @@ type Props = {
   casas?: number
   /** Texto do valor no lugar do número formatado (ex.: "1 min 30 s"). */
   formatar?: (valor: number) => string
+  /** Tocar no número abre o teclado numérico para digitar o valor (ADR-0010, ADR-0038). */
+  digitavel?: boolean
+  /** Texto abaixo do valor (ex.: o total em "kg por lado"). */
+  detalhe?: string
 }
 
 /** Stepper +/− grande para carga e reps: botões de 56 px, valor no centro. */
@@ -26,8 +30,19 @@ export function Stepper({
   unidade,
   casas = 2,
   formatar,
+  digitavel,
+  detalhe,
 }: Props) {
   const id = useId()
+  // Texto enquanto digita; `null` = mostrando o valor.
+  const [digitando, setDigitando] = useState<string | null>(null)
+  const confirmarDigitado = () => {
+    if (digitando === null) return
+    const numero = Number(digitando.replace(',', '.'))
+    if (digitando.trim() !== '' && Number.isFinite(numero))
+      onChange(Math.min(max, Math.max(min, Math.round(numero * 1000) / 1000)))
+    setDigitando(null)
+  }
   const ajustar = (delta: number) => {
     // Arredonda para evitar 0,30000000000000004 ao somar passos decimais.
     const novo = Math.round((valor + delta) * 1000) / 1000
@@ -53,10 +68,37 @@ export function Stepper({
         >
           <IconeMenos aria-hidden width={24} height={24} />
         </button>
-        <output aria-live="polite" className="numeros flex-1 text-center text-2xl font-bold">
-          {formatar ? formatar(valor) : formatarNumero(valor, casas)}
-          {unidade && <span className="ml-1 text-base font-medium text-texto-2">{unidade}</span>}
-        </output>
+        {digitavel ? (
+          <label className="flex min-w-0 flex-1 flex-col items-center">
+            <span className="sr-only">{rotulo}</span>
+            <span className="flex items-baseline justify-center">
+              <input
+                type="text"
+                inputMode="decimal"
+                enterKeyHint="done"
+                value={digitando ?? formatarNumero(valor, casas)}
+                onFocus={(e) => {
+                  setDigitando(formatarNumero(valor, casas))
+                  e.currentTarget.select()
+                }}
+                onChange={(e) => setDigitando(e.target.value)}
+                onBlur={confirmarDigitado}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur()
+                }}
+                className="numeros w-24 rounded-lg bg-transparent text-center text-3xl font-bold focus:bg-superficie focus:outline-none"
+              />
+              {unidade && <span className="text-sm font-medium text-texto-2">{unidade}</span>}
+            </span>
+            {detalhe && <span className="text-xs text-texto-2">{detalhe}</span>}
+          </label>
+        ) : (
+          <output aria-live="polite" className="numeros flex-1 text-center text-2xl font-bold">
+            {formatar ? formatar(valor) : formatarNumero(valor, casas)}
+            {unidade && <span className="ml-1 text-base font-medium text-texto-2">{unidade}</span>}
+            {detalhe && <span className="block text-xs font-normal text-texto-2">{detalhe}</span>}
+          </output>
+        )}
         <button
           type="button"
           aria-label={`Aumentar ${rotulo.toLowerCase()}`}

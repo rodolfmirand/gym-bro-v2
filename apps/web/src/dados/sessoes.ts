@@ -1,15 +1,21 @@
 // Sessões de treino (S3.1, ADR-0037): começar (copiando o dia da ficha), retomar e descartar.
+import { Dexie } from 'dexie'
 import type {
   DiaTreino,
   Exercicio,
   ExercicioSessao,
+  ModoCarga,
   Programa,
   SemanaPrograma,
+  SerieExecutada,
+  SeriePrescrita,
   Sessao,
 } from '@gymbro/shared'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from './banco'
+import { PRESCRICAO_INICIAL } from './programas'
 import { repositorio } from './repositorio'
+import { normalizarGrupos } from './superset'
 
 const vivos = <T extends { deletedAt: number | null }>(lista: T[]) =>
   lista.filter((r) => r.deletedAt === null)
@@ -117,7 +123,33 @@ export type DadosSessao = {
   titulo: string
   programa: Programa | undefined
   semana: SemanaPrograma | undefined
-  exercicios: { exercicioSessao: ExercicioSessao; exercicio: Exercicio | undefined }[]
+  exercicios: {
+    exercicioSessao: ExercicioSessao
+    exercicio: Exercicio | undefined
+    /** Séries feitas deste exercício nesta sessão. */
+    feitas: SerieExecutada[]
+  }[]
+  /** Por exercício (`exercicioId`): as séries da sessão anterior em que ele foi feito (ADR-0038). */
+  ultimaVez: Map<string, SerieExecutada[]>
+}
+
+/** Séries do exercício na sessão mais recente (fora `sessaoId`) em que ele foi feito. */
+async function ultimaVezDe(exercicioId: string, sessaoId: string): Promise<SerieExecutada[]> {
+  // Índice [exercicioId+concluidaEm], da mais recente para trás, até achar outra sessão.
+  const recentes = await banco.seriesExecutadas
+    .where('[exercicioId+concluidaEm]')
+    .between([exercicioId, Dexie.minKey], [exercicioId, Dexie.maxKey])
+    .reverse()
+    .filter((s) => s.deletedAt === null && s.sessaoId !== sessaoId)
+    .first()
+  if (!recentes) return []
+  const daSessao = await banco.seriesExecutadas
+    .where('sessaoId')
+    .equals(recentes.sessaoId)
+    .toArray()
+  return vivos(daSessao)
+    .filter((s) => s.exercicioId === exercicioId)
+    .sort((a, b) => a.ordem - b.ordem)
 }
 
 /** `null` se a sessão não existe (ou foi descartada), `undefined` enquanto carrega. */
@@ -127,14 +159,18 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
     const sessao = await repositorio.obter('sessoes', id)
     if (!sessao) return null
     // `get` direto (e não `obter`): a sessão mostra o dia e o programa mesmo se foram excluídos depois.
-    const [dia, programa, lista] = await Promise.all([
+    const [dia, programa, lista, series] = await Promise.all([
       sessao.diaTreinoId ? banco.diasTreino.get(sessao.diaTreinoId) : undefined,
       sessao.programaId ? banco.programas.get(sessao.programaId) : undefined,
       banco.exerciciosSessao.where('sessaoId').equals(id).toArray(),
+      banco.seriesExecutadas.where('sessaoId').equals(id).toArray(),
     ])
     const semana = dia ? await banco.semanasPrograma.get(dia.semanaId) : undefined
     const exerciciosSessao = vivos(lista).sort((a, b) => a.ordem - b.ordem)
+    const feitas = vivos(series)
     const cadastro = await banco.exercicios.bulkGet(exerciciosSessao.map((e) => e.exercicioId))
+    const ids = [...new Set(exerciciosSessao.map((e) => e.exercicioId))]
+    const anteriores = await Promise.all(ids.map((exercicioId) => ultimaVezDe(exercicioId, id)))
     return {
       sessao,
       titulo: tituloSessao(dia),
@@ -143,7 +179,192 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
       exercicios: exerciciosSessao.map((exercicioSessao, i) => ({
         exercicioSessao,
         exercicio: cadastro[i],
+        feitas: feitas.filter((f) => f.exercicioSessaoId === exercicioSessao.id),
       })),
+      ultimaVez: new Map(ids.map((exercicioId, i) => [exercicioId, anteriores[i] ?? []])),
     }
   }, [id])
+}
+
+// ——— Séries (ADR-0038) ———
+
+export type ValoresSerie = { cargaKg: number; reps: number; modoCarga: ModoCarga }
+
+/**
+ * Conclui a série `ordem` do exercício da sessão com os valores da tela. Guarda o tipo e o RPE alvo da ficha;
+ * o RPE feito entra na S3.3. Se a série já tinha sido feita, corrige os valores.
+ */
+export function concluirSerie(
+  exercicioSessaoId: string,
+  ordem: number,
+  valores: ValoresSerie,
+): Promise<SerieExecutada> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    if (!e) throw new Error('Este exercício não está mais no treino.')
+    const plano = e.series[ordem]
+    if (!plano) throw new Error('Esta série não está mais no treino.')
+    const jaFeita = vivos(
+      await banco.seriesExecutadas.where('exercicioSessaoId').equals(exercicioSessaoId).toArray(),
+    ).find((s) => s.ordem === ordem)
+    if (jaFeita) return repositorio.editar('seriesExecutadas', jaFeita.id, valores)
+    return repositorio.criar('seriesExecutadas', {
+      sessaoId: e.sessaoId,
+      exercicioSessaoId,
+      exercicioId: e.exercicioId,
+      exercicioPrescritoId: e.exercicioPrescritoId,
+      ordemExercicio: e.ordem,
+      ordem,
+      tipo: plano.tipo,
+      cargaKg: valores.cargaKg,
+      modoCarga: valores.modoCarga,
+      reps: valores.reps,
+      rpe: null,
+      rpeAlvo: plano.rpeAlvo,
+      concluidaEm: Date.now(),
+    })
+  })
+}
+
+/** Corrige uma série feita. */
+export async function editarSerie(id: string, valores: ValoresSerie): Promise<void> {
+  await repositorio.editar('seriesExecutadas', id, valores)
+}
+
+/** Desfaz uma série feita: ela volta a pendente. */
+export async function desfazerSerie(id: string): Promise<void> {
+  await repositorio.excluir('seriesExecutadas', id)
+}
+
+// ——— Mudanças no plano da sessão (só aqui, nunca na ficha; ADR-0038) ———
+
+async function feitasDo(exercicioSessaoId: string): Promise<SerieExecutada[]> {
+  return vivos(
+    await banco.seriesExecutadas.where('exercicioSessaoId').equals(exercicioSessaoId).toArray(),
+  )
+}
+
+/** Modo de carga das próximas séries do exercício (ADR-0024); as feitas guardam o próprio. */
+export async function mudarModoCarga(exercicioSessaoId: string, modoCarga: ModoCarga) {
+  await repositorio.editar('exerciciosSessao', exercicioSessaoId, { modoCarga })
+}
+
+const SERIE_PADRAO: SeriePrescrita = {
+  tipo: 'trabalho',
+  repsMin: PRESCRICAO_INICIAL.repsMin,
+  repsMax: PRESCRICAO_INICIAL.repsMax,
+  cargaKg: null,
+  rpeAlvo: null,
+  percentual1RM: null,
+}
+
+/** Uma série a mais no fim, igual à última planejada. */
+export function adicionarSerie(exercicioSessaoId: string): Promise<void> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    if (!e) return
+    if (e.series.length >= 30) throw new Error('Um exercício pode ter até 30 séries.')
+    const ultima = e.series.at(-1) ?? SERIE_PADRAO
+    await repositorio.editar('exerciciosSessao', e.id, { series: [...e.series, { ...ultima }] })
+  })
+}
+
+/** Remove a última série planejada, se ela ainda não foi feita. */
+export function removerSerie(exercicioSessaoId: string): Promise<void> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    if (!e || e.series.length === 0) return
+    const ultima = e.series.length - 1
+    if ((await feitasDo(e.id)).some((s) => s.ordem === ultima))
+      throw new Error('Desfaça a última série antes de removê-la.')
+    await repositorio.editar('exerciciosSessao', e.id, { series: e.series.slice(0, ultima) })
+  })
+}
+
+/**
+ * Troca o exercício por outro (uma variação, ADR-0027). As séries já feitas continuam registradas com o
+ * exercício de antes. Sem séries feitas, o modo de carga vira o padrão do novo exercício.
+ */
+export function trocarExercicio(exercicioSessaoId: string, novo: Exercicio): Promise<void> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    if (!e) return
+    const semFeitas = (await feitasDo(e.id)).length === 0
+    await repositorio.editar('exerciciosSessao', e.id, {
+      exercicioId: novo.id,
+      ...(semFeitas ? { modoCarga: novo.modoCargaPadrao } : {}),
+    })
+  })
+}
+
+/** Regrava a ordem dos exercícios da sessão (e a posição guardada nas séries feitas). */
+/**
+ * Grava a nova ordem dos exercícios do treino. Como na ficha (ADR-0029), um exercício que ficou sozinho sai do
+ * superset e as letras são refeitas.
+ */
+async function reordenar(lista: ExercicioSessao[]) {
+  const grupos = normalizarGrupos(lista)
+  for (const [ordem, e] of lista.entries()) {
+    const grupoSuperset = grupos[ordem] ?? null
+    if (e.ordem !== ordem || e.grupoSuperset !== grupoSuperset)
+      await repositorio.editar('exerciciosSessao', e.id, { ordem, grupoSuperset })
+    if (e.ordem === ordem) continue
+    for (const s of await feitasDo(e.id))
+      await repositorio.editar('seriesExecutadas', s.id, { ordemExercicio: ordem })
+  }
+}
+
+async function exerciciosDaSessao(sessaoId: string): Promise<ExercicioSessao[]> {
+  return vivos(await banco.exerciciosSessao.where('sessaoId').equals(sessaoId).toArray()).sort(
+    (a, b) => a.ordem - b.ordem,
+  )
+}
+
+/** Sobe (`-1`) ou desce (`+1`) o exercício uma posição. */
+export function moverExercicio(exercicioSessaoId: string, delta: -1 | 1): Promise<void> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    if (!e) return
+    const lista = await exerciciosDaSessao(e.sessaoId)
+    const de = lista.findIndex((x) => x.id === e.id)
+    const para = de + delta
+    if (de < 0 || para < 0 || para >= lista.length) return
+    const [movido] = lista.splice(de, 1)
+    if (movido) lista.splice(para, 0, movido)
+    await reordenar(lista)
+  })
+}
+
+/** Tira o exercício do treino, com as séries feitas dele. */
+export function removerExercicioSessao(exercicioSessaoId: string): Promise<void> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    if (!e) return
+    for (const s of await feitasDo(e.id)) await repositorio.excluir('seriesExecutadas', s.id)
+    await repositorio.excluir('exerciciosSessao', e.id)
+    await reordenar(await exerciciosDaSessao(e.sessaoId))
+  })
+}
+
+/** Exercícios novos no fim do treino, com a prescrição padrão da ficha (ADR-0030). */
+export function adicionarExerciciosSessao(
+  sessaoId: string,
+  exercicios: Exercicio[],
+): Promise<void> {
+  return emTransacao(async () => {
+    const atuais = await exerciciosDaSessao(sessaoId)
+    let ordem = atuais.length
+    for (const exercicio of exercicios)
+      await repositorio.criar('exerciciosSessao', {
+        sessaoId,
+        exercicioId: exercicio.id,
+        exercicioPrescritoId: null,
+        ordem: ordem++,
+        grupoSuperset: null,
+        series: Array.from({ length: PRESCRICAO_INICIAL.series }, () => ({ ...SERIE_PADRAO })),
+        descansoSegundos: PRESCRICAO_INICIAL.descansoSegundos,
+        modoCarga: exercicio.modoCargaPadrao,
+        notas: '',
+      })
+  })
 }

@@ -38,9 +38,54 @@ const ehGrupo = (g: string | null): g is GrupoMuscular => g !== null && g in rot
 export function SeletorExercicios() {
   const { id = '', diaId } = useParams()
   const navegar = useNavigate()
+  const dados = useEditorDia(diaId)
+
+  if (dados === undefined) return null
+  if (dados === null)
+    return (
+      <Pagina titulo="Adicionar exercícios">
+        <EstadoVazio
+          icone={IconeFichas}
+          titulo="Dia não encontrado"
+          texto="Ele pode ter sido removido."
+          acao={<Botao onClick={() => navegar('/fichas')}>Ver fichas</Botao>}
+        />
+      </Pagina>
+    )
+
+  const { dia } = dados
+  return (
+    <SeletorBase
+      subtitulo={`Para ${dia.nome}`}
+      jaUsados={new Set(dados.exercicios.map((e) => e.prescrito.exercicioId))}
+      rotuloJaUsado="Já no dia"
+      caminhoSaida={caminhoDia(id, dia.id)}
+      onAdicionar={(escolhidos) => adicionarExercicios(dia.id, escolhidos)}
+    />
+  )
+}
+
+type PropsBase = {
+  subtitulo: string
+  /** Exercícios que já estão no destino: ganham um selo, mas podem ser escolhidos de novo. */
+  jaUsados: Set<string>
+  rotuloJaUsado: string
+  /** Para onde voltar quando o seletor foi aberto direto pelo endereço (sem histórico). */
+  caminhoSaida: string
+  onAdicionar: (escolhidos: Exercicio[]) => Promise<unknown>
+}
+
+/** O seletor em si, usado pela ficha (S2.2) e pelo treino em andamento (S3.2, ADR-0038). */
+export function SeletorBase({
+  subtitulo,
+  jaUsados,
+  rotuloJaUsado,
+  caminhoSaida,
+  onAdicionar,
+}: PropsBase) {
+  const navegar = useNavigate()
   const local = useLocation()
   const [parametros, setParametros] = useSearchParams()
-  const dados = useEditorDia(diaId)
   const exercicios = useExercicios()
   const [texto, setTexto] = useState('')
   const [marcados, setMarcados] = useState<string[]>([])
@@ -73,25 +118,11 @@ export function SeletorExercicios() {
     return porGrupo
   }, [exercicios])
 
-  if (dados === undefined || exercicios === undefined) return null
-  if (dados === null)
-    return (
-      <Pagina titulo="Adicionar exercícios">
-        <EstadoVazio
-          icone={IconeFichas}
-          titulo="Dia não encontrado"
-          texto="Ele pode ter sido removido."
-          acao={<Botao onClick={() => navegar('/fichas')}>Ver fichas</Botao>}
-        />
-      </Pagina>
-    )
+  if (exercicios === undefined) return null
 
-  const { dia } = dados
-  const caminhoDoDia = caminhoDia(id, dia.id)
-  const naFicha = new Set(dados.exercicios.map((e) => e.prescrito.exercicioId))
   const sairDoSeletor = () =>
-    local.key === 'default' ? navegar(caminhoDoDia, { replace: true }) : navegar(-1)
-  // Dentro de um grupo, voltar leva à grade; na grade, volta ao dia.
+    local.key === 'default' ? navegar(caminhoSaida, { replace: true }) : navegar(-1)
+  // Dentro de um grupo, voltar leva à grade; na grade, sai do seletor.
   const voltar = () => (grupo ? navegar(-1) : sairDoSeletor())
 
   const alternar = (exercicioId: string) =>
@@ -106,10 +137,10 @@ export function SeletorExercicios() {
     const escolhidos = marcados.map((m) => porId.get(m)).filter((e) => e !== undefined)
     setSalvando(true)
     try {
-      await adicionarExercicios(dia.id, escolhidos)
-      // Volta ao dia sem deixar o seletor (nem o grupo aberto) no histórico.
+      await onAdicionar(escolhidos)
+      // Volta sem deixar o seletor (nem o grupo aberto) no histórico.
       const passos = grupo ? -2 : -1
-      if (local.key === 'default') navegar(caminhoDoDia, { replace: true })
+      if (local.key === 'default') navegar(caminhoSaida, { replace: true })
       else navegar(passos)
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível adicionar.')
@@ -122,8 +153,7 @@ export function SeletorExercicios() {
       titulo={grupo && !buscando ? rotuloGrupoMuscular[grupo] : 'Adicionar exercícios'}
       voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
     >
-      <p className="-mt-2 text-sm text-texto-2">Para {dia.nome}</p>
-
+      <p className="-mt-2 text-sm text-texto-2">{subtitulo}</p>
       <div className="relative">
         <label htmlFor="busca-seletor" className="sr-only">
           Buscar exercício
@@ -188,7 +218,7 @@ export function SeletorExercicios() {
               key={e.id}
               exercicio={e}
               posicao={marcados.indexOf(e.id) + 1}
-              naFicha={naFicha.has(e.id)}
+              jaUsado={jaUsados.has(e.id) ? rotuloJaUsado : null}
               onAlternar={() => alternar(e.id)}
             />
           ))}
@@ -222,13 +252,14 @@ export function SeletorExercicios() {
 function OpcaoExercicio({
   exercicio,
   posicao,
-  naFicha,
+  jaUsado,
   onAlternar,
 }: {
   exercicio: Exercicio
   /** 1, 2, 3… na ordem em que foi marcado; 0 se não está marcado. */
   posicao: number
-  naFicha: boolean
+  /** Selo de "já está no destino" ("Já no dia", "Já no treino"); `null` = sem selo. */
+  jaUsado: string | null
   onAlternar: () => void
 }) {
   const marcado = posicao > 0
@@ -251,9 +282,9 @@ function OpcaoExercicio({
         <span className="min-w-0 flex-1">
           <span className="block font-medium">
             {exercicio.nome}
-            {naFicha && (
+            {jaUsado && (
               <span className="ml-2 inline-block rounded-md bg-superficie-alta px-1.5 py-0.5 align-middle text-xs font-medium text-texto-2">
-                Já no dia
+                {jaUsado}
               </span>
             )}
           </span>
