@@ -4,7 +4,8 @@
 
 **Entrega:** aba Fichas com programas completos, prescrição configurável por exercício e modelos prontos.
 
-**Status:** em andamento
+**Status:** concluída em 2026-12-02 (programas com semanas e deload, editor de ficha, prescrição e regra de
+progressão por exercício, 4 modelos sugeridos e programa ativo com o treino do dia na aba Treinar)
 
 ## Tarefas
 
@@ -40,6 +41,6 @@
   - "Usar modelo" cria uma cópia editável.
   - **Pronto quando:** o usuário cria uma ficha a partir de um modelo e edita livremente.
 
-- [ ] **S2.6 — Programa ativo** · `P`
+- [x] **S2.6 — Programa ativo** · `P` · ADR-0028, ADR-0035
   - Marcar um programa como ativo; a aba Treinar passa a sugerir o dia de hoje.
   - **Pronto quando:** a aba Treinar mostra o treino do dia do programa ativo.
