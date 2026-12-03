@@ -30,10 +30,12 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita (alterada por ADR-0028 e ADR-0031) |
 | [0024](0024-carga-por-lado-e-unilateral.md) | Carga total, por lado ou unilateral | Aceita |
 | [0025](0025-biblioteca-dentro-da-aba-fichas.md) | Biblioteca de exercícios dentro da aba Fichas | Aceita |
-| [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita |
+| [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita (alterada por ADR-0033) |
 | [0027](0027-exercicios-personalizados.md) | Exercícios e variações personalizados | Aceita |
 | [0028](0028-semanas-e-dias-da-semana.md) | Semanas do programa e dias da semana | Aceita |
 | [0029](0029-editor-de-ficha.md) | Editor de ficha | Aceita (alterada por ADR-0030) |
 | [0030](0030-prescricao-por-exercicio.md) | Prescrição por exercício | Aceita |
 | [0031](0031-regra-de-progressao.md) | Regra de progressão por exercício | Aceita |
 | [0032](0032-modelos-sugeridos.md) | Modelos de programa sugeridos | Aceita |
+| [0033](0033-icone-de-musculo-nos-programas.md) | Ícone do grupo muscular nos exercícios de programas e modelos | Aceita |
+| [0034](0034-voltar-no-cabecalho.md) | Botão de voltar no cabeçalho e logo à direita | Aceita |

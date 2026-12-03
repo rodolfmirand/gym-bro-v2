@@ -1,6 +1,6 @@
 # ADR-0026: Ícones de grupo muscular e de equipamento
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0033)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (pediu um ícone para cada grupo muscular e para cada equipamento); Claude (pesquisa e
   proposta, aprovada pelo usuário)
