@@ -4,8 +4,19 @@ import {
   type Exercicio,
   type ModoCarga,
   type SerieExecutada,
+  type SeriePrescrita,
 } from '@gymbro/shared'
-import { primeiraPendente, type ExercicioEmExecucao } from '../../dados/execucao'
+import {
+  detalheRpe,
+  normalizarRpe,
+  numerosDasSeries,
+  primeiraPendente,
+  progresso,
+  RPE_MAX,
+  RPE_MIN,
+  rpeInicial,
+  type ExercicioEmExecucao,
+} from '../../dados/execucao'
 import type { ValoresSerie } from '../../dados/sessoes'
 import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { Botao } from '../../ui/componentes/Botao'
@@ -17,6 +28,7 @@ import { formatarNumero } from '../../ui/formato'
 import {
   IconeConfirmar,
   IconeMenu,
+  IconeNota,
   IconeRestaurar,
   IconeSerieConcluida,
   IconeSeriePendente,
@@ -53,6 +65,8 @@ type Props = {
   onMudar: (ordem: number, mudancas: Partial<ValoresSerie>) => void
   onConcluir: (ordem: number) => void
   onDesfazer: (feita: SerieExecutada) => void
+  /** Abre a folha "Tipo e nota" da série (ADR-0039). */
+  onDetalhes: (ordem: number) => void
   onMenu: () => void
 }
 
@@ -72,12 +86,20 @@ export function CardExercicio({
   onMudar,
   onConcluir,
   onDesfazer,
+  onDetalhes,
   onMenu,
 }: Props) {
   const { exercicioSessao: e, feitas } = item
   const nome = exercicio?.nome ?? 'Exercício removido'
   const total = e.series.length
   const terminado = primeiraPendente(item) === null && total > 0
+  const p = progresso(item)
+  const numeros = numerosDasSeries(e.series)
+  // "série 2" ou "aquecimento 1": nome de cada série nos rótulos e no botão de concluir.
+  let aquec = 0
+  const nomes = e.series.map((s, i) =>
+    s.tipo === 'aquecimento' ? `aquecimento ${++aquec}` : `série ${numeros[i] ?? i + 1}`,
+  )
 
   return (
     <li
@@ -107,8 +129,13 @@ export function CardExercicio({
             </span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto-2">
               <span className={cx('numeros', terminado && 'font-medium text-ouro')}>
-                {terminado ? 'Concluído' : `${feitas.size} de ${total} séries`}
+                {terminado ? 'Concluído' : `${p.feitas} de ${p.total} séries`}
               </span>
+              {!terminado && p.aquecTotal > 0 && (
+                <span className="numeros">
+                  · aquec. {p.aquecFeitas} de {p.aquecTotal}
+                </span>
+              )}
               {exercicio && <TagEquipamento equipamento={exercicio.equipamento} />}
             </span>
           </span>
@@ -133,6 +160,12 @@ export function CardExercicio({
               'Primeira vez'
             )}
           </p>
+          {e.notas && (
+            <p className="flex gap-2 border-t border-borda px-4 py-2 text-sm text-texto-2">
+              <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 break-words whitespace-pre-line">{e.notas}</span>
+            </p>
+          )}
           {total === 0 ? (
             <p className="border-t border-borda px-4 py-3 text-sm text-texto-2">
               Sem séries. Adicione pelo menu do exercício.
@@ -143,6 +176,8 @@ export function CardExercicio({
                 const feita = feitas.get(ordem)
                 const valores = valoresDe(ordem)
                 const emFoco = foco === ordem
+                const aquecimento = plano.tipo === 'aquecimento'
+                const nomeSerie = nomes[ordem] ?? `série ${ordem + 1}`
                 return (
                   <li
                     key={ordem}
@@ -155,8 +190,11 @@ export function CardExercicio({
                       <button
                         type="button"
                         onClick={() => onFocar(ordem)}
-                        aria-label={`Série ${ordem + 1}${feita ? ', feita' : ''}`}
-                        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-superficie-alta"
+                        aria-label={`${nomeSerie[0]?.toUpperCase()}${nomeSerie.slice(1)}${feita ? ', feita' : ''}`}
+                        className={cx(
+                          'flex min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-superficie-alta',
+                          aquecimento ? 'min-h-12' : 'min-h-14',
+                        )}
                       >
                         <span
                           className={cx(
@@ -164,10 +202,10 @@ export function CardExercicio({
                             plano.tipo === 'trabalho' ? 'text-texto-2' : 'text-ouro',
                           )}
                         >
-                          {plano.tipo === 'trabalho'
-                            ? ordem + 1
-                            : plano.tipo === 'aquecimento'
-                              ? 'Aquec.'
+                          {aquecimento
+                            ? 'Aquec.'
+                            : plano.tipo === 'trabalho'
+                              ? numeros[ordem]
                               : rotuloTipoSerie[plano.tipo]}
                         </span>
                         <span className="min-w-0 flex-1 text-sm text-texto-2">
@@ -176,19 +214,28 @@ export function CardExercicio({
                         </span>
                         <span
                           className={cx(
-                            'numeros shrink-0 text-base',
-                            feita ? 'font-semibold text-texto' : 'text-texto-2',
+                            'numeros flex shrink-0 items-center gap-1.5',
+                            aquecimento ? 'text-sm' : 'text-base',
+                            feita && !aquecimento ? 'font-semibold text-texto' : 'text-texto-2',
                           )}
                         >
+                          {feita?.notas && (
+                            <IconeNota
+                              role="img"
+                              aria-label="Com nota"
+                              width={16}
+                              height={16}
+                              className="text-texto-2"
+                            />
+                          )}
                           {valores.cargaVazia ? '—' : formatarNumero(valores.cargaKg)} ×{' '}
                           {valores.reps}
+                          {valores.rpe !== null && ` @ ${formatarNumero(valores.rpe, 1)}`}
                         </span>
                       </button>
                       <button
                         type="button"
-                        aria-label={
-                          feita ? `Desfazer a série ${ordem + 1}` : `Concluir a série ${ordem + 1}`
-                        }
+                        aria-label={feita ? `Desfazer ${nomeSerie}` : `Concluir ${nomeSerie}`}
                         aria-pressed={Boolean(feita)}
                         onClick={() => (feita ? onDesfazer(feita) : onConcluir(ordem))}
                         className="flex size-14 shrink-0 items-center justify-center active:bg-superficie-alta"
@@ -212,13 +259,17 @@ export function CardExercicio({
                     </div>
                     {emFoco && (
                       <PainelSerie
-                        ordem={ordem}
+                        plano={plano}
+                        rotuloConcluir={
+                          aquecimento ? 'Concluir aquecimento' : `Concluir ${nomeSerie}`
+                        }
                         feita={feita}
                         valores={valores}
                         passoCarga={exercicio ? incrementoPadraoKg(exercicio.equipamento) : 2.5}
                         onMudar={(m) => onMudar(ordem, m)}
                         onConcluir={() => onConcluir(ordem)}
                         onDesfazer={() => feita && onDesfazer(feita)}
+                        onDetalhes={() => onDetalhes(ordem)}
                       />
                     )}
                   </li>
@@ -232,25 +283,31 @@ export function CardExercicio({
   )
 }
 
-/** Painel da série em foco: carga, reps, modo de carga e concluir (ou salvar a correção de uma série feita). */
+/**
+ * Painel da série em foco: carga, reps, RPE, modo de carga e concluir (ou salvar a correção de uma série feita).
+ */
 function PainelSerie({
-  ordem,
+  plano,
+  rotuloConcluir,
   feita,
   valores,
   passoCarga,
   onMudar,
   onConcluir,
   onDesfazer,
+  onDetalhes,
 }: {
-  ordem: number
+  plano: SeriePrescrita
+  rotuloConcluir: string
   feita: SerieExecutada | undefined
   valores: ValoresTela
   passoCarga: number
   onMudar: (mudancas: Partial<ValoresSerie>) => void
   onConcluir: () => void
   onDesfazer: () => void
+  onDetalhes: () => void
 }) {
-  const { cargaKg, reps, modoCarga } = valores
+  const { cargaKg, reps, modoCarga, rpe, notas } = valores
   const detalhe =
     modoCarga === 'por_lado'
       ? `total ${formatarNumero(cargaKg * 2)} kg`
@@ -295,6 +352,32 @@ function PainelSerie({
         casas={0}
         onChange={(v) => onMudar({ reps: Math.round(v) })}
       />
+      {/* RPE começa vazio; o primeiro toque vai ao alvo (ou 8); abaixo de 6 volta a vazio (ADR-0039). */}
+      <Stepper
+        rotulo="RPE"
+        digitavel
+        vazio={rpe === null}
+        valor={rpe ?? rpeInicial(plano.rpeAlvo)}
+        passo={0.5}
+        min={RPE_MIN - 0.5}
+        max={RPE_MAX}
+        casas={1}
+        detalhe={detalheRpe(rpe, plano.rpeAlvo)}
+        onChange={(v) => onMudar({ rpe: normalizarRpe(v) })}
+      />
+      <button
+        type="button"
+        onClick={onDetalhes}
+        className="flex min-h-11 items-center gap-2 rounded-xl px-1 text-left text-sm text-texto-2 active:bg-superficie-alta"
+      >
+        <IconeNota aria-hidden width={18} height={18} className="shrink-0" />
+        <span className="min-w-0">
+          <span className="font-medium text-texto">Tipo e nota</span>
+          {' · '}
+          {rotuloTipoSerie[plano.tipo]}
+          {notas && <span className="block truncate">{notas}</span>}
+        </span>
+      </button>
       {feita ? (
         <div className="flex gap-2">
           <Botao variante="fantasma" icone={IconeRestaurar} className="flex-1" onClick={onDesfazer}>
@@ -306,7 +389,8 @@ function PainelSerie({
         </div>
       ) : (
         <Botao icone={IconeConfirmar} larguraTotal onClick={onConcluir}>
-          Concluir série {ordem + 1}
+          {rotuloConcluir[0]?.toUpperCase()}
+          {rotuloConcluir.slice(1)}
         </Botao>
       )}
     </div>

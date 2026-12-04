@@ -1,5 +1,5 @@
 // Regras da tela de execução (S3.2, ADR-0038). Funções puras: recebem o plano e as séries feitas.
-import type { ExercicioSessao, ModoCarga, SerieExecutada } from '@gymbro/shared'
+import type { ExercicioSessao, ModoCarga, SeriePrescrita, SerieExecutada } from '@gymbro/shared'
 
 /** Um exercício da sessão com as séries feitas, por posição no plano (`SerieExecutada.ordem`). */
 export type ExercicioEmExecucao = {
@@ -60,13 +60,67 @@ export function sugestao(
 
 const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
 
-/** "100 × 5": carga e reps de uma série feita. */
-export function textoSerieFeita(s: Pick<SerieExecutada, 'cargaKg' | 'reps'>): string {
-  return `${numero.format(s.cargaKg)} × ${s.reps}`
+/** "100 × 5" ou, com RPE, "100 × 5 @ 8,5" (ADR-0039). */
+export function textoSerieFeita(s: Pick<SerieExecutada, 'cargaKg' | 'reps' | 'rpe'>): string {
+  const rpe = s.rpe === null ? '' : ` @ ${numero.format(s.rpe)}`
+  return `${numero.format(s.cargaKg)} × ${s.reps}${rpe}`
+}
+
+/** RPE de 6 a 10, de meio em meio ponto (ADR-0007). */
+export const RPE_MIN = 6
+export const RPE_MAX = 10
+
+/** Arredonda um RPE digitado para o meio ponto; abaixo de 6 é "não informado" (`null`). */
+export function normalizarRpe(valor: number | null): number | null {
+  if (valor === null || !Number.isFinite(valor) || valor < RPE_MIN) return null
+  return Math.min(RPE_MAX, Math.round(valor * 2) / 2)
+}
+
+/** Ponto de partida do stepper de RPE vazio: o alvo da série ou 8 (ADR-0039). */
+export const rpeInicial = (alvo: number | null) => alvo ?? 8
+
+/** "RIR 2 · alvo 8", "RIR 1,5", "alvo 8" ou `undefined`. */
+export function detalheRpe(rpe: number | null, alvo: number | null): string | undefined {
+  const partes = [
+    rpe !== null && `RIR ${numero.format(10 - rpe)}`,
+    alvo !== null && `alvo ${numero.format(alvo)}`,
+  ].filter(Boolean)
+  return partes.length > 0 ? partes.join(' · ') : undefined
 }
 
 /**
- * Resumo da última vez (ADR-0010): as séries que não são de aquecimento, na ordem ("100 × 5 · 100 × 5 · 95 × 6").
+ * Número de cada série na tela (ADR-0039): só as que não são de aquecimento são numeradas (1, 2, 3…);
+ * o aquecimento fica `null`.
+ */
+export function numerosDasSeries(series: Pick<SeriePrescrita, 'tipo'>[]): (number | null)[] {
+  let n = 0
+  return series.map((s) => (s.tipo === 'aquecimento' ? null : ++n))
+}
+
+/** Progresso do exercício, com o aquecimento à parte (ADR-0039). */
+export function progresso(e: ExercicioEmExecucao): {
+  feitas: number
+  total: number
+  aquecFeitas: number
+  aquecTotal: number
+} {
+  const r = { feitas: 0, total: 0, aquecFeitas: 0, aquecTotal: 0 }
+  e.exercicioSessao.series.forEach((s, i) => {
+    const feita = e.feitas.has(i)
+    if (s.tipo === 'aquecimento') {
+      r.aquecTotal++
+      if (feita) r.aquecFeitas++
+    } else {
+      r.total++
+      if (feita) r.feitas++
+    }
+  })
+  return r
+}
+
+/**
+ * Resumo da última vez (ADR-0010): as séries que não são de aquecimento, na ordem ("100 × 5 · 100 × 5 · 95 × 6"),
+ * com o RPE quando foi registrado ("100 × 5 @ 8", ADR-0039).
  * Diz "por lado" ou "cada lado" quando a carga não é o total (ADR-0024).
  */
 export function resumoUltimaVez(series: SerieExecutada[]): string | null {

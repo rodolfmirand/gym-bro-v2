@@ -1,4 +1,4 @@
-import type { Exercicio, SerieExecutada } from '@gymbro/shared'
+import { rotuloTipoSerie, TipoSerie, type Exercicio, type SerieExecutada } from '@gymbro/shared'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
@@ -16,6 +16,10 @@ import {
   desfazerSerie,
   moverExercicio,
   mudarModoCarga,
+  mudarNotaExercicio,
+  mudarNotaSerie,
+  mudarNotaSessao,
+  mudarTipoSerie,
   removerExercicioSessao,
   removerSerie,
   trocarExercicio,
@@ -25,6 +29,7 @@ import {
 import { Pagina } from '../../layout/Pagina'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
+import { Chip } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import {
@@ -32,6 +37,7 @@ import {
   IconeMais,
   IconeMenos,
   IconeMenu,
+  IconeNota,
   IconeRemover,
   IconeSubir,
   IconeTreinar,
@@ -50,6 +56,9 @@ type Folha =
   | { tipo: 'exercicio'; id: string }
   | { tipo: 'trocar'; id: string }
   | { tipo: 'remover'; id: string }
+  | { tipo: 'serie'; id: string; ordem: number }
+  | { tipo: 'notaExercicio'; id: string }
+  | { tipo: 'notaSessao' }
 
 /** Valores alterados e ainda não concluídos, por série (`exercicioSessaoId:ordem`); só na tela (ADR-0038). */
 type Rascunhos = Record<string, Partial<ValoresSerie>>
@@ -125,6 +134,8 @@ export function TelaSessao() {
         cargaKg: rascunho.cargaKg ?? feita.cargaKg,
         reps: rascunho.reps ?? feita.reps,
         modoCarga: rascunho.modoCarga ?? feita.modoCarga,
+        rpe: rascunho.rpe !== undefined ? rascunho.rpe : feita.rpe,
+        notas: rascunho.notas ?? feita.notas,
         cargaVazia: false,
       }
     const sugerida = sugestao(item, ordem, ultimaVez.get(e.exercicioId) ?? [])
@@ -133,6 +144,9 @@ export function TelaSessao() {
       cargaKg: carga ?? 0,
       reps: rascunho.reps ?? sugerida.reps,
       modoCarga: e.modoCarga,
+      // O RPE começa vazio em toda série (ADR-0039).
+      rpe: rascunho.rpe ?? null,
+      notas: rascunho.notas ?? '',
       cargaVazia: carga === null,
     }
   }
@@ -148,11 +162,11 @@ export function TelaSessao() {
 
   function concluir(item: ExercicioEmExecucao, ordem: number) {
     const e = item.exercicioSessao
-    const { cargaKg, reps, modoCarga } = valoresDe(item, ordem)
+    const { cargaKg, reps, modoCarga, rpe, notas } = valoresDe(item, ordem)
     const k = chave(e.id, ordem)
     void executar(async () => {
       const correcao = item.feitas.has(ordem)
-      await concluirSerie(e.id, ordem, { cargaKg, reps, modoCarga })
+      await concluirSerie(e.id, ordem, { cargaKg, reps, modoCarga, rpe, notas })
       setRascunhos(({ [k]: _, ...resto }) => resto)
       setFoco(null)
       // Corrigir uma série feita não muda de exercício; concluir uma nova passa ao próximo (superset alterna).
@@ -167,7 +181,13 @@ export function TelaSessao() {
       // Volta a pendente com os mesmos valores.
       setRascunhos((r) => ({
         ...r,
-        [k]: { cargaKg: feita.cargaKg, reps: feita.reps, modoCarga: feita.modoCarga },
+        [k]: {
+          cargaKg: feita.cargaKg,
+          reps: feita.reps,
+          modoCarga: feita.modoCarga,
+          rpe: feita.rpe,
+          notas: feita.notas,
+        },
       }))
       setFoco({ id: item.exercicioSessao.id, ordem: feita.ordem })
       setAberto(item.exercicioSessao.id)
@@ -200,6 +220,16 @@ export function TelaSessao() {
       }
     >
       <p className="-mt-2 text-sm text-texto-2 first-letter:uppercase">{contexto.join(' · ')}</p>
+      {sessao.notas && (
+        <button
+          type="button"
+          onClick={() => setFolha({ tipo: 'notaSessao' })}
+          className="-mt-2 flex gap-2 text-left text-sm text-texto-2"
+        >
+          <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 break-words whitespace-pre-line">{sessao.notas}</span>
+        </button>
+      )}
 
       {exercicios.length === 0 ? (
         <EstadoVazio
@@ -230,6 +260,7 @@ export function TelaSessao() {
                 onMudar={(ordem, m) => mudar(item, ordem, m)}
                 onConcluir={(ordem) => concluir(item, ordem)}
                 onDesfazer={(feita) => desfazer(item, feita)}
+                onDetalhes={(ordem) => setFolha({ tipo: 'serie', id: e.id, ordem })}
                 onMenu={() => setFolha({ tipo: 'exercicio', id: e.id })}
               />
             )
@@ -259,6 +290,12 @@ export function TelaSessao() {
         titulo="Opções do treino"
       >
         <ul className="-mx-4">
+          <ItemMenu
+            icone={IconeNota}
+            rotulo="Nota do treino"
+            descricao={sessao.notas || 'Como foi, como estava, o que mudar.'}
+            onClick={() => setFolha({ tipo: 'notaSessao' })}
+          />
           <ItemMenu
             icone={IconeRemover}
             rotulo="Descartar treino"
@@ -320,6 +357,12 @@ export function TelaSessao() {
                 setFolha(null)
                 void executar(() => removerSerie(daFolha.exercicioSessao.id))
               }}
+            />
+            <ItemMenu
+              icone={IconeNota}
+              rotulo="Nota do exercício"
+              descricao={daFolha.exercicioSessao.notas || 'Só neste treino; a ficha não muda.'}
+              onClick={() => setFolha({ tipo: 'notaExercicio', id: daFolha.exercicioSessao.id })}
             />
             <ItemMenu
               icone={IconeVariacao}
@@ -403,6 +446,94 @@ export function TelaSessao() {
           </Botao>
         </div>
       </FolhaInferior>
+
+      {/* Tipo e nota de uma série (ADR-0039). */}
+      <FolhaInferior
+        aberta={folha?.tipo === 'serie'}
+        onFechar={fecharFolha('serie')}
+        titulo="Tipo e nota"
+      >
+        {folha?.tipo === 'serie' &&
+          daFolha &&
+          (() => {
+            const item = lista.find((x) => x.exercicioSessao.id === folha.id)
+            const plano = item?.exercicioSessao.series[folha.ordem]
+            if (!item || !plano) return null
+            const feita = item.feitas.get(folha.ordem)
+            return (
+              <div className="flex flex-col gap-5">
+                <fieldset>
+                  <legend className="mb-2 font-semibold">Tipo</legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    {TipoSerie.options.map((t) => (
+                      <Chip
+                        key={t}
+                        ativo={plano.tipo === t}
+                        onClick={() =>
+                          void executar(() =>
+                            mudarTipoSerie(item.exercicioSessao.id, folha.ordem, t),
+                          )
+                        }
+                        className="justify-center px-2"
+                      >
+                        {rotuloTipoSerie[t]}
+                      </Chip>
+                    ))}
+                  </div>
+                </fieldset>
+                <EditorNota
+                  key={`${folha.id}:${folha.ordem}`}
+                  id="nota-serie"
+                  rotulo="Nota da série"
+                  inicial={valoresDe(item, folha.ordem).notas}
+                  onSalvar={(texto) => {
+                    setFolha(null)
+                    if (feita) void executar(() => mudarNotaSerie(feita.id, texto))
+                    else mudar(item, folha.ordem, { notas: texto.trim() })
+                  }}
+                />
+              </div>
+            )
+          })()}
+      </FolhaInferior>
+
+      <FolhaInferior
+        aberta={folha?.tipo === 'notaExercicio'}
+        onFechar={fecharFolha('notaExercicio')}
+        titulo={daFolha?.exercicio?.nome ?? 'Nota do exercício'}
+      >
+        {folha?.tipo === 'notaExercicio' && daFolha && (
+          <EditorNota
+            key={daFolha.exercicioSessao.id}
+            id="nota-exercicio"
+            rotulo="Nota do exercício neste treino"
+            inicial={daFolha.exercicioSessao.notas}
+            onSalvar={(texto) => {
+              setFolha(null)
+              void executar(() => mudarNotaExercicio(daFolha.exercicioSessao.id, texto))
+            }}
+          />
+        )}
+      </FolhaInferior>
+
+      <FolhaInferior
+        aberta={folha?.tipo === 'notaSessao'}
+        onFechar={fecharFolha('notaSessao')}
+        titulo="Nota do treino"
+      >
+        {folha?.tipo === 'notaSessao' && (
+          <EditorNota
+            id="nota-sessao"
+            rotulo="Nota do treino"
+            max={1000}
+            inicial={sessao.notas}
+            onSalvar={(texto) => {
+              setFolha(null)
+              void executar(() => mudarNotaSessao(sessao.id, texto))
+            }}
+          />
+        )}
+      </FolhaInferior>
     </Pagina>
   )
 }
@@ -454,5 +585,41 @@ function ListaVariacoes({
         />
       ))}
     </ul>
+  )
+}
+
+/** Campo de nota com "Salvar" (ADR-0039). O texto só é gravado ao salvar. */
+function EditorNota({
+  id,
+  rotulo,
+  inicial,
+  max = 500,
+  onSalvar,
+}: {
+  id: string
+  rotulo: string
+  inicial: string
+  max?: number
+  onSalvar: (texto: string) => void
+}) {
+  const [texto, setTexto] = useState(inicial)
+  return (
+    <div className="flex flex-col gap-3">
+      <label htmlFor={id} className="font-semibold">
+        {rotulo}
+      </label>
+      <textarea
+        id={id}
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        maxLength={max}
+        rows={3}
+        placeholder="Ex.: pegada mais aberta, dor no ombro, subir a carga…"
+        className="w-full rounded-xl border border-borda bg-superficie px-4 py-3 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none"
+      />
+      <Botao larguraTotal onClick={() => onSalvar(texto)}>
+        Salvar
+      </Botao>
+    </div>
   )
 }

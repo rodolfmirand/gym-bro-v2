@@ -17,6 +17,11 @@ type Props = {
   digitavel?: boolean
   /** Texto abaixo do valor (ex.: o total em "kg por lado"). */
   detalhe?: string
+  /**
+   * Sem valor ainda: mostra "—", e o primeiro toque em + ou − escolhe `valor` sem somar o passo
+   * (ex.: o RPE começa no alvo, ADR-0039).
+   */
+  vazio?: boolean
 }
 
 /** Stepper +/− grande para carga e reps: botões de 56 px, valor no centro. */
@@ -32,6 +37,7 @@ export function Stepper({
   formatar,
   digitavel,
   detalhe,
+  vazio = false,
 }: Props) {
   const id = useId()
   // Texto enquanto digita; `null` = mostrando o valor.
@@ -44,6 +50,7 @@ export function Stepper({
     setDigitando(null)
   }
   const ajustar = (delta: number) => {
+    if (vazio) return onChange(valor)
     // Arredonda para evitar 0,30000000000000004 ao somar passos decimais.
     const novo = Math.round((valor + delta) * 1000) / 1000
     onChange(Math.min(max, Math.max(min, novo)))
@@ -62,7 +69,7 @@ export function Stepper({
         <button
           type="button"
           aria-label={`Diminuir ${rotulo.toLowerCase()}`}
-          disabled={valor <= min}
+          disabled={!vazio && valor <= min}
           onClick={() => ajustar(-passo)}
           className="flex size-14 items-center justify-center rounded-xl bg-superficie text-texto active:bg-borda disabled:opacity-30"
         >
@@ -76,9 +83,10 @@ export function Stepper({
                 type="text"
                 inputMode="decimal"
                 enterKeyHint="done"
-                value={digitando ?? formatarNumero(valor, casas)}
+                value={digitando ?? (vazio ? '' : formatarNumero(valor, casas))}
+                placeholder="—"
                 onFocus={(e) => {
-                  setDigitando(formatarNumero(valor, casas))
+                  setDigitando(vazio ? '' : formatarNumero(valor, casas))
                   e.currentTarget.select()
                 }}
                 onChange={(e) => setDigitando(e.target.value)}
@@ -86,7 +94,7 @@ export function Stepper({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') e.currentTarget.blur()
                 }}
-                className="numeros w-24 rounded-lg bg-transparent text-center text-3xl font-bold focus:bg-superficie focus:outline-none"
+                className="numeros w-24 rounded-lg bg-transparent text-center text-3xl font-bold placeholder:text-texto-2 focus:bg-superficie focus:outline-none"
               />
               {unidade && <span className="text-sm font-medium text-texto-2">{unidade}</span>}
             </span>
@@ -94,7 +102,7 @@ export function Stepper({
           </label>
         ) : (
           <output aria-live="polite" className="numeros flex-1 text-center text-2xl font-bold">
-            {formatar ? formatar(valor) : formatarNumero(valor, casas)}
+            {vazio ? '—' : formatar ? formatar(valor) : formatarNumero(valor, casas)}
             {unidade && <span className="ml-1 text-base font-medium text-texto-2">{unidade}</span>}
             {detalhe && <span className="block text-xs font-normal text-texto-2">{detalhe}</span>}
           </output>
@@ -102,7 +110,7 @@ export function Stepper({
         <button
           type="button"
           aria-label={`Aumentar ${rotulo.toLowerCase()}`}
-          disabled={valor >= max}
+          disabled={!vazio && valor >= max}
           onClick={() => ajustar(passo)}
           className="flex size-14 items-center justify-center rounded-xl bg-superficie text-texto active:bg-borda disabled:opacity-30"
         >

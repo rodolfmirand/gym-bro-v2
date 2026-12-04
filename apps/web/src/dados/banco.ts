@@ -103,6 +103,17 @@ export class BancoGymBro extends Dexie {
       exerciciosSessao: 'id, updatedAt, sessaoId',
       seriesExecutadas: 'id, updatedAt, sessaoId, exercicioSessaoId, [exercicioId+concluidaEm]',
     })
+    // Nota da série (ADR-0039). Não muda índices; as séries já gravadas ficam sem nota.
+    this.version(5)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('seriesExecutadas')
+          .toCollection()
+          .modify((s: { notas?: string }) => {
+            if (s.notas === undefined) s.notas = ''
+          }),
+      )
   }
 }
 

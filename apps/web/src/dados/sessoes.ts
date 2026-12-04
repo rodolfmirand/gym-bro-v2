@@ -188,11 +188,19 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
 
 // ——— Séries (ADR-0038) ———
 
-export type ValoresSerie = { cargaKg: number; reps: number; modoCarga: ModoCarga }
+/** Valores de uma série que o usuário informa na tela (ADR-0038 e ADR-0039). */
+export type ValoresSerie = {
+  cargaKg: number
+  reps: number
+  modoCarga: ModoCarga
+  /** RPE realizado; `null` = não informado. */
+  rpe: number | null
+  notas: string
+}
 
 /**
- * Conclui a série `ordem` do exercício da sessão com os valores da tela. Guarda o tipo e o RPE alvo da ficha;
- * o RPE feito entra na S3.3. Se a série já tinha sido feita, corrige os valores.
+ * Conclui a série `ordem` do exercício da sessão com os valores da tela. Guarda o tipo e o RPE alvo do plano.
+ * Se a série já tinha sido feita, corrige os valores.
  */
 export function concluirSerie(
   exercicioSessaoId: string,
@@ -219,16 +227,12 @@ export function concluirSerie(
       cargaKg: valores.cargaKg,
       modoCarga: valores.modoCarga,
       reps: valores.reps,
-      rpe: null,
+      rpe: valores.rpe,
       rpeAlvo: plano.rpeAlvo,
+      notas: valores.notas,
       concluidaEm: Date.now(),
     })
   })
-}
-
-/** Corrige uma série feita. */
-export async function editarSerie(id: string, valores: ValoresSerie): Promise<void> {
-  await repositorio.editar('seriesExecutadas', id, valores)
 }
 
 /** Desfaz uma série feita: ela volta a pendente. */
@@ -256,6 +260,40 @@ const SERIE_PADRAO: SeriePrescrita = {
   cargaKg: null,
   rpeAlvo: null,
   percentual1RM: null,
+}
+
+/**
+ * Troca o tipo da série `ordem` no plano do treino (ADR-0039) e, se ela já foi feita, também na série gravada.
+ */
+export function mudarTipoSerie(
+  exercicioSessaoId: string,
+  ordem: number,
+  tipo: SeriePrescrita['tipo'],
+): Promise<void> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    const plano = e?.series[ordem]
+    if (!e || !plano) return
+    const series = e.series.map((x, i) => (i === ordem ? { ...x, tipo } : x))
+    await repositorio.editar('exerciciosSessao', e.id, { series })
+    const feita = (await feitasDo(e.id)).find((x) => x.ordem === ordem)
+    if (feita) await repositorio.editar('seriesExecutadas', feita.id, { tipo })
+  })
+}
+
+/** Nota de uma série já feita (ADR-0039). */
+export async function mudarNotaSerie(id: string, notas: string): Promise<void> {
+  await repositorio.editar('seriesExecutadas', id, { notas: notas.trim() })
+}
+
+/** Nota do exercício neste treino (ADR-0039); a da ficha não muda. */
+export async function mudarNotaExercicio(exercicioSessaoId: string, notas: string): Promise<void> {
+  await repositorio.editar('exerciciosSessao', exercicioSessaoId, { notas: notas.trim() })
+}
+
+/** Nota do treino (ADR-0039). */
+export async function mudarNotaSessao(sessaoId: string, notas: string): Promise<void> {
+  await repositorio.editar('sessoes', sessaoId, { notas: notas.trim() })
 }
 
 /** Uma série a mais no fim, igual à última planejada. */
@@ -297,7 +335,6 @@ export function trocarExercicio(exercicioSessaoId: string, novo: Exercicio): Pro
   })
 }
 
-/** Regrava a ordem dos exercícios da sessão (e a posição guardada nas séries feitas). */
 /**
  * Grava a nova ordem dos exercícios do treino. Como na ficha (ADR-0029), um exercício que ficou sozinho sai do
  * superset e as letras são refeitas.
