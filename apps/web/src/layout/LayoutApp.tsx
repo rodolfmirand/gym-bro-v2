@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { sessaoEmAndamento } from '../dados/sessoes'
+import { sessaoEmAndamento, useSessaoEmAndamento } from '../dados/sessoes'
 import { AvisoAtualizacao } from '../pwa/AvisoAtualizacao'
+import { useTelaAcesa } from '../pwa/useTelaAcesa'
 import { IconeOffline } from '../ui/icones'
 import { useOnline } from '../ui/useOnline'
+import { BarraDescanso } from './BarraDescanso'
 import { EspacoVoltar } from './espacoVoltar'
 import { NavInferior } from './NavInferior'
 
@@ -16,6 +18,8 @@ export function LayoutApp() {
   const [espacoVoltar, setEspacoVoltar] = useState<HTMLDivElement | null>(null)
   const navegar = useNavigate()
   const { pathname } = useLocation()
+  // Tela acesa durante o treino (ADR-0008, ADR-0040).
+  useTelaAcesa(Boolean(useSessaoEmAndamento()))
 
   // Ao abrir o app (o PWA sempre abre em "/") com um treino em andamento, vai direto para ele (ADR-0037).
   useEffect(() => {
@@ -50,8 +54,9 @@ export function LayoutApp() {
       </main>
 
       <div className="sticky bottom-0 z-10">
-        <div className="px-4 pb-2 empty:hidden">
+        <div className="flex flex-col gap-2 px-4 pb-2 empty:hidden">
           <AvisoAtualizacao />
+          <BarraDescanso />
         </div>
         <NavInferior />
       </div>

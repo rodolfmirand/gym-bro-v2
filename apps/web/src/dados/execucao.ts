@@ -162,3 +162,54 @@ export function proximoAposConcluir(
   }
   return pendente(atual) ? atual.exercicioSessao.id : null
 }
+
+/** Descanso máximo depois de uma série de aquecimento (ADR-0040). */
+export const DESCANSO_AQUECIMENTO = 60
+
+/**
+ * Segundos de descanso depois de concluir a série `ordem` de `exercicioSessaoId` (ADR-0040), ou `null` se não há
+ * descanso:
+ * - sem série pendente no treino depois desta, ou descanso de 0 s;
+ * - num superset, enquanto a rodada não fecha: o próximo é outro exercício do grupo com menos séries feitas;
+ * - aquecimento: 60 s, ou o descanso do exercício se for menor.
+ */
+export function descansoAposConcluir(
+  lista: ExercicioEmExecucao[],
+  exercicioSessaoId: string,
+  ordem: number,
+): number | null {
+  const atual = lista.find((e) => e.exercicioSessao.id === exercicioSessaoId)
+  const plano = atual?.exercicioSessao.series[ordem]
+  if (!atual || !plano) return null
+  const ehAConcluida = (e: ExercicioEmExecucao, i: number) =>
+    e.exercicioSessao.id === exercicioSessaoId && i === ordem
+  const feitas = (e: ExercicioEmExecucao) =>
+    e.exercicioSessao.series.filter((_, i) => e.feitas.has(i) || ehAConcluida(e, i)).length
+  const restaPendente = lista.some((e) =>
+    e.exercicioSessao.series.some((_, i) => !e.feitas.has(i) && !ehAConcluida(e, i)),
+  )
+  if (!restaPendente) return null
+
+  const grupo = atual.exercicioSessao.grupoSuperset
+  const proximoId = proximoAposConcluir(lista, exercicioSessaoId, ordem)
+  const proximo = lista.find((e) => e.exercicioSessao.id === proximoId)
+  if (
+    grupo !== null &&
+    proximo &&
+    proximo !== atual &&
+    proximo.exercicioSessao.grupoSuperset === grupo &&
+    feitas(proximo) < feitas(atual)
+  )
+    return null
+
+  const segundos = atual.exercicioSessao.descansoSegundos
+  const descanso =
+    plano.tipo === 'aquecimento' ? Math.min(DESCANSO_AQUECIMENTO, segundos) : segundos
+  return descanso > 0 ? descanso : null
+}
+
+/** "1:45", "0:05", "12:00". */
+export function formatarTempo(segundos: number): string {
+  const s = Math.max(0, Math.round(segundos))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}

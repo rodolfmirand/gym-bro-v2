@@ -1,7 +1,9 @@
 import { rotuloTipoSerie, TipoSerie, type Exercicio, type SerieExecutada } from '@gymbro/shared'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { cancelarDescansoDe, iniciarDescanso } from '../../dados/descanso'
 import {
+  descansoAposConcluir,
   exercicioDaVez,
   primeiraPendente,
   proximoAposConcluir,
@@ -27,6 +29,7 @@ import {
   type ValoresSerie,
 } from '../../dados/sessoes'
 import { Pagina } from '../../layout/Pagina'
+import { prepararSom } from '../../pwa/alarme'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Chip } from '../../ui/componentes/Chip'
@@ -164,9 +167,16 @@ export function TelaSessao() {
     const e = item.exercicioSessao
     const { cargaKg, reps, modoCarga, rpe, notas } = valoresDe(item, ordem)
     const k = chave(e.id, ordem)
+    const correcao = item.feitas.has(ordem)
+    // Ainda no toque: o navegador só libera o som do fim do descanso depois de um gesto (ADR-0040).
+    if (!correcao) prepararSom()
     void executar(async () => {
-      const correcao = item.feitas.has(ordem)
-      await concluirSerie(e.id, ordem, { cargaKg, reps, modoCarga, rpe, notas })
+      const serie = await concluirSerie(e.id, ordem, { cargaKg, reps, modoCarga, rpe, notas })
+      // Descanso automático só numa série nova; corrigir uma feita não mexe no timer (ADR-0040).
+      const segundos = correcao ? null : descansoAposConcluir(lista, e.id, ordem)
+      if (segundos !== null) await iniciarDescanso(sessao.id, serie.id, segundos)
+      // Sem descanso agora (meio do superset, fim do treino): a série nova encerra o descanso anterior.
+      else if (!correcao) await cancelarDescansoDe({ sessaoId: sessao.id })
       setRascunhos(({ [k]: _, ...resto }) => resto)
       setFoco(null)
       // Corrigir uma série feita não muda de exercício; concluir uma nova passa ao próximo (superset alterna).
@@ -178,6 +188,7 @@ export function TelaSessao() {
     const k = chave(item.exercicioSessao.id, feita.ordem)
     void executar(async () => {
       await desfazerSerie(feita.id)
+      await cancelarDescansoDe({ serieId: feita.id })
       // Volta a pendente com os mesmos valores.
       setRascunhos((r) => ({
         ...r,
@@ -198,6 +209,7 @@ export function TelaSessao() {
     setFolha(null)
     await executar(async () => {
       await descartarSessao(sessao.id)
+      await cancelarDescansoDe({ sessaoId: sessao.id })
       navegar('/', { replace: true })
     })
   }
