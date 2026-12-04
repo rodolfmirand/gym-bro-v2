@@ -49,3 +49,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0042](0042-finalizar-sessao-e-treino-pulado.md) | Finalizar a sessão, resumo e treino pulado | Aceita |
 | [0043](0043-unidade-da-carga-na-linha-da-serie.md) | Unidade da carga na linha da série | Aceita |
 | [0044](0044-biblioteca-de-calculos.md) | Biblioteca de cálculos (e1RM, volume, tonelagem e arredondamento) | Aceita |
+| [0045](0045-recordes.md) | Recordes (PRs) | Aceita |
