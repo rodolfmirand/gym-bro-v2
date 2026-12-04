@@ -38,7 +38,7 @@
   - Calculadora de anilhas: quais anilhas por lado, usando a barra e as anilhas de Ajustes.
   - **Pronto quando:** tocar na carga mostra as anilhas por lado; o aquecimento é gerado em um toque.
 
-- [ ] **S3.6 — Finalizar sessão** · `M`
+- [x] **S3.6 — Finalizar sessão** · `M` · ADR-0042
   - Resumo: duração, séries, tonelagem, exercícios.
   - Treino pulado no dia planejado fica registrado como pulado.
   - **Pronto quando:** a sessão finalizada aparece salva e o programa avança para o próximo dia.
