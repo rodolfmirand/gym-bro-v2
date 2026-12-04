@@ -17,7 +17,10 @@
 }
 
 @layer base {
+  /* Altura pela área visível (100%), não por 100dvh: no PWA instalado no Android, o dvh pode passar da tela e
+     deixar páginas curtas com rolagem, levando junto a barra de navegação. */
   html {
+    height: 100%;
     color-scheme: dark;
     background-color: var(--color-fundo);
     -webkit-tap-highlight-color: transparent;
@@ -25,12 +28,16 @@
 
   body {
     margin: 0;
-    min-height: 100dvh;
+    height: 100%;
     background-color: var(--color-fundo);
     color: var(--color-texto);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overscroll-behavior-y: none;
+  }
+
+  #raiz {
+    height: 100%;
   }
 
   :focus-visible {

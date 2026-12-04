@@ -32,7 +32,7 @@ export function LayoutApp() {
   }, [pathname, navegar])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
+    <div className="mx-auto flex min-h-full max-w-lg flex-col">
       {/* Voltar da página à esquerda; logo à direita, sem o nome do app (ADR-0034). */}
       <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-fundo/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur">
         {/* -ml-3: a seta do voltar (sem fundo) alinha com a margem do conteúdo. */}

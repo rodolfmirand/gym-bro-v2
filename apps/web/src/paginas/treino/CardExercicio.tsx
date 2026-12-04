@@ -45,6 +45,12 @@ const unidade: Record<ModoCarga, string> = {
   por_lado: 'kg por lado',
   unilateral: 'kg cada lado',
 }
+/** Unidade curta na linha da série (ADR-0043): "80 kg × 5", "20 kg/lado × 10". */
+const unidadeCurta: Record<ModoCarga, string> = {
+  total: 'kg',
+  por_lado: 'kg/lado',
+  unilateral: 'kg/lado',
+}
 const rotuloModo: Record<ModoCarga, string> = {
   total: 'kg',
   por_lado: 'por lado',
@@ -260,9 +266,21 @@ export function CardExercicio({
                               className="text-texto-2"
                             />
                           )}
-                          {valores.cargaVazia ? '—' : formatarNumero(valores.cargaKg)} ×{' '}
-                          {valores.reps}
-                          {valores.rpe !== null && ` @ ${formatarNumero(valores.rpe, 1)}`}
+                          <span>
+                            {valores.cargaVazia ? (
+                              '—'
+                            ) : (
+                              <>
+                                {formatarNumero(valores.cargaKg)}
+                                <span className="text-xs font-normal text-texto-2">
+                                  {' '}
+                                  {unidadeCurta[valores.modoCarga]}
+                                </span>
+                              </>
+                            )}{' '}
+                            × {valores.reps}
+                            {valores.rpe !== null && ` @ ${formatarNumero(valores.rpe, 1)}`}
+                          </span>
                         </span>
                       </button>
                       <button
