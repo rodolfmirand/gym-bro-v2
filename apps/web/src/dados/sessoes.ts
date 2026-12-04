@@ -281,6 +281,31 @@ export function mudarTipoSerie(
   })
 }
 
+/** Quantas séries de aquecimento há no começo do plano do exercício. */
+export function aquecimentosNoComeco(series: SeriePrescrita[]): number {
+  const i = series.findIndex((x) => x.tipo !== 'aquecimento')
+  return i === -1 ? series.length : i
+}
+
+/**
+ * Põe o aquecimento gerado no começo do exercício (ADR-0041), no lugar do aquecimento que já estava lá. Só antes
+ * da primeira série feita: depois, inserir séries mudaria a posição das registradas (`SerieExecutada.ordem`).
+ */
+export function aplicarAquecimento(
+  exercicioSessaoId: string,
+  aquecimento: SeriePrescrita[],
+): Promise<void> {
+  return emTransacao(async () => {
+    const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
+    if (!e) return
+    if ((await feitasDo(e.id)).length > 0)
+      throw new Error('O aquecimento só pode ser gerado antes da primeira série.')
+    const series = [...aquecimento, ...e.series.slice(aquecimentosNoComeco(e.series))]
+    if (series.length > 30) throw new Error('Um exercício pode ter até 30 séries.')
+    await repositorio.editar('exerciciosSessao', e.id, { series })
+  })
+}
+
 /** Nota de uma série já feita (ADR-0039). */
 export async function mudarNotaSerie(id: string, notas: string): Promise<void> {
   await repositorio.editar('seriesExecutadas', id, { notas: notas.trim() })

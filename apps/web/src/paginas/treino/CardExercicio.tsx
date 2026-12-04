@@ -18,6 +18,7 @@ import {
   type ExercicioEmExecucao,
 } from '../../dados/execucao'
 import type { ValoresSerie } from '../../dados/sessoes'
+import { montarCarga, type Montagem, type TabelaAnilhas } from '../../dados/anilhas'
 import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
@@ -26,6 +27,7 @@ import { Stepper } from '../../ui/componentes/Stepper'
 import { cx } from '../../ui/cx'
 import { formatarNumero } from '../../ui/formato'
 import {
+  IconeAquecimento,
   IconeConfirmar,
   IconeMenu,
   IconeNota,
@@ -35,6 +37,7 @@ import {
 } from '../../ui/icones'
 import { TagEquipamento } from '../../ui/TagEquipamento'
 import { textoAlvo, textoReps } from '../fichas/prescricao'
+import { LinhaAnilhas } from './Anilhas'
 
 /** Unidade da carga na execução (ADR-0024): "kg", "kg por lado" ou "kg cada lado". */
 const unidade: Record<ModoCarga, string> = {
@@ -68,6 +71,13 @@ type Props = {
   /** Abre a folha "Tipo e nota" da série (ADR-0039). */
   onDetalhes: (ordem: number) => void
   onMenu: () => void
+  /** Barra e anilhas de Ajustes, para a calculadora (ADR-0041); `null` = não vale para este exercício. */
+  barra: { pesoKg: number; tabela: TabelaAnilhas } | null
+  onAnilhas: (ordem: number) => void
+  /** O aquecimento ainda pode ser gerado (nenhuma série feita, ADR-0041). */
+  podeGerarAquecimento: boolean
+  avisoAquecimento: string | null
+  onGerarAquecimento: () => void
 }
 
 /**
@@ -88,6 +98,11 @@ export function CardExercicio({
   onDesfazer,
   onDetalhes,
   onMenu,
+  barra,
+  onAnilhas,
+  podeGerarAquecimento,
+  avisoAquecimento,
+  onGerarAquecimento,
 }: Props) {
   const { exercicioSessao: e, feitas } = item
   const nome = exercicio?.nome ?? 'Exercício removido'
@@ -160,6 +175,23 @@ export function CardExercicio({
               'Primeira vez'
             )}
           </p>
+          {podeGerarAquecimento && (
+            <div className="flex flex-col border-t border-borda px-3 py-1">
+              <button
+                type="button"
+                onClick={onGerarAquecimento}
+                className="flex min-h-11 items-center gap-2 self-start rounded-xl px-1 text-sm font-semibold text-ouro active:bg-superficie-alta"
+              >
+                <IconeAquecimento aria-hidden width={18} height={18} />
+                Gerar aquecimento
+              </button>
+              {avisoAquecimento && (
+                <p role="status" className="px-1 pb-1 text-sm text-texto-2">
+                  {avisoAquecimento}
+                </p>
+              )}
+            </div>
+          )}
           {e.notas && (
             <p className="flex gap-2 border-t border-borda px-4 py-2 text-sm text-texto-2">
               <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
@@ -270,6 +302,13 @@ export function CardExercicio({
                         onConcluir={() => onConcluir(ordem)}
                         onDesfazer={() => feita && onDesfazer(feita)}
                         onDetalhes={() => onDetalhes(ordem)}
+                        // Calculadora de anilhas: barra, modo "total" (ADR-0041).
+                        montagem={
+                          barra && valores.modoCarga === 'total' && !valores.cargaVazia
+                            ? montarCarga(valores.cargaKg, barra.pesoKg, barra.tabela)
+                            : null
+                        }
+                        onAnilhas={() => onAnilhas(ordem)}
                       />
                     )}
                   </li>
@@ -296,6 +335,8 @@ function PainelSerie({
   onConcluir,
   onDesfazer,
   onDetalhes,
+  montagem,
+  onAnilhas,
 }: {
   plano: SeriePrescrita
   rotuloConcluir: string
@@ -306,6 +347,8 @@ function PainelSerie({
   onConcluir: () => void
   onDesfazer: () => void
   onDetalhes: () => void
+  montagem: Montagem | null
+  onAnilhas: () => void
 }) {
   const { cargaKg, reps, modoCarga, rpe, notas } = valores
   const detalhe =
@@ -343,6 +386,7 @@ function PainelSerie({
         detalhe={detalhe}
         onChange={(v) => onMudar({ cargaKg: v })}
       />
+      {montagem && <LinhaAnilhas montagem={montagem} onAbrir={onAnilhas} />}
       <Stepper
         rotulo="Reps"
         digitavel

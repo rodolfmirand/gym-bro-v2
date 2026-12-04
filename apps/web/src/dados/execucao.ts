@@ -32,7 +32,8 @@ export function exercicioDaVez(lista: ExercicioEmExecucao[]): ExercicioEmExecuca
 export type Sugestao = { cargaKg: number | null; reps: number }
 
 /**
- * Carga e reps sugeridas para a série `indice` (ADR-0038), até a regra de progressão assumir (Sprint 4):
+ * Carga e reps sugeridas para a série `indice` (ADR-0038), até a regra de progressão assumir (Sprint 4).
+ * Aquecimento com carga fixa sugere a carga e as reps do plano (ADR-0041). Nas outras:
  * - carga: a da série anterior feita hoje, do mesmo tipo; senão, a carga fixa da ficha; senão, a da mesma série
  *   da última vez; senão, vazio;
  * - reps: as da série anterior feita hoje, do mesmo tipo; senão, as da mesma série da última vez; senão, o
@@ -46,6 +47,9 @@ export function sugestao(
 ): Sugestao {
   const plano = e.exercicioSessao.series[indice]
   if (!plano) return { cargaKg: null, reps: 0 }
+  // Aquecimento com carga fixa (gerado, ADR-0041): cada série da rampa sugere a própria carga e reps.
+  if (plano.tipo === 'aquecimento' && plano.cargaKg !== null)
+    return { cargaKg: plano.cargaKg, reps: plano.repsMin }
   let anterior: SerieExecutada | undefined
   for (let i = indice - 1; i >= 0 && !anterior; i--) {
     const feita = e.feitas.get(i)

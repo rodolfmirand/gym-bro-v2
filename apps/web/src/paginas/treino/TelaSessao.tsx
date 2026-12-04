@@ -1,6 +1,15 @@
-import { rotuloTipoSerie, TipoSerie, type Exercicio, type SerieExecutada } from '@gymbro/shared'
-import { useState } from 'react'
+import {
+  incrementoPadraoKg,
+  rotuloTipoSerie,
+  TipoSerie,
+  type Exercicio,
+  type SerieExecutada,
+} from '@gymbro/shared'
+import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { tabelaAnilhas, montarCarga } from '../../dados/anilhas'
+import { gerarAquecimento } from '../../dados/aquecimento'
+import { useConfiguracoes } from '../../dados/configuracoes'
 import { cancelarDescansoDe, iniciarDescanso } from '../../dados/descanso'
 import {
   descansoAposConcluir,
@@ -13,6 +22,8 @@ import {
 } from '../../dados/execucao'
 import {
   adicionarSerie,
+  aplicarAquecimento,
+  aquecimentosNoComeco,
   concluirSerie,
   descartarSessao,
   desfazerSerie,
@@ -36,6 +47,7 @@ import { Chip } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import {
+  IconeAquecimento,
   IconeDescer,
   IconeMais,
   IconeMenos,
@@ -49,6 +61,7 @@ import {
 } from '../../ui/icones'
 import { useExercicios } from '../exercicios/dados'
 import { ItemMenu } from '../fichas/ItemMenu'
+import { DetalheAnilhas } from './Anilhas'
 import { CardExercicio, type ValoresTela } from './CardExercicio'
 
 const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -62,6 +75,7 @@ type Folha =
   | { tipo: 'serie'; id: string; ordem: number }
   | { tipo: 'notaExercicio'; id: string }
   | { tipo: 'notaSessao' }
+  | { tipo: 'anilhas'; id: string; ordem: number }
 
 /** Valores alterados e ainda não concluídos, por série (`exercicioSessaoId:ordem`); só na tela (ADR-0038). */
 type Rascunhos = Record<string, Partial<ValoresSerie>>
@@ -85,6 +99,14 @@ export function TelaSessao() {
   const [foco, setFoco] = useState<{ id: string; ordem: number } | null>(null)
   const [rascunhos, setRascunhos] = useState<Rascunhos>({})
   const [erro, setErro] = useState<string | null>(null)
+  // Recado do gerador de aquecimento por exercício ("Carga leve: sem aquecimento", ADR-0041).
+  const [avisos, setAvisos] = useState<Record<string, string>>({})
+  const configuracoes = useConfiguracoes()
+  const anilhasConfig = configuracoes?.anilhas
+  const tabela = useMemo(
+    () => (anilhasConfig ? tabelaAnilhas(anilhasConfig) : null),
+    [anilhasConfig],
+  )
 
   const botaoVoltar = (
     <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={() => navegar('/')} />
@@ -161,6 +183,8 @@ export function TelaSessao() {
       void executar(() => mudarModoCarga(e.id, mudancas.modoCarga ?? e.modoCarga))
     const k = chave(e.id, ordem)
     setRascunhos((r) => ({ ...r, [k]: { ...r[k], ...mudancas } }))
+    // O recado do aquecimento ("Defina a carga…") perde o sentido quando a série muda.
+    if (avisos[e.id]) setAvisos(({ [e.id]: _, ...resto }) => resto)
   }
 
   function concluir(item: ExercicioEmExecucao, ordem: number) {
@@ -181,6 +205,50 @@ export function TelaSessao() {
       setFoco(null)
       // Corrigir uma série feita não muda de exercício; concluir uma nova passa ao próximo (superset alterna).
       setAberto(correcao ? e.id : proximoAposConcluir(lista, e.id, ordem))
+    })
+  }
+
+  /** Barra para a calculadora de anilhas e o aquecimento: só exercícios com equipamento Barra (ADR-0041). */
+  function barraDe(exercicio: Exercicio | undefined) {
+    if (exercicio?.equipamento !== 'barra' || !configuracoes || !tabela) return null
+    return { pesoKg: configuracoes.pesoBarraKg, tabela }
+  }
+
+  /** Gera a rampa até a carga da 1ª série de trabalho e põe no começo do exercício (ADR-0041). */
+  function gerarAquecimentoDe(item: ExercicioEmExecucao, exercicio: Exercicio | undefined) {
+    const e = item.exercicioSessao
+    const avisar = (texto: string) => setAvisos((a) => ({ ...a, [e.id]: texto }))
+    const primeira = aquecimentosNoComeco(e.series)
+    if (!exercicio || primeira >= e.series.length)
+      return avisar('Sem série de trabalho para aquecer.')
+    const trabalho = valoresDe(item, primeira)
+    if (trabalho.cargaVazia || trabalho.cargaKg <= 0)
+      return avisar('Defina a carga da 1ª série de trabalho antes.')
+    const barra = trabalho.modoCarga === 'total' ? barraDe(exercicio) : null
+    const series = gerarAquecimento({
+      cargaTrabalhoKg: trabalho.cargaKg,
+      repsTrabalho: trabalho.reps,
+      equipamento: exercicio.equipamento,
+      barra,
+      incrementoKg: incrementoPadraoKg(exercicio.equipamento),
+    })
+    if (series.length === 0) return avisar('Carga leve: sem aquecimento.')
+    void executar(async () => {
+      await aplicarAquecimento(e.id, series)
+      // As séries de trabalho mudaram de posição: os valores ainda não concluídos vão junto.
+      const desloca = series.length - primeira
+      setRascunhos((r) => {
+        const novo: Rascunhos = {}
+        for (const [k, v] of Object.entries(r)) {
+          const [id, ordem] = k.split(':')
+          if (id !== e.id) novo[k] = v
+          else if (Number(ordem) >= primeira) novo[chave(e.id, Number(ordem) + desloca)] = v
+        }
+        return novo
+      })
+      setAvisos(({ [e.id]: _, ...resto }) => resto)
+      setFoco(null)
+      setAberto(e.id)
     })
   }
 
@@ -273,6 +341,11 @@ export function TelaSessao() {
                 onConcluir={(ordem) => concluir(item, ordem)}
                 onDesfazer={(feita) => desfazer(item, feita)}
                 onDetalhes={(ordem) => setFolha({ tipo: 'serie', id: e.id, ordem })}
+                barra={barraDe(exercicios[i]?.exercicio)}
+                onAnilhas={(ordem) => setFolha({ tipo: 'anilhas', id: e.id, ordem })}
+                podeGerarAquecimento={item.feitas.size === 0 && e.series.length > 0}
+                avisoAquecimento={avisos[e.id] ?? null}
+                onGerarAquecimento={() => gerarAquecimentoDe(item, exercicios[i]?.exercicio)}
                 onMenu={() => setFolha({ tipo: 'exercicio', id: e.id })}
               />
             )
@@ -371,6 +444,21 @@ export function TelaSessao() {
               }}
             />
             <ItemMenu
+              icone={IconeAquecimento}
+              rotulo="Gerar aquecimento"
+              descricao={
+                daFolha.feitas.length > 0
+                  ? 'Só antes da primeira série do exercício.'
+                  : 'Rampa até a carga da 1ª série de trabalho.'
+              }
+              disabled={daFolha.feitas.length > 0}
+              onClick={() => {
+                setFolha(null)
+                const item = lista.find((x) => x.exercicioSessao.id === daFolha.exercicioSessao.id)
+                if (item) gerarAquecimentoDe(item, daFolha.exercicio)
+              }}
+            />
+            <ItemMenu
               icone={IconeNota}
               rotulo="Nota do exercício"
               descricao={daFolha.exercicioSessao.notas || 'Só neste treino; a ficha não muda.'}
@@ -457,6 +545,32 @@ export function TelaSessao() {
             Cancelar
           </Botao>
         </div>
+      </FolhaInferior>
+
+      {/* Anilhas por lado da série (ADR-0041). */}
+      <FolhaInferior
+        aberta={folha?.tipo === 'anilhas'}
+        onFechar={fecharFolha('anilhas')}
+        titulo="Anilhas"
+      >
+        {folha?.tipo === 'anilhas' &&
+          (() => {
+            const item = lista.find((x) => x.exercicioSessao.id === folha.id)
+            const barra = barraDe(daFolha?.exercicio)
+            if (!item || !barra) return null
+            const { cargaKg } = valoresDe(item, folha.ordem)
+            return (
+              <DetalheAnilhas
+                cargaKg={cargaKg}
+                barraKg={barra.pesoKg}
+                montagem={montarCarga(cargaKg, barra.pesoKg, barra.tabela)}
+                onUsar={(c) => {
+                  setFolha(null)
+                  mudar(item, folha.ordem, { cargaKg: c })
+                }}
+              />
+            )
+          })()}
       </FolhaInferior>
 
       {/* Tipo e nota de uma série (ADR-0039). */}

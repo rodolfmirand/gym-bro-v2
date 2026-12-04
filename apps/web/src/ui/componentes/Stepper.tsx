@@ -84,7 +84,7 @@ export function Stepper({
                 inputMode="decimal"
                 enterKeyHint="done"
                 value={digitando ?? (vazio ? '' : formatarNumero(valor, casas))}
-                placeholder="—"
+                placeholder={vazio ? '—' : undefined}
                 onFocus={(e) => {
                   setDigitando(vazio ? '' : formatarNumero(valor, casas))
                   e.currentTarget.select()
