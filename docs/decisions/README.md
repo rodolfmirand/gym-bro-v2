@@ -44,3 +44,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0037](0037-iniciar-e-retomar-sessao.md) | Iniciar e retomar a sessão de treino | Aceita |
 | [0038](0038-tela-de-execucao-do-treino.md) | Tela de execução do treino | Aceita |
 | [0039](0039-rpe-tipos-de-serie-e-notas-no-treino.md) | RPE, tipos de série e notas no treino | Aceita |
+| [0040](0040-timer-de-descanso-na-execucao.md) | Timer de descanso na execução do treino | Aceita |
