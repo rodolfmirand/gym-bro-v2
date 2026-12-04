@@ -18,7 +18,7 @@ import {
   type ExercicioEmExecucao,
 } from '../../dados/execucao'
 import type { ValoresSerie } from '../../dados/sessoes'
-import { montarCarga, type Montagem, type TabelaAnilhas } from '../../dados/anilhas'
+import { montarCarga, type Montagem, type TabelaAnilhas } from '@gymbro/shared'
 import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'

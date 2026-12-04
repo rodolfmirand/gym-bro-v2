@@ -1,17 +1,15 @@
 // Resumo do treino finalizado (S3.6, ADR-0042). Funções puras: recebem a sessão e as séries feitas.
-import type { Exercicio, ExercicioSessao, SerieExecutada, Sessao } from '@gymbro/shared'
+import {
+  tonelagemSerie,
+  type Exercicio,
+  type ExercicioSessao,
+  type SerieExecutada,
+  type Sessao,
+} from '@gymbro/shared'
 import { resumoUltimaVez } from './execucao'
 
 /** Última série há mais que isto: a sessão foi esquecida aberta e termina nessa série (ADR-0042). */
 export const ESQUECIDA_MS = 60 * 60 * 1000
-
-/**
- * Carga × reps da série pelo total movimentado (ADR-0024): `total` é a carga; `por_lado`, a carga dos dois lados;
- * `unilateral`, as reps dos dois lados.
- */
-export function tonelagemSerie(s: Pick<SerieExecutada, 'cargaKg' | 'reps' | 'modoCarga'>): number {
-  return s.cargaKg * s.reps * (s.modoCarga === 'total' ? 1 : 2)
-}
 
 /** Quando o treino termina: agora, ou a última série se ela foi há mais de uma hora (sessão esquecida). */
 export function terminoDaSessao(

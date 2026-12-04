@@ -1,6 +1,6 @@
 // Gerador de aquecimento (S3.5, ADR-0041): uma rampa até a carga de trabalho, arredondada ao que dá para montar.
 import type { Equipamento, SeriePrescrita } from '@gymbro/shared'
-import { cargaMontavelAbaixo, type TabelaAnilhas } from './anilhas'
+import { cargaMontavelAbaixo, type TabelaAnilhas } from '@gymbro/shared'
 
 type Passo = { fracao: number | 'barra'; reps: number }
 

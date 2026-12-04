@@ -1,4 +1,4 @@
-import type { Montagem } from '../../dados/anilhas'
+import type { Montagem } from '@gymbro/shared'
 import { Botao } from '../../ui/componentes/Botao'
 import { formatarNumero } from '../../ui/formato'
 import { IconeAnilhas, IconeAvancar } from '../../ui/icones'

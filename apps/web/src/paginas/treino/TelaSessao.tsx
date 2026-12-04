@@ -1,5 +1,7 @@
 import {
   incrementoPadraoKg,
+  montarCarga,
+  tabelaAnilhas,
   rotuloTipoSerie,
   TipoSerie,
   type Exercicio,
@@ -7,7 +9,6 @@ import {
 } from '@gymbro/shared'
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import { tabelaAnilhas, montarCarga } from '../../dados/anilhas'
 import { gerarAquecimento } from '../../dados/aquecimento'
 import { useConfiguracoes } from '../../dados/configuracoes'
 import { cancelarDescansoDe, iniciarDescanso } from '../../dados/descanso'
