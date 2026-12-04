@@ -27,7 +27,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0020](0020-deploy-pela-cli-sem-github.md) | Deploy pela CLI da Railway, sem conectar o GitHub | Aceita |
 | [0021](0021-aba-treinar-no-centro.md) | Aba Treinar destacada no centro da navegação | Aceita (alterada por ADR-0022) |
 | [0022](0022-abas-so-com-icone.md) | Abas da navegação só com ícone | Aceita |
-| [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita (alterada por ADR-0028, ADR-0031 e ADR-0037) |
+| [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita (alterada por ADR-0028, ADR-0031, ADR-0037 e ADR-0042) |
 | [0024](0024-carga-por-lado-e-unilateral.md) | Carga total, por lado ou unilateral | Aceita |
 | [0025](0025-biblioteca-dentro-da-aba-fichas.md) | Biblioteca de exercícios dentro da aba Fichas | Aceita |
 | [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita (alterada por ADR-0033) |
@@ -39,10 +39,11 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0032](0032-modelos-sugeridos.md) | Modelos de programa sugeridos | Aceita |
 | [0033](0033-icone-de-musculo-nos-programas.md) | Ícone do grupo muscular nos exercícios de programas e modelos | Aceita |
 | [0034](0034-voltar-no-cabecalho.md) | Botão de voltar no cabeçalho e logo à direita | Aceita |
-| [0035](0035-programa-ativo-e-treino-do-dia.md) | Programa ativo e treino do dia | Aceita |
+| [0035](0035-programa-ativo-e-treino-do-dia.md) | Programa ativo e treino do dia | Aceita (alterada por ADR-0042) |
 | [0036](0036-cronometro-do-treino.md) | Cronômetro do treino | Aceita |
 | [0037](0037-iniciar-e-retomar-sessao.md) | Iniciar e retomar a sessão de treino | Aceita |
 | [0038](0038-tela-de-execucao-do-treino.md) | Tela de execução do treino | Aceita (alterada por ADR-0041) |
 | [0039](0039-rpe-tipos-de-serie-e-notas-no-treino.md) | RPE, tipos de série e notas no treino | Aceita |
 | [0040](0040-timer-de-descanso-na-execucao.md) | Timer de descanso na execução do treino | Aceita |
 | [0041](0041-aquecimento-e-anilhas.md) | Gerador de aquecimento e calculadora de anilhas | Aceita |
+| [0042](0042-finalizar-sessao-e-treino-pulado.md) | Finalizar a sessão, resumo e treino pulado | Aceita |

@@ -1,6 +1,6 @@
 # ADR-0035: Programa ativo e treino do dia
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0042)
 - **Data:** 2026-12-02
 - **Decisores:** Claude (proposta, tarefa S2.6); aprovado pelo usuário
 - **Relacionadas:** ADR-0021, ADR-0023, ADR-0028, ADR-0029, ADR-0032
