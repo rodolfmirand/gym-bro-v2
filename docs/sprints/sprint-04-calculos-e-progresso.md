@@ -15,7 +15,7 @@
   - Carga do movimento, tonelagem e volume conforme o modo de carga (ADR-0024).
   - **Pronto quando:** os testes passam com exemplos conferidos à mão.
 
-- [ ] **S4.2 — Recordes (PRs)** · `M` · ADR-0007, ADR-0024
+- [x] **S4.2 — Recordes (PRs)** · `M` · ADR-0007, ADR-0024, ADR-0045
   - Detectar 1RM real, e1RM, recorde de reps por carga e volume da sessão por exercício.
   - Destaque na hora da série durante o treino (feedback de UI, já que o mascote foi adiado, ADR-0012).
   - Recordes unilaterais separados dos bilaterais; total e por lado comparados pelo total (ADR-0024).
