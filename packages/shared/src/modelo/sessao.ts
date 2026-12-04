@@ -12,6 +12,10 @@ export const Sessao = z.object({
   /** `null` enquanto o treino está em andamento. */
   terminadaEm: z.nullable(Instante),
   deload: z.boolean(),
+  /**
+   * Treino planejado que não foi feito (ADR-0042): sem exercícios nem séries, com início e fim no dia planejado.
+   */
+  pulada: z.boolean(),
   /** Peso corporal do dia, opcional (base para DOTS/GL no futuro, ADR-0009). */
   pesoCorporalKg: z.nullable(Kg),
   notas: z.string().check(z.maxLength(1000)),

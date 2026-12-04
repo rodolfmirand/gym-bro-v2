@@ -23,6 +23,11 @@ export const Programa = z.object({
    * ciclo recomeça na semana 1.
    */
   inicioEm: z.nullable(Instante),
+  /**
+   * Quando o programa foi ativado pela última vez (ADR-0042): os treinos pulados só contam a partir daqui.
+   * `null` se nunca foi ativado.
+   */
+  ativadoEm: z.nullable(Instante),
   /** Modelo sugerido que deu origem ao programa, se houver (ex.: `modelo:5-3-1`). */
   modeloOrigem: z.nullable(z.string().check(z.maxLength(64))),
 })
@@ -111,7 +116,7 @@ export function incrementoPadraoKg(equipamento: Equipamento): number {
 const DIA_MS = 24 * 60 * 60 * 1000
 
 /** Meia-noite da segunda-feira da semana de `instante`, no fuso do aparelho. */
-function inicioDaSemana(instante: number): Date {
+export function inicioDaSemana(instante: number): Date {
   const data = new Date(instante)
   data.setHours(0, 0, 0, 0)
   // getDay: 0 = domingo; a semana começa na segunda (ADR-0028).
