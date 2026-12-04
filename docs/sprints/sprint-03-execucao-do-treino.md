@@ -4,7 +4,9 @@
 
 **Entrega:** um treino completo registrado no celular, offline, do início ao fim.
 
-**Status:** em andamento
+**Status:** concluída em 2026-12-04 (iniciar e retomar a sessão, tela de execução com RPE, tipos de série e
+notas, timer de descanso, gerador de aquecimento e calculadora de anilhas, finalizar com resumo e treino pulado,
+e cronômetro do treino)
 
 ## Tarefas
 
@@ -43,7 +45,7 @@
   - Treino pulado no dia planejado fica registrado como pulado.
   - **Pronto quando:** a sessão finalizada aparece salva e o programa avança para o próximo dia.
 
-- [ ] **S3.7 — Cronômetro do treino** · `P` · ADR-0036
+- [x] **S3.7 — Cronômetro do treino** · `P` · ADR-0036
   - Ao iniciar a sessão, começa um cronômetro do tempo de treino, calculado pelo horário de início.
   - Aparece no topo da tela de execução e no card do treino em andamento na aba Treinar; para ao finalizar.
   - Só registra o tempo: sem pausa nem alertas. A duração vai para o resumo (S3.6) e o histórico.
