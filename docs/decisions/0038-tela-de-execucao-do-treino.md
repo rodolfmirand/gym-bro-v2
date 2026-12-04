@@ -1,6 +1,6 @@
 # ADR-0038: Tela de execução do treino
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0041)
 - **Data:** 2026-12-03
 - **Decisores:** Claude (proposta, tarefa S3.2); aprovado pelo usuário
 - **Relacionadas:** ADR-0010, ADR-0023, ADR-0024, ADR-0030, ADR-0031, ADR-0033, ADR-0037
