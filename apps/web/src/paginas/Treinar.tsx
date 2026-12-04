@@ -13,6 +13,7 @@ import {
 } from '../dados/sessoes'
 import { planoDeHoje } from '../dados/treinoDoDia'
 import { Pagina } from '../layout/Pagina'
+import { Cronometro } from './treino/Cronometro'
 import { IconeMusculo } from '../ui/anatomia/IconeMusculo'
 import { Botao } from '../ui/componentes/Botao'
 import { Card } from '../ui/componentes/Card'
@@ -253,7 +254,10 @@ function CardEmAndamento({ andamento: { sessao, titulo } }: { andamento: SessaoE
   const navegar = useNavigate()
   return (
     <Card className="border-ouro/60">
-      <p className="text-sm font-semibold text-ouro">Treino em andamento</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-ouro">Treino em andamento</p>
+        <Cronometro inicio={sessao.iniciadaEm} className="text-lg" />
+      </div>
       <p className="mt-1 text-xl font-bold tracking-tight">{titulo}</p>
       <p className="text-sm text-texto-2">Começou às {formatoHora.format(sessao.iniciadaEm)}</p>
       <Botao

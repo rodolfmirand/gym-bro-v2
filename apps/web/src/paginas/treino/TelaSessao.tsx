@@ -67,6 +67,7 @@ import { plural } from '../fichas/caminhos'
 import { ItemMenu } from '../fichas/ItemMenu'
 import { DetalheAnilhas } from './Anilhas'
 import { CardExercicio, type ValoresTela } from './CardExercicio'
+import { Cronometro } from './Cronometro'
 
 const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
@@ -321,11 +322,14 @@ export function TelaSessao() {
       titulo={titulo}
       voltar={botaoVoltar}
       acao={
-        <BotaoIcone
-          icone={IconeMenu}
-          rotulo="Opções do treino"
-          onClick={() => setFolha({ tipo: 'sessao' })}
-        />
+        <>
+          <Cronometro inicio={sessao.iniciadaEm} className="text-lg" />
+          <BotaoIcone
+            icone={IconeMenu}
+            rotulo="Opções do treino"
+            onClick={() => setFolha({ tipo: 'sessao' })}
+          />
+        </>
       }
     >
       <p className="-mt-2 text-sm text-texto-2 first-letter:uppercase">{contexto.join(' · ')}</p>

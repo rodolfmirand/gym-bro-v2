@@ -12,26 +12,10 @@ import { formatarTempo } from '../dados/execucao'
 import { notificacaoSuportada, notificar, tocarAlarme } from '../pwa/alarme'
 import { cx } from '../ui/cx'
 import { IconeFechar, IconeNotificacao, IconePular, IconeTimer } from '../ui/icones'
+import { useAgora } from '../ui/useAgora'
 
 /** Alarme atrasado mais que isto (app voltou depois do fim) não toca: a barra só mostra o tempo passado. */
 const TOLERANCIA_MS = 5000
-
-/** Agora, atualizado a cada `intervalo` ms enquanto `ativo`. */
-function useAgora(ativo: boolean, intervalo = 250) {
-  const [agora, setAgora] = useState(() => Date.now())
-  useEffect(() => {
-    if (!ativo) return
-    setAgora(Date.now())
-    const t = setInterval(() => setAgora(Date.now()), intervalo)
-    const aoVoltar = () => setAgora(Date.now())
-    document.addEventListener('visibilitychange', aoVoltar)
-    return () => {
-      clearInterval(t)
-      document.removeEventListener('visibilitychange', aoVoltar)
-    }
-  }, [ativo, intervalo])
-  return agora
-}
 
 /**
  * Barra do timer de descanso (S3.4, ADR-0040), acima da navegação em todas as telas. O tempo é sempre
