@@ -21,7 +21,7 @@
   - Trocar o modo de carga da série na hora (total / por lado / unilateral); campo mostra "kg por lado" e o total (ADR-0024).
   - **Pronto quando:** uma série é registrada com um toque e uma edição de carga leva no máximo dois.
 
-- [ ] **S3.3 — RPE, tipos de série e notas** · `M` · ADR-0007
+- [x] **S3.3 — RPE, tipos de série e notas** · `M` · ADR-0007, ADR-0039
   - RPE de 6 a 10 com meio ponto, mostrando o RIR equivalente; RPE alvo ao lado do realizado.
   - Tipo de série visível; aquecimento marcado à parte.
   - Notas por série e por sessão.
