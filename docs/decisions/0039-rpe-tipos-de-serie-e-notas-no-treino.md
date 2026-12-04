@@ -1,6 +1,6 @@
 # ADR-0039: RPE, tipos de série e notas no treino
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0043)
 - **Data:** 2026-12-04
 - **Decisores:** Claude (proposta, tarefa S3.3); aprovado pelo usuário
 - **Relacionadas:** ADR-0007, ADR-0030, ADR-0037, ADR-0038

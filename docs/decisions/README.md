@@ -43,7 +43,8 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0036](0036-cronometro-do-treino.md) | Cronômetro do treino | Aceita |
 | [0037](0037-iniciar-e-retomar-sessao.md) | Iniciar e retomar a sessão de treino | Aceita |
 | [0038](0038-tela-de-execucao-do-treino.md) | Tela de execução do treino | Aceita (alterada por ADR-0041) |
-| [0039](0039-rpe-tipos-de-serie-e-notas-no-treino.md) | RPE, tipos de série e notas no treino | Aceita |
+| [0039](0039-rpe-tipos-de-serie-e-notas-no-treino.md) | RPE, tipos de série e notas no treino | Aceita (alterada por ADR-0043) |
 | [0040](0040-timer-de-descanso-na-execucao.md) | Timer de descanso na execução do treino | Aceita |
 | [0041](0041-aquecimento-e-anilhas.md) | Gerador de aquecimento e calculadora de anilhas | Aceita |
 | [0042](0042-finalizar-sessao-e-treino-pulado.md) | Finalizar a sessão, resumo e treino pulado | Aceita |
+| [0043](0043-unidade-da-carga-na-linha-da-serie.md) | Unidade da carga na linha da série | Aceita |
