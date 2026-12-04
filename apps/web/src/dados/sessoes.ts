@@ -1,19 +1,22 @@
 // Sessões de treino (S3.1, ADR-0037): começar (copiando o dia da ficha), retomar e descartar.
 import { Dexie } from 'dexie'
-import type {
-  DiaTreino,
-  Exercicio,
-  ExercicioSessao,
-  ModoCarga,
-  Programa,
-  SemanaPrograma,
-  SerieExecutada,
-  SeriePrescrita,
-  Sessao,
+import {
+  marcarRecordes,
+  type DiaTreino,
+  type Exercicio,
+  type ExercicioSessao,
+  type ModoCarga,
+  type Programa,
+  type Recorde,
+  type SemanaPrograma,
+  type SerieExecutada,
+  type SeriePrescrita,
+  type Sessao,
 } from '@gymbro/shared'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from './banco'
 import { PRESCRICAO_INICIAL, type EstruturaPrograma } from './programas'
+import { historicoDoExercicio } from './recordes'
 import { repositorio } from './repositorio'
 import { terminoDaSessao } from './resumo'
 import { datasDaSemanaAteHoje, idPulo, pulosPendentes } from './semanaTreino'
@@ -201,6 +204,10 @@ export type DadosSessao = {
   }[]
   /** Por exercício (`exercicioId`): as séries da sessão anterior em que ele foi feito (ADR-0038). */
   ultimaVez: Map<string, SerieExecutada[]>
+  /** Por exercício (`exercicioId`): todas as séries dele, de todas as sessões, por hora de conclusão (ADR-0045). */
+  historico: Map<string, SerieExecutada[]>
+  /** Recordes de cada série (por id) no momento em que ela foi feita; só as que bateram algum (ADR-0045). */
+  recordes: Map<string, Recorde[]>
 }
 
 /** Séries do exercício na sessão mais recente (fora `sessaoId`) em que ele foi feito. */
@@ -240,7 +247,14 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
     const feitas = vivos(series)
     const cadastro = await banco.exercicios.bulkGet(exerciciosSessao.map((e) => e.exercicioId))
     const ids = [...new Set(exerciciosSessao.map((e) => e.exercicioId))]
-    const anteriores = await Promise.all(ids.map((exercicioId) => ultimaVezDe(exercicioId, id)))
+    const [anteriores, historicos] = await Promise.all([
+      Promise.all(ids.map((exercicioId) => ultimaVezDe(exercicioId, id))),
+      Promise.all(ids.map(historicoDoExercicio)),
+    ])
+    const recordes = new Map<string, Recorde[]>()
+    for (const h of historicos)
+      for (const [serieId, r] of marcarRecordes(h))
+        if (feitas.some((f) => f.id === serieId)) recordes.set(serieId, r)
     return {
       sessao,
       titulo: tituloSessao(dia),
@@ -252,6 +266,8 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
         feitas: feitas.filter((f) => f.exercicioSessaoId === exercicioSessao.id),
       })),
       ultimaVez: new Map(ids.map((exercicioId, i) => [exercicioId, anteriores[i] ?? []])),
+      historico: new Map(ids.map((exercicioId, i) => [exercicioId, historicos[i] ?? []])),
+      recordes,
     }
   }, [id])
 }

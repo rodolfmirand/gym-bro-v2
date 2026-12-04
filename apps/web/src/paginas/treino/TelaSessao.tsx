@@ -1,6 +1,7 @@
 import {
   incrementoPadraoKg,
   montarCarga,
+  recordesDaSerie,
   tabelaAnilhas,
   rotuloTipoSerie,
   TipoSerie,
@@ -21,6 +22,7 @@ import {
   sugestao,
   type ExercicioEmExecucao,
 } from '../../dados/execucao'
+import { textoAvisoRecorde } from '../../dados/recordes'
 import { terminoDaSessao } from '../../dados/resumo'
 import {
   adicionarSerie,
@@ -67,7 +69,7 @@ import { useExercicios } from '../exercicios/dados'
 import { plural } from '../fichas/caminhos'
 import { ItemMenu } from '../fichas/ItemMenu'
 import { DetalheAnilhas } from './Anilhas'
-import { CardExercicio, type ValoresTela } from './CardExercicio'
+import { CardExercicio, type AvisoRecorde, type ValoresTela } from './CardExercicio'
 import { Cronometro } from './Cronometro'
 
 const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -109,6 +111,10 @@ export function TelaSessao() {
   const [erro, setErro] = useState<string | null>(null)
   // Recado do gerador de aquecimento por exercício ("Carga leve: sem aquecimento", ADR-0041).
   const [avisos, setAvisos] = useState<Record<string, string>>({})
+  // Aviso do recorde da última série concluída (ADR-0045); some na próxima série ou ao tocar nele.
+  const [recorde, setRecorde] = useState<(AvisoRecorde & { id: string; serieId: string }) | null>(
+    null,
+  )
   const configuracoes = useConfiguracoes()
   const anilhasConfig = configuracoes?.anilhas
   const tabela = useMemo(
@@ -133,7 +139,7 @@ export function TelaSessao() {
       </Pagina>
     )
 
-  const { sessao, titulo, programa, semana, exercicios, ultimaVez } = dados
+  const { sessao, titulo, programa, semana, exercicios, ultimaVez, historico, recordes } = dados
   // Treino já finalizado (ou pulado): a tela é a do resumo (ADR-0042).
   if (sessao.terminadaEm !== null) return <Navigate to={`/treino/${sessao.id}/resumo`} replace />
   const contexto = [
@@ -206,6 +212,15 @@ export function TelaSessao() {
     if (!correcao) prepararSom()
     void executar(async () => {
       const serie = await concluirSerie(e.id, ordem, { cargaKg, reps, modoCarga, rpe, notas })
+      // Recorde (ADR-0045): só numa série nova, contra o histórico antes dela. Corrigir não avisa de novo.
+      if (!correcao) {
+        const batidos = recordesDaSerie(serie, historico.get(e.exercicioId) ?? [])
+        if (batidos.length > 0) {
+          setRecorde({ id: e.id, serieId: serie.id, ordem, ...textoAvisoRecorde(batidos) })
+          // Um pulso curto, diferente dos três do fim do descanso (ADR-0040).
+          navigator.vibrate?.(120)
+        } else setRecorde(null)
+      }
       // Descanso automático só numa série nova; corrigir uma feita não mexe no timer (ADR-0040).
       const segundos = correcao ? null : descansoAposConcluir(lista, e.id, ordem)
       if (segundos !== null) await iniciarDescanso(sessao.id, serie.id, segundos)
@@ -264,6 +279,7 @@ export function TelaSessao() {
 
   function desfazer(item: ExercicioEmExecucao, feita: SerieExecutada) {
     const k = chave(item.exercicioSessao.id, feita.ordem)
+    if (recorde?.serieId === feita.id) setRecorde(null)
     void executar(async () => {
       await desfazerSerie(feita.id)
       await cancelarDescansoDe({ serieId: feita.id })
@@ -381,6 +397,9 @@ export function TelaSessao() {
                 avisoAquecimento={avisos[e.id] ?? null}
                 onGerarAquecimento={() => gerarAquecimentoDe(item, exercicios[i]?.exercicio)}
                 onMenu={() => setFolha({ tipo: 'exercicio', id: e.id })}
+                comRecorde={(serieId) => recordes.has(serieId)}
+                avisoRecorde={recorde?.id === e.id ? recorde : null}
+                onFecharAvisoRecorde={() => setRecorde(null)}
               />
             )
           })}

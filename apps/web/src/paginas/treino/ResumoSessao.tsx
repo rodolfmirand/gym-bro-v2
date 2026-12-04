@@ -1,4 +1,6 @@
 import { Navigate, useNavigate, useParams } from 'react-router'
+import type { Recorde } from '@gymbro/shared'
+import { rotuloRecorde, valorRecorde } from '../../dados/recordes'
 import { formatarDuracao, resumoSessao } from '../../dados/resumo'
 import { useSessao } from '../../dados/sessoes'
 import { Pagina } from '../../layout/Pagina'
@@ -7,7 +9,13 @@ import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { formatarNumero } from '../../ui/formato'
-import { IconeConfirmar, IconeNota, IconeTreinar, IconeVoltar } from '../../ui/icones'
+import {
+  IconeConfirmar,
+  IconeNota,
+  IconeRecordeAtivo,
+  IconeTreinar,
+  IconeVoltar,
+} from '../../ui/icones'
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
@@ -41,7 +49,7 @@ export function ResumoSessao() {
       </Pagina>
     )
 
-  const { sessao, titulo, exercicios } = dados
+  const { sessao, titulo, exercicios, recordes } = dados
   // Ainda em andamento: o resumo só existe depois de finalizar.
   if (sessao.terminadaEm === null) return <Navigate to={`/treino/${sessao.id}`} replace />
 
@@ -59,6 +67,17 @@ export function ResumoSessao() {
     )
 
   const resumo = resumoSessao(sessao, exercicios)
+  // Recordes do treino (ADR-0045): o último de cada tipo por exercício, na ordem da sessão.
+  const linhasRecorde = exercicios.flatMap(({ exercicioSessao, exercicio, feitas }) => {
+    const porTipo = new Map<string, Recorde>()
+    for (const f of [...feitas].sort((a, b) => a.concluidaEm - b.concluidaEm))
+      for (const r of recordes.get(f.id) ?? []) porTipo.set(`${r.base}:${r.tipo}`, r)
+    return [...porTipo.values()].map((r) => ({
+      chave: `${exercicioSessao.id}:${r.base}:${r.tipo}`,
+      nome: exercicio?.nome ?? 'Exercício removido',
+      texto: `${rotuloRecorde[r.tipo]} ${valorRecorde(r)}`,
+    }))
+  })
   const numeros = [
     { rotulo: 'Duração', valor: formatarDuracao(resumo.duracaoMs) },
     { rotulo: 'Séries', valor: String(resumo.series) },
@@ -81,6 +100,27 @@ export function ResumoSessao() {
           </div>
         ))}
       </dl>
+
+      {linhasRecorde.length > 0 && (
+        <Card
+          titulo={
+            <span className="flex items-center gap-2">
+              <IconeRecordeAtivo aria-hidden width={18} height={18} className="text-ouro" />
+              {linhasRecorde.length === 1 ? '1 recorde' : `${linhasRecorde.length} recordes`}
+            </span>
+          }
+          className="border-ouro/60"
+        >
+          <ul className="-mx-4 -mb-4 divide-y divide-borda border-t border-borda">
+            {linhasRecorde.map((l) => (
+              <li key={l.chave} className="flex items-baseline gap-3 px-4 py-2.5">
+                <span className="min-w-0 flex-1 font-medium">{l.nome}</span>
+                <span className="numeros shrink-0 text-sm font-semibold text-ouro">{l.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {resumo.exercicios.length > 0 && (
         <Card titulo="Exercícios">

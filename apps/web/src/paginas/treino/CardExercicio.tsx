@@ -31,6 +31,7 @@ import {
   IconeConfirmar,
   IconeMenu,
   IconeNota,
+  IconeRecordeAtivo,
   IconeRestaurar,
   IconeSerieConcluida,
   IconeSeriePendente,
@@ -58,6 +59,9 @@ const rotuloModo: Record<ModoCarga, string> = {
 }
 const modos: ModoCarga[] = ['total', 'por_lado', 'unilateral']
 
+/** Aviso de recorde abaixo da série que o bateu (ADR-0045). */
+export type AvisoRecorde = { ordem: number; principal: string; outros: string | null }
+
 /** Valores de uma série na tela: os feitos, os alterados (rascunho) ou os sugeridos. */
 export type ValoresTela = ValoresSerie & { cargaVazia: boolean }
 
@@ -84,6 +88,10 @@ type Props = {
   podeGerarAquecimento: boolean
   avisoAquecimento: string | null
   onGerarAquecimento: () => void
+  /** A série feita bateu recorde no dia em que foi feita (troféu na linha, ADR-0045)? */
+  comRecorde: (serieId: string) => boolean
+  avisoRecorde: AvisoRecorde | null
+  onFecharAvisoRecorde: () => void
 }
 
 /**
@@ -109,6 +117,9 @@ export function CardExercicio({
   podeGerarAquecimento,
   avisoAquecimento,
   onGerarAquecimento,
+  comRecorde,
+  avisoRecorde,
+  onFecharAvisoRecorde,
 }: Props) {
   const { exercicioSessao: e, feitas } = item
   const nome = exercicio?.nome ?? 'Exercício removido'
@@ -169,6 +180,11 @@ export function CardExercicio({
           onClick={onMenu}
         />
       </div>
+
+      {/* Card fechado (ex.: o recorde foi na última série e o app passou ao próximo exercício). */}
+      {!aberto && avisoRecorde && (
+        <BalaoRecorde aviso={avisoRecorde} onFechar={onFecharAvisoRecorde} />
+      )}
 
       {aberto && (
         <>
@@ -257,6 +273,15 @@ export function CardExercicio({
                             feita && !aquecimento ? 'font-semibold text-texto' : 'text-texto-2',
                           )}
                         >
+                          {feita && comRecorde(feita.id) && (
+                            <IconeRecordeAtivo
+                              role="img"
+                              aria-label="Recorde"
+                              width={16}
+                              height={16}
+                              className="text-ouro"
+                            />
+                          )}
                           {feita?.notas && (
                             <IconeNota
                               role="img"
@@ -307,6 +332,9 @@ export function CardExercicio({
                         )}
                       </button>
                     </div>
+                    {avisoRecorde?.ordem === ordem && (
+                      <BalaoRecorde aviso={avisoRecorde} onFechar={onFecharAvisoRecorde} />
+                    )}
                     {emFoco && (
                       <PainelSerie
                         plano={plano}
@@ -456,5 +484,24 @@ function PainelSerie({
         </Botao>
       )}
     </div>
+  )
+}
+
+/** Aviso em ouro do recorde (ADR-0045); tocar fecha. */
+function BalaoRecorde({ aviso, onFechar }: { aviso: AvisoRecorde; onFechar: () => void }) {
+  return (
+    <button
+      type="button"
+      role="status"
+      onClick={onFechar}
+      aria-label={`${aviso.principal}${aviso.outros ? `, ${aviso.outros}` : ''}. Toque para fechar`}
+      className="mx-4 mb-2 flex w-[calc(100%-2rem)] items-center gap-2.5 rounded-xl border border-ouro/60 bg-ouro/10 px-3 py-2 text-left active:bg-ouro/20"
+    >
+      <IconeRecordeAtivo aria-hidden width={22} height={22} className="shrink-0 text-ouro" />
+      <span className="numeros min-w-0 flex-1 text-sm font-semibold text-ouro">
+        {aviso.principal}
+        {aviso.outros && <span className="font-normal text-texto-2"> · {aviso.outros}</span>}
+      </span>
+    </button>
   )
 }

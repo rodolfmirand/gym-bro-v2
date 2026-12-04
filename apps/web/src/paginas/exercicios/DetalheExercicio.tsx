@@ -23,6 +23,7 @@ import {
   IconeVoltar,
 } from '../../ui/icones'
 import { filtrarExercicios } from './busca'
+import { CardRecordes } from './CardRecordes'
 import { caminhoExercicio, explicacaoModo, useExercicios } from './dados'
 import { ItemExercicio } from './ItemExercicio'
 
@@ -178,12 +179,7 @@ export function DetalheExercicio() {
         </section>
       )}
 
-      <Card titulo="Histórico">
-        <p className="text-texto-2">
-          Quando você registrar treinos com este exercício, as últimas séries e os recordes aparecem
-          aqui.
-        </p>
-      </Card>
+      <CardRecordes exercicioId={exercicio.id} />
 
       <div className="flex flex-col gap-2">
         <Botao
