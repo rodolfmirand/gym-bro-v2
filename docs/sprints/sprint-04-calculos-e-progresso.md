@@ -4,11 +4,11 @@
 
 **Entrega:** abas Histórico e Progresso completas; PRs e sugestões aparecendo durante o treino.
 
-**Status:** não iniciada
+**Status:** em andamento
 
 ## Tarefas
 
-- [ ] **S4.1 — Biblioteca de cálculos** · `M` · ADR-0007, ADR-0024
+- [x] **S4.1 — Biblioteca de cálculos** · `M` · ADR-0007, ADR-0024, ADR-0044
   - Em `packages/shared`: e1RM (tabela RPE de Tuchscherer com RPE; Epley sem RPE; só séries de trabalho até 10 reps),
     volume por grupo muscular (primário 1, secundário 0,5), tonelagem, arredondamento para as anilhas.
   - Testes unitários desses cálculos (são poucos e evitam erro silencioso nos gráficos).
