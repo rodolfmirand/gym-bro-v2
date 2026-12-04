@@ -27,7 +27,7 @@
   - Notas por série e por sessão.
   - **Pronto quando:** RPE e tipo ficam salvos em cada série.
 
-- [ ] **S3.4 — Timer de descanso** · `G` · ADR-0008
+- [x] **S3.4 — Timer de descanso** · `G` · ADR-0008, ADR-0040
   - Inicia sozinho ao concluir uma série, com o tempo do exercício; ajustar ±15 s e pular.
   - Calculado pelo horário de término; tela acesa (Wake Lock) durante o treino.
   - No fim: vibração, som e notificação local. (A push do servidor fica na Sprint 6.)
