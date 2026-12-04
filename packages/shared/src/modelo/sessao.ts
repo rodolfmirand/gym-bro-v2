@@ -61,6 +61,8 @@ export const SerieExecutada = z.object({
   reps: z.int().check(z.gte(0), z.lte(100)),
   rpe: z.nullable(Rpe),
   rpeAlvo: z.nullable(Rpe),
+  /** Nota da série (ADR-0039); `''` quando não há. */
+  notas: z.string().check(z.maxLength(500)),
   concluidaEm: Instante,
 })
 export type SerieExecutada = z.infer<typeof SerieExecutada>
