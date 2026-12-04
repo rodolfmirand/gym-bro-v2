@@ -14,6 +14,7 @@
     "start:local": "node --env-file=apps/api/.env apps/api/dist/index.js",
     "db:subir": "docker compose up -d postgres",
     "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
     "format": "prettier --write .",
     "db:gerar": "pnpm --filter @gymbro/api db:gerar",
     "prepare": "husky",
