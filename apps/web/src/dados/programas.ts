@@ -137,6 +137,7 @@ export function ativarPrograma(id: string, indiceSemana: number): Promise<void> 
     await repositorio.editar('programas', id, {
       ativo: true,
       inicioEm: inicioParaSemana(indiceSemana),
+      ativadoEm: Date.now(),
     })
   })
 }
@@ -154,6 +155,7 @@ export function criarPrograma(dados: { nome: string; descricao: string }): Promi
       descricao: dados.descricao.trim(),
       ativo: false,
       inicioEm: null,
+      ativadoEm: null,
       modeloOrigem: null,
     })
     await repositorio.criar('semanasPrograma', { programaId: programa.id, ordem: 0, deload: false })
@@ -552,6 +554,7 @@ export async function criarProgramaDoModelo(modelo: Modelo): Promise<Programa> {
       descricao: modelo.descricao,
       ativo: false,
       inicioEm: null,
+      ativadoEm: null,
       modeloOrigem: `modelo:${modelo.slug}`,
     })
     for (let ordemSemana = 0; ordemSemana < SEMANAS_MODELO; ordemSemana++) {

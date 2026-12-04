@@ -1,8 +1,16 @@
-import { rotuloDiaSemana, type DiaTreino } from '@gymbro/shared'
-import { useState, type ReactNode } from 'react'
+import { rotuloDiaSemana, type DiaTreino, type Sessao } from '@gymbro/shared'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useEditorDia, useProgramaAtivo } from '../dados/programas'
-import { comecarSessao, useSessaoEmAndamento, type SessaoEmAndamento } from '../dados/sessoes'
+import { formatarDuracao } from '../dados/resumo'
+import { chaveData, estadoDaSemana, proximoDoRodizio, type EstadoDia } from '../dados/semanaTreino'
+import {
+  comecarSessao,
+  registrarPulos,
+  useSessaoEmAndamento,
+  useSessoesDoPrograma,
+  type SessaoEmAndamento,
+} from '../dados/sessoes'
 import { planoDeHoje } from '../dados/treinoDoDia'
 import { Pagina } from '../layout/Pagina'
 import { IconeMusculo } from '../ui/anatomia/IconeMusculo'
@@ -10,7 +18,8 @@ import { Botao } from '../ui/componentes/Botao'
 import { Card } from '../ui/componentes/Card'
 import { EstadoVazio } from '../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../ui/componentes/FolhaInferior'
-import { IconeAvancar, IconeFichas, IconeMais, IconeTreinar } from '../ui/icones'
+import { cx } from '../ui/cx'
+import { IconeAvancar, IconeConfirmar, IconeFichas, IconeMais, IconeTreinar } from '../ui/icones'
 import { TagEquipamento } from '../ui/TagEquipamento'
 import { caminhoDia, caminhoPrograma } from './fichas/caminhos'
 import { ItemDia } from './fichas/ItemDia'
@@ -21,6 +30,7 @@ const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: 
 /**
  * Aba Treinar: o treino de hoje do programa ativo, pela semana atual e pelo dia da semana (S2.6, ADR-0035), e
  * começar ou continuar a sessão de treino (S3.1, ADR-0037). Com um treino em andamento, só dá para continuar.
+ * Mostra o que foi feito e pulado na semana, e grava os pulos ao abrir (S3.6, ADR-0042).
  */
 export function Treinar() {
   const navegar = useNavigate()
@@ -29,8 +39,20 @@ export function Treinar() {
   const [escolhido, setEscolhido] = useState<DiaTreino | null>(null)
   const [comecando, setComecando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const sessoes = useSessoesDoPrograma(estrutura?.programa.id)
 
-  if (estrutura === undefined || emAndamento === undefined) return null
+  // Pulos (ADR-0042): uma verificação por programa, ativação e dia; o id fixo evita duplicar.
+  const verificado = useRef<string | null>(null)
+  useEffect(() => {
+    if (!estrutura) return
+    const { id, inicioEm, ativadoEm } = estrutura.programa
+    const chave = `${id}:${inicioEm}:${ativadoEm}:${chaveData(new Date())}`
+    if (verificado.current === chave) return
+    verificado.current = chave
+    void registrarPulos(estrutura)
+  }, [estrutura])
+
+  if (estrutura === undefined || emAndamento === undefined || sessoes === undefined) return null
   const podeComecar = emAndamento === null
 
   async function comecar(diaId: string | null) {
@@ -80,11 +102,26 @@ export function Treinar() {
 
   const { programa, semanas, diasPorSemana, exerciciosPorDia } = estrutura
   const plano = planoDeHoje(semanas, diasPorSemana, programa.inicioEm)
+  const estados = estadoDaSemana(sessoes, Date.now())
+  const feitoHoje = plano.hoje ? (estados.get(plano.hoje.id)?.feito ?? null) : null
+  // Rodízio: o próximo dia sugerido vai para o topo da lista, com o selo "Próximo" (ADR-0042).
+  const proximoRodizio = plano.rodizio ? proximoDoRodizio(plano.dias, diasPorSemana, sessoes) : null
   const outros = plano.dias.filter((d) => d.id !== plano.hoje?.id)
+  if (proximoRodizio)
+    outros.sort((a, b) => Number(b.id === proximoRodizio.id) - Number(a.id === proximoRodizio.id))
   const linkPrograma = caminhoPrograma(programa.id)
   // Com treino em andamento, tocar num dia abre a ficha; sem, abre a folha de começar (ADR-0037).
   const abrirDia = (dia: DiaTreino) =>
     podeComecar ? { onAbrir: () => setEscolhido(dia) } : { para: caminhoDia(programa.id, dia.id) }
+  const itemProximo = plano.proximo && (
+    <ItemProximo
+      texto={textoProximo(
+        plano.proximo.dia,
+        plano.proximo.semanaQueVem && semanas.length > 1 ? plano.proximo.indiceSemana + 1 : null,
+      )}
+      {...abrirDia(plano.proximo.dia)}
+    />
+  )
 
   return (
     <Pagina titulo="Treinar">
@@ -119,6 +156,8 @@ export function Treinar() {
             </Botao>
           }
         />
+      ) : plano.hoje && feitoHoje ? (
+        <TreinoConcluido dia={plano.hoje} sessao={feitoHoje} itemProximo={itemProximo} />
       ) : plano.hoje ? (
         <TreinoDeHoje
           programaId={programa.id}
@@ -139,18 +178,8 @@ export function Treinar() {
       ) : (
         !plano.rodizio && (
           <Card titulo="Hoje é descanso">
-            {plano.proximo ? (
-              <ul className="-mx-4 -mb-4 border-t border-borda">
-                <ItemProximo
-                  texto={textoProximo(
-                    plano.proximo.dia,
-                    plano.proximo.semanaQueVem && semanas.length > 1
-                      ? plano.proximo.indiceSemana + 1
-                      : null,
-                  )}
-                  {...abrirDia(plano.proximo.dia)}
-                />
-              </ul>
+            {itemProximo ? (
+              <ul className="-mx-4 -mb-4 border-t border-borda">{itemProximo}</ul>
             ) : (
               <p className="text-sm text-texto-2">Nenhum treino com dia da semana marcado.</p>
             )}
@@ -171,6 +200,7 @@ export function Treinar() {
                 key={d.id}
                 dia={d}
                 exercicios={exerciciosPorDia.get(d.id) ?? 0}
+                selo={<SeloDia estado={estados.get(d.id)} proximo={d.id === proximoRodizio?.id} />}
                 {...abrirDia(d)}
               />
             ))}
@@ -235,6 +265,59 @@ function CardEmAndamento({ andamento: { sessao, titulo } }: { andamento: SessaoE
         Continuar
       </Botao>
     </Card>
+  )
+}
+
+/** Card do treino de hoje já feito (ADR-0042): o resumo a um toque e o próximo treino. */
+function TreinoConcluido({
+  dia,
+  sessao,
+  itemProximo,
+}: {
+  dia: DiaTreino
+  sessao: Sessao
+  itemProximo: ReactNode
+}) {
+  const navegar = useNavigate()
+  const terminadaEm = sessao.terminadaEm ?? sessao.iniciadaEm
+  return (
+    <Card className="border-ouro/60">
+      <p className="flex items-center gap-1.5 text-sm font-semibold text-ouro">
+        <IconeConfirmar aria-hidden width={16} height={16} />
+        Treino de hoje concluído
+      </p>
+      <p className="mt-1 text-xl font-bold tracking-tight">{dia.nome}</p>
+      <p className="text-sm text-texto-2">
+        {formatarDuracao(terminadaEm - sessao.iniciadaEm)} · terminou às{' '}
+        {formatoHora.format(terminadaEm)}
+      </p>
+      <Botao
+        variante="secundario"
+        larguraTotal
+        className="mt-3"
+        onClick={() => navegar(`/treino/${sessao.id}/resumo`)}
+      >
+        Ver resumo
+      </Botao>
+      {itemProximo && <ul className="-mx-4 mt-4 -mb-4 border-t border-borda">{itemProximo}</ul>}
+    </Card>
+  )
+}
+
+/** Selo de um dia na lista da semana: "Feito" (ouro), "Pulado" ou, no rodízio, "Próximo" (ADR-0042). */
+function SeloDia({ estado, proximo }: { estado: EstadoDia | undefined; proximo: boolean }) {
+  const [texto, classe] = estado?.feito
+    ? ['Feito', 'bg-ouro/15 text-ouro']
+    : estado?.pulado
+      ? ['Pulado', 'bg-superficie-alta text-texto-2']
+      : proximo
+        ? ['Próximo', 'border border-ouro/60 text-ouro']
+        : [null, '']
+  if (!texto) return null
+  return (
+    <span className={cx('shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium', classe)}>
+      {texto}
+    </span>
   )
 }
 

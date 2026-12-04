@@ -13,8 +13,10 @@ import type {
 } from '@gymbro/shared'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from './banco'
-import { PRESCRICAO_INICIAL } from './programas'
+import { PRESCRICAO_INICIAL, type EstruturaPrograma } from './programas'
 import { repositorio } from './repositorio'
+import { terminoDaSessao } from './resumo'
+import { datasDaSemanaAteHoje, idPulo, pulosPendentes } from './semanaTreino'
 import { normalizarGrupos } from './superset'
 
 const vivos = <T extends { deletedAt: number | null }>(lista: T[]) =>
@@ -79,11 +81,15 @@ export function comecarSessao(diaTreinoId: string | null): Promise<Sessao> {
       iniciadaEm: Date.now(),
       terminadaEm: null,
       deload: semana?.deload ?? false,
+      pulada: false,
       pesoCorporalKg: null,
       notas: '',
     })
 
     if (dia) {
+      // Treino de um dia pulado feito mais tarde na mesma semana: foi mudado de dia, não pulado (ADR-0042).
+      for (const data of datasDaSemanaAteHoje(sessao.iniciadaEm))
+        await repositorio.excluir('sessoes', idPulo(dia.id, data))
       const prescritos = vivos(
         await banco.exerciciosPrescritos.where('diaTreinoId').equals(dia.id).toArray(),
       ).sort((a, b) => a.ordem - b.ordem)
@@ -114,6 +120,70 @@ export function descartarSessao(id: string): Promise<void> {
     for (const s of vivos(series)) await repositorio.excluir('seriesExecutadas', s.id)
     for (const e of vivos(exercicios)) await repositorio.excluir('exerciciosSessao', e.id)
     await repositorio.excluir('sessoes', id)
+  })
+}
+
+/**
+ * Finaliza o treino (ADR-0042): `terminadaEm` é agora, ou a última série se ela foi há mais de uma hora (sessão
+ * esquecida). Sem nenhuma série feita, não finaliza: o caminho é descartar. As séries pendentes não são
+ * registradas, e o plano da sessão fica guardado.
+ */
+export function finalizarSessao(id: string): Promise<Sessao> {
+  return emTransacao(async () => {
+    const sessao = await repositorio.obter('sessoes', id)
+    if (!sessao) throw new Error('Este treino não existe mais.')
+    if (sessao.terminadaEm !== null) return sessao
+    const feitas = vivos(await banco.seriesExecutadas.where('sessaoId').equals(id).toArray())
+    if (feitas.length === 0) throw new Error('Nenhuma série feita: não há o que salvar.')
+    const { terminadaEm } = terminoDaSessao(feitas, Date.now())
+    return repositorio.editar('sessoes', id, { terminadaEm })
+  })
+}
+
+/** Sessões do programa (finalizadas, em andamento e pulos), sem as excluídas; `undefined` enquanto carrega. */
+export function useSessoesDoPrograma(programaId: string | undefined): Sessao[] | undefined {
+  return useLiveQuery(
+    async () =>
+      programaId ? vivos(await banco.sessoes.where('programaId').equals(programaId).toArray()) : [],
+    [programaId],
+  )
+}
+
+/**
+ * Grava como pulados os dias planejados que passaram sem treino (ADR-0042), com id fixo: rodar de novo não
+ * duplica. Devolve quantos gravou.
+ */
+export function registrarPulos(
+  { programa, semanas, diasPorSemana }: EstruturaPrograma,
+  agora: number = Date.now(),
+): Promise<number> {
+  return emTransacao(async () => {
+    const sessoes = vivos(await banco.sessoes.where('programaId').equals(programa.id).toArray())
+    const pulos = pulosPendentes({
+      inicioEm: programa.inicioEm,
+      ativadoEm: programa.ativadoEm,
+      semanas,
+      diasPorSemana,
+      sessoes,
+      agora,
+    })
+    let gravados = 0
+    for (const p of pulos) {
+      if (await repositorio.obter('sessoes', p.id)) continue
+      await repositorio.criar('sessoes', {
+        id: p.id,
+        programaId: programa.id,
+        diaTreinoId: p.dia.id,
+        iniciadaEm: p.data.getTime(),
+        terminadaEm: p.data.getTime(),
+        deload: p.deload,
+        pulada: true,
+        pesoCorporalKg: null,
+        notas: '',
+      })
+      gravados++
+    }
+    return gravados
   })
 }
 

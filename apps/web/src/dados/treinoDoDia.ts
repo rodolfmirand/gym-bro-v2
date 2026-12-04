@@ -25,7 +25,7 @@ export type PlanoDeHoje = {
   dias: DiaTreino[]
   /** Dia cujo dia da semana é hoje; `null` em dia de descanso ou no rodízio. */
   hoje: DiaTreino | null
-  /** Próximo treino, quando hoje é descanso. */
+  /** Próximo treino depois de hoje (em dia de descanso ou com o treino de hoje feito, ADR-0042). */
   proximo: ProximoTreino | null
   /** Nenhum dia tem dia da semana fixo: não dá para saber qual é o de hoje (ADR-0028). */
   rodizio: boolean
@@ -51,20 +51,22 @@ export function planoDeHoje(
 
   const diaDeHoje = diaSemanaDe(new Date(agora))
   const hoje = comDia.find((d) => d.diaSemana === diaDeHoje) ?? null
-  if (hoje) return { indiceSemana, semana, dias, hoje, proximo: null, rodizio: false }
+  const proximo = proximoDepoisDeHoje(semanas, diasPorSemana, indiceSemana, comDia, diaDeHoje)
+  return { indiceSemana, semana, dias, hoje, proximo, rodizio: false }
+}
 
+/** O primeiro treino com dia fixo depois de hoje: ainda nesta semana ou, depois do domingo, na seguinte. */
+function proximoDepoisDeHoje(
+  semanas: SemanaPrograma[],
+  diasPorSemana: Map<string, DiaTreino[]>,
+  indiceSemana: number,
+  comDia: DiaTreino[],
+  diaDeHoje: DiaSemana,
+): ProximoTreino | null {
   const posicao = (d: DiaTreino) => (d.diaSemana ? ordemDiaSemana.indexOf(d.diaSemana) : -1)
   const posicaoHoje = ordemDiaSemana.indexOf(diaDeHoje)
   const aindaEstaSemana = comDia.find((d) => posicao(d) > posicaoHoje)
-  if (aindaEstaSemana)
-    return {
-      indiceSemana,
-      semana,
-      dias,
-      hoje: null,
-      proximo: { dia: aindaEstaSemana, indiceSemana, semanaQueVem: false },
-      rodizio: false,
-    }
+  if (aindaEstaSemana) return { dia: aindaEstaSemana, indiceSemana, semanaQueVem: false }
 
   // Acabaram os treinos desta semana: o próximo é o primeiro com dia fixo da semana seguinte do programa.
   const indiceSeguinte = (indiceSemana + 1) % semanas.length
@@ -72,12 +74,5 @@ export function planoDeHoje(
   const primeiro = seguinte
     ? (diasPorSemana.get(seguinte.id) ?? []).find((d) => d.diaSemana !== null)
     : undefined
-  return {
-    indiceSemana,
-    semana,
-    dias,
-    hoje: null,
-    proximo: primeiro ? { dia: primeiro, indiceSemana: indiceSeguinte, semanaQueVem: true } : null,
-    rodizio: false,
-  }
+  return primeiro ? { dia: primeiro, indiceSemana: indiceSeguinte, semanaQueVem: true } : null
 }

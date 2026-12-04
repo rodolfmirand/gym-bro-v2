@@ -6,7 +6,7 @@ import {
   type SerieExecutada,
 } from '@gymbro/shared'
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { tabelaAnilhas, montarCarga } from '../../dados/anilhas'
 import { gerarAquecimento } from '../../dados/aquecimento'
 import { useConfiguracoes } from '../../dados/configuracoes'
@@ -20,6 +20,7 @@ import {
   sugestao,
   type ExercicioEmExecucao,
 } from '../../dados/execucao'
+import { terminoDaSessao } from '../../dados/resumo'
 import {
   adicionarSerie,
   aplicarAquecimento,
@@ -27,6 +28,7 @@ import {
   concluirSerie,
   descartarSessao,
   desfazerSerie,
+  finalizarSessao,
   moverExercicio,
   mudarModoCarga,
   mudarNotaExercicio,
@@ -49,6 +51,7 @@ import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import {
   IconeAquecimento,
   IconeDescer,
+  IconeFinalizar,
   IconeMais,
   IconeMenos,
   IconeMenu,
@@ -60,6 +63,7 @@ import {
   IconeVoltar,
 } from '../../ui/icones'
 import { useExercicios } from '../exercicios/dados'
+import { plural } from '../fichas/caminhos'
 import { ItemMenu } from '../fichas/ItemMenu'
 import { DetalheAnilhas } from './Anilhas'
 import { CardExercicio, type ValoresTela } from './CardExercicio'
@@ -69,6 +73,8 @@ const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: 
 type Folha =
   | { tipo: 'sessao' }
   | { tipo: 'descartar' }
+  /** `agora`: o momento em que a folha abriu, para saber se a sessão foi esquecida aberta (ADR-0042). */
+  | { tipo: 'finalizar'; agora: number }
   | { tipo: 'exercicio'; id: string }
   | { tipo: 'trocar'; id: string }
   | { tipo: 'remover'; id: string }
@@ -126,6 +132,8 @@ export function TelaSessao() {
     )
 
   const { sessao, titulo, programa, semana, exercicios, ultimaVez } = dados
+  // Treino já finalizado (ou pulado): a tela é a do resumo (ADR-0042).
+  if (sessao.terminadaEm !== null) return <Navigate to={`/treino/${sessao.id}/resumo`} replace />
   const contexto = [
     programa?.nome,
     semana && `semana ${semana.ordem + 1}`,
@@ -282,6 +290,27 @@ export function TelaSessao() {
     })
   }
 
+  async function finalizar() {
+    setFolha(null)
+    await executar(async () => {
+      await finalizarSessao(sessao.id)
+      await cancelarDescansoDe({ sessaoId: sessao.id })
+      navegar(`/treino/${sessao.id}/resumo`, { replace: true })
+    })
+  }
+
+  const todasFeitas = exercicios.flatMap((x) => x.feitas)
+  const exerciciosFeitos = exercicios.filter((x) => x.feitas.length > 0).length
+  const pendentes = exercicios.reduce(
+    (soma, x) => soma + Math.max(0, x.exercicioSessao.series.length - x.feitas.length),
+    0,
+  )
+  const termino =
+    folha?.tipo === 'finalizar' && todasFeitas.length > 0
+      ? terminoDaSessao(todasFeitas, folha.agora)
+      : null
+  const abrirFinalizar = () => setFolha({ tipo: 'finalizar', agora: Date.now() })
+
   const daFolha =
     folha && 'id' in folha ? exercicios.find((x) => x.exercicioSessao.id === folha.id) : undefined
   const posicao = daFolha ? exercicios.indexOf(daFolha) : -1
@@ -367,6 +396,9 @@ export function TelaSessao() {
       >
         Adicionar exercício
       </Botao>
+      <Botao icone={IconeFinalizar} larguraTotal onClick={abrirFinalizar}>
+        Finalizar treino
+      </Botao>
 
       {/* Menu do treino */}
       <FolhaInferior
@@ -382,6 +414,12 @@ export function TelaSessao() {
             onClick={() => setFolha({ tipo: 'notaSessao' })}
           />
           <ItemMenu
+            icone={IconeFinalizar}
+            rotulo="Finalizar treino"
+            descricao="Salva as séries feitas e mostra o resumo."
+            onClick={abrirFinalizar}
+          />
+          <ItemMenu
             icone={IconeRemover}
             rotulo="Descartar treino"
             descricao="Apaga este treino e as séries feitas nele."
@@ -389,6 +427,59 @@ export function TelaSessao() {
             onClick={() => setFolha({ tipo: 'descartar' })}
           />
         </ul>
+      </FolhaInferior>
+
+      <FolhaInferior
+        aberta={folha?.tipo === 'finalizar'}
+        onFechar={fecharFolha('finalizar')}
+        titulo={todasFeitas.length > 0 ? 'Finalizar o treino?' : 'Nenhuma série feita'}
+      >
+        {todasFeitas.length > 0 ? (
+          <>
+            <div className="flex flex-col gap-1 text-texto-2">
+              <p>
+                <span className="font-semibold text-texto">
+                  {plural(todasFeitas.length, 'série feita', 'séries feitas')}
+                </span>{' '}
+                em {plural(exerciciosFeitos, 'exercício', 'exercícios')}.
+              </p>
+              {pendentes > 0 && (
+                <p>
+                  {pendentes === 1
+                    ? '1 série pendente fica de fora.'
+                    : `${pendentes} séries pendentes ficam de fora.`}
+                </p>
+              )}
+              {termino?.esquecida && (
+                <p className="text-ouro">
+                  O treino termina na última série, às {formatoHora.format(termino.terminadaEm)}.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-2">
+              <Botao icone={IconeFinalizar} larguraTotal onClick={() => void finalizar()}>
+                Finalizar
+              </Botao>
+              <Botao variante="fantasma" larguraTotal onClick={() => setFolha(null)}>
+                Continuar treinando
+              </Botao>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-texto-2">
+              Não há o que salvar. Para sair sem guardar este treino, descarte.
+            </p>
+            <div className="flex flex-col gap-2">
+              <Botao variante="perigo" larguraTotal onClick={() => setFolha({ tipo: 'descartar' })}>
+                Descartar treino
+              </Botao>
+              <Botao variante="fantasma" larguraTotal onClick={() => setFolha(null)}>
+                Continuar treinando
+              </Botao>
+            </div>
+          </>
+        )}
       </FolhaInferior>
 
       <FolhaInferior

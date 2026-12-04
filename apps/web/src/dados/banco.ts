@@ -114,6 +114,25 @@ export class BancoGymBro extends Dexie {
             if (s.notas === undefined) s.notas = ''
           }),
       )
+    // Treino pulado e ativação do programa (ADR-0042). Não muda índices. Programas já ativos contam como
+    // ativados agora, para nada ser marcado como pulado para trás.
+    this.version(6)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx
+          .table('sessoes')
+          .toCollection()
+          .modify((s: { pulada?: boolean }) => {
+            if (s.pulada === undefined) s.pulada = false
+          })
+        const agora = Date.now()
+        await tx
+          .table('programas')
+          .toCollection()
+          .modify((p: { ativo: boolean; ativadoEm?: number | null }) => {
+            if (p.ativadoEm === undefined) p.ativadoEm = p.ativo ? agora : null
+          })
+      })
   }
 }
 
