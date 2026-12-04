@@ -33,7 +33,7 @@
   - No fim: vibração, som e notificação local. (A push do servidor fica na Sprint 6.)
   - **Pronto quando:** o timer termina no horário certo mesmo depois de trocar de app e voltar.
 
-- [ ] **S3.5 — Aquecimento e anilhas** · `M` · ADR-0007
+- [x] **S3.5 — Aquecimento e anilhas** · `M` · ADR-0007, ADR-0041
   - Gerador de aquecimento: rampa até a carga de trabalho, com séries inseridas como aquecimento.
   - Calculadora de anilhas: quais anilhas por lado, usando a barra e as anilhas de Ajustes.
   - **Pronto quando:** tocar na carga mostra as anilhas por lado; o aquecimento é gerado em um toque.
