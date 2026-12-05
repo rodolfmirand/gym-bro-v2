@@ -7,6 +7,7 @@ Itens das fases 2 e 3 (ADR-0009) e itens adiados. Viram sprints depois do MVP, n
 ### Sprint 7 — Deload automático e PRs avançados
 - Sugerir deload por fadiga: e1RM caindo em 2 sessões seguidas ou RPE acima do alvo repetidamente (ADR-0007).
 - PRs avançados: quadro de recordes por exercício e por faixa de reps.
+- 1RM informado à mão ("training max") para as séries com % do 1RM (ADR-0031, ADR-0046).
 
 ### Sprint 8 — Powerlifting
 - Registro de peso corporal (necessário para os índices).

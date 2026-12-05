@@ -42,7 +42,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0035](0035-programa-ativo-e-treino-do-dia.md) | Programa ativo e treino do dia | Aceita (alterada por ADR-0042) |
 | [0036](0036-cronometro-do-treino.md) | Cronômetro do treino | Aceita |
 | [0037](0037-iniciar-e-retomar-sessao.md) | Iniciar e retomar a sessão de treino | Aceita |
-| [0038](0038-tela-de-execucao-do-treino.md) | Tela de execução do treino | Aceita (alterada por ADR-0041) |
+| [0038](0038-tela-de-execucao-do-treino.md) | Tela de execução do treino | Aceita (alterada por ADR-0041 e ADR-0046) |
 | [0039](0039-rpe-tipos-de-serie-e-notas-no-treino.md) | RPE, tipos de série e notas no treino | Aceita (alterada por ADR-0043) |
 | [0040](0040-timer-de-descanso-na-execucao.md) | Timer de descanso na execução do treino | Aceita |
 | [0041](0041-aquecimento-e-anilhas.md) | Gerador de aquecimento e calculadora de anilhas | Aceita |
@@ -50,3 +50,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0043](0043-unidade-da-carga-na-linha-da-serie.md) | Unidade da carga na linha da série | Aceita |
 | [0044](0044-biblioteca-de-calculos.md) | Biblioteca de cálculos (e1RM, volume, tonelagem e arredondamento) | Aceita |
 | [0045](0045-recordes.md) | Recordes (PRs) | Aceita |
+| [0046](0046-sugestao-de-carga.md) | Sugestão de carga pela regra de progressão | Aceita |
