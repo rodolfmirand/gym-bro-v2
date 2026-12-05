@@ -51,3 +51,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0044](0044-biblioteca-de-calculos.md) | Biblioteca de cálculos (e1RM, volume, tonelagem e arredondamento) | Aceita |
 | [0045](0045-recordes.md) | Recordes (PRs) | Aceita |
 | [0046](0046-sugestao-de-carga.md) | Sugestão de carga pela regra de progressão | Aceita |
+| [0047](0047-historico-e-calendario.md) | Histórico, calendário e correção de treinos passados | Aceita |
