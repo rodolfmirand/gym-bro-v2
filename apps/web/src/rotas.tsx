@@ -48,6 +48,7 @@ export const roteador = createBrowserRouter([
       { path: 'exercicios/:id/editar', element: <FormularioExercicio /> },
       { path: 'exercicios/:id', element: <DetalheExercicio /> },
       { path: 'historico', element: <Historico /> },
+      { path: 'historico/:id', element: <ResumoSessao origem="historico" /> },
       { path: 'progresso', element: <Progresso /> },
       { path: 'ajustes', element: <Ajustes /> },
       { path: 'ajustes/equipamento', element: <Equipamento /> },

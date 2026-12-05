@@ -337,6 +337,14 @@ export function concluirSerie(
   })
 }
 
+/** Corrige uma série de um treino já finalizado (ADR-0047): carga, reps, RPE e nota. */
+export async function corrigirSerie(
+  id: string,
+  valores: Pick<ValoresSerie, 'cargaKg' | 'reps' | 'rpe' | 'notas'>,
+): Promise<void> {
+  await repositorio.editar('seriesExecutadas', id, { ...valores, notas: valores.notas.trim() })
+}
+
 /** Desfaz uma série feita: ela volta a pendente. */
 export async function desfazerSerie(id: string): Promise<void> {
   await repositorio.excluir('seriesExecutadas', id)

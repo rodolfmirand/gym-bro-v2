@@ -42,13 +42,13 @@ import { textoAlvo, textoReps } from '../fichas/prescricao'
 import { LinhaAnilhas } from './Anilhas'
 
 /** Unidade da carga na execução (ADR-0024): "kg", "kg por lado" ou "kg cada lado". */
-const unidade: Record<ModoCarga, string> = {
+export const unidade: Record<ModoCarga, string> = {
   total: 'kg',
   por_lado: 'kg por lado',
   unilateral: 'kg cada lado',
 }
 /** Unidade curta na linha da série (ADR-0043): "80 kg × 5", "20 kg/lado × 10". */
-const unidadeCurta: Record<ModoCarga, string> = {
+export const unidadeCurta: Record<ModoCarga, string> = {
   total: 'kg',
   por_lado: 'kg/lado',
   unilateral: 'kg/lado',

@@ -1,21 +1,38 @@
-import { Navigate, useNavigate, useParams } from 'react-router'
-import type { Recorde } from '@gymbro/shared'
+import { useState } from 'react'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { incrementoPadraoKg, rotuloTipoSerie, type Recorde } from '@gymbro/shared'
+import { numerosDasSeries } from '../../dados/execucao'
 import { rotuloRecorde, valorRecorde } from '../../dados/recordes'
 import { formatarDuracao, resumoSessao } from '../../dados/resumo'
-import { useSessao } from '../../dados/sessoes'
+import {
+  corrigirSerie,
+  descartarSessao,
+  desfazerSerie,
+  mudarNotaSessao,
+  useSessao,
+} from '../../dados/sessoes'
 import { Pagina } from '../../layout/Pagina'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
+import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
+import { cx } from '../../ui/cx'
 import { formatarNumero } from '../../ui/formato'
 import {
   IconeConfirmar,
+  IconeMenu,
   IconeNota,
   IconeRecordeAtivo,
+  IconeRemover,
   IconeTreinar,
   IconeVoltar,
 } from '../../ui/icones'
+import { plural } from '../fichas/caminhos'
+import { ItemMenu } from '../fichas/ItemMenu'
+import { unidadeCurta } from './CardExercicio'
+import { EditarSerie } from './EditarSerie'
+import { EditorNota } from './EditorNota'
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
@@ -25,16 +42,30 @@ const formatoData = new Intl.DateTimeFormat('pt-BR', {
 
 const kg = (valor: number) => `${formatarNumero(Math.round(valor), 0)} kg`
 
+type Folha = 'menu' | 'nota' | 'excluir' | { serieId: string }
+
 /**
- * Resumo do treino finalizado (S3.6, ADR-0042): duração, séries, tonelagem e exercícios, e as séries de cada
- * exercício. "Concluir" volta para a aba Treinar sem deixar o resumo no histórico de navegação.
+ * Resumo de um treino finalizado (S3.6, ADR-0042), que é também o detalhe do treino no Histórico (S4.4,
+ * ADR-0047): duração, séries, tonelagem e exercícios, os recordes e as séries de cada exercício. Tocar numa série
+ * abre a correção; o menu tem a nota e a exclusão do treino.
+ * - `resumo` (fim do treino): "Concluir" volta para a aba Treinar sem deixar o resumo no histórico de navegação.
+ * - `historico`: sem "Concluir"; o voltar volta para onde se veio (Histórico ou detalhe do exercício).
  */
-export function ResumoSessao() {
+export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'historico' }) {
   const { id } = useParams()
   const navegar = useNavigate()
+  const local = useLocation()
   const dados = useSessao(id)
-  const concluir = () => navegar('/', { replace: true })
-  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={concluir} />
+  const [folha, setFolha] = useState<Folha | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
+
+  const sair = () => {
+    if (origem === 'resumo') navegar('/', { replace: true })
+    // Entrou direto pelo endereço: não há para onde voltar.
+    else if (local.key === 'default') navegar('/historico', { replace: true })
+    else navegar(-1)
+  }
+  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={sair} />
 
   if (dados === undefined) return null
   if (dados === null)
@@ -43,8 +74,8 @@ export function ResumoSessao() {
         <EstadoVazio
           icone={IconeTreinar}
           titulo="Treino não encontrado"
-          texto="Ele pode ter sido descartado."
-          acao={<Botao onClick={concluir}>Ir para Treinar</Botao>}
+          texto="Ele pode ter sido descartado ou excluído."
+          acao={<Botao onClick={sair}>Voltar</Botao>}
         />
       </Pagina>
     )
@@ -60,13 +91,33 @@ export function ResumoSessao() {
         <p className="-mt-2 text-texto-2">
           {titulo} · <span className="first-letter:uppercase">{data}</span>
         </p>
-        <Botao larguraTotal onClick={concluir}>
+        <Botao larguraTotal onClick={sair}>
           Voltar
         </Botao>
       </Pagina>
     )
 
+  async function executar(acao: () => Promise<unknown>) {
+    setErro(null)
+    try {
+      await acao()
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
+    }
+  }
+
+  async function excluirTreino() {
+    setFolha(null)
+    await executar(async () => {
+      await descartarSessao(sessao.id)
+      if (origem === 'resumo') navegar('/', { replace: true })
+      else sair()
+    })
+  }
+
   const resumo = resumoSessao(sessao, exercicios)
+  const comSeries = exercicios.filter((x) => x.feitas.length > 0)
+  const totalSeries = comSeries.reduce((n, x) => n + x.feitas.length, 0)
   // Recordes do treino (ADR-0045): o último de cada tipo por exercício, na ordem da sessão.
   const linhasRecorde = exercicios.flatMap(({ exercicioSessao, exercicio, feitas }) => {
     const porTipo = new Map<string, Recorde>()
@@ -84,83 +135,270 @@ export function ResumoSessao() {
     { rotulo: 'Tonelagem', valor: kg(resumo.tonelagemKg) },
     { rotulo: 'Exercícios', valor: String(resumo.exercicios.length) },
   ]
+  const daFolha =
+    typeof folha === 'object' && folha !== null
+      ? comSeries.flatMap((x) => {
+          const serie = x.feitas.find((f) => f.id === folha.serieId)
+          return serie ? [{ ...x, serie }] : []
+        })[0]
+      : undefined
+  const fechar = () => setFolha(null)
+  /** "Supino reto · série 2", "Supino reto · aquecimento", "Supino reto · top set". */
+  const tituloEdicao = (() => {
+    if (!daFolha) return 'Editar série'
+    const { serie, exercicioSessao, exercicio } = daFolha
+    const nome = exercicio?.nome ?? 'Exercício removido'
+    if (serie.tipo === 'aquecimento') return `${nome} · aquecimento`
+    if (serie.tipo !== 'trabalho') return `${nome} · ${rotuloTipoSerie[serie.tipo].toLowerCase()}`
+    const n = numerosDasSeries(exercicioSessao.series)[serie.ordem]
+    return n ? `${nome} · série ${n}` : nome
+  })()
 
   return (
-    <Pagina titulo="Treino concluído" voltar={botaoVoltar}>
+    <Pagina
+      titulo={origem === 'resumo' ? 'Treino concluído' : titulo}
+      voltar={botaoVoltar}
+      acao={
+        <BotaoIcone icone={IconeMenu} rotulo="Opções do treino" onClick={() => setFolha('menu')} />
+      }
+    >
       <div className="-mt-3">
-        <p className="text-xl font-bold tracking-tight">{titulo}</p>
-        <p className="text-sm text-texto-2 first-letter:uppercase">{data}</p>
+        {origem === 'resumo' && <p className="text-xl font-bold tracking-tight">{titulo}</p>}
+        <p className="text-sm text-texto-2 first-letter:uppercase">
+          {data}
+          {sessao.deload && ' · deload'}
+        </p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2">
-        {numeros.map(({ rotulo, valor }) => (
-          <div key={rotulo} className="rounded-2xl border border-borda bg-superficie p-3">
-            <dt className="text-sm text-texto-2">{rotulo}</dt>
-            <dd className="numeros text-2xl font-bold">{valor}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {linhasRecorde.length > 0 && (
-        <Card
-          titulo={
-            <span className="flex items-center gap-2">
-              <IconeRecordeAtivo aria-hidden width={18} height={18} className="text-ouro" />
-              {linhasRecorde.length === 1 ? '1 recorde' : `${linhasRecorde.length} recordes`}
-            </span>
-          }
-          className="border-ouro/60"
-        >
-          <ul className="-mx-4 -mb-4 divide-y divide-borda border-t border-borda">
-            {linhasRecorde.map((l) => (
-              <li key={l.chave} className="flex items-baseline gap-3 px-4 py-2.5">
-                <span className="min-w-0 flex-1 font-medium">{l.nome}</span>
-                <span className="numeros shrink-0 text-sm font-semibold text-ouro">{l.texto}</span>
-              </li>
-            ))}
-          </ul>
+      {totalSeries === 0 ? (
+        <Card>
+          <p className="font-semibold">Treino sem séries</p>
+          <p className="mt-1 text-texto-2">Todas as séries foram excluídas.</p>
+          <Botao
+            variante="perigo"
+            icone={IconeRemover}
+            larguraTotal
+            className="mt-4"
+            onClick={() => setFolha('excluir')}
+          >
+            Excluir treino
+          </Botao>
         </Card>
-      )}
+      ) : (
+        <>
+          <dl className="grid grid-cols-2 gap-2">
+            {numeros.map(({ rotulo, valor }) => (
+              <div key={rotulo} className="rounded-2xl border border-borda bg-superficie p-3">
+                <dt className="text-sm text-texto-2">{rotulo}</dt>
+                <dd className="numeros text-2xl font-bold">{valor}</dd>
+              </div>
+            ))}
+          </dl>
 
-      {resumo.exercicios.length > 0 && (
-        <Card titulo="Exercícios">
-          <ol className="-mx-4 -mb-4 divide-y divide-borda border-t border-borda">
-            {resumo.exercicios.map(({ exercicioSessao, exercicio, texto, tonelagemKg }) => (
-              <li key={exercicioSessao.id} className="flex items-start gap-3 px-4 py-3">
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">
-                    {exercicioSessao.grupoSuperset !== null && (
-                      <span className="mr-1.5 text-xs font-semibold text-ouro">
-                        {exercicioSessao.grupoSuperset}
-                      </span>
-                    )}
-                    {exercicio?.nome ?? 'Exercício removido'}
-                  </span>
-                  <span className="numeros block text-sm text-texto-2">
-                    {texto ?? 'Só aquecimento'}
-                  </span>
+          {linhasRecorde.length > 0 && (
+            <Card
+              titulo={
+                <span className="flex items-center gap-2">
+                  <IconeRecordeAtivo aria-hidden width={18} height={18} className="text-ouro" />
+                  {linhasRecorde.length === 1 ? '1 recorde' : `${linhasRecorde.length} recordes`}
                 </span>
-                {tonelagemKg > 0 && (
-                  <span className="numeros shrink-0 text-sm text-texto-2">{kg(tonelagemKg)}</span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </Card>
+              }
+              className="border-ouro/60"
+            >
+              <ul className="-mx-4 -mb-4 divide-y divide-borda border-t border-borda">
+                {linhasRecorde.map((l) => (
+                  <li key={l.chave} className="flex items-baseline gap-3 px-4 py-2.5">
+                    <span className="min-w-0 flex-1 font-medium">{l.nome}</span>
+                    <span className="numeros shrink-0 text-sm font-semibold text-ouro">
+                      {l.texto}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          <Card titulo="Exercícios">
+            <ol className="-mx-4 -mb-4 divide-y divide-borda border-t border-borda">
+              {resumo.exercicios.map(({ exercicioSessao: e, exercicio, tonelagemKg }) => {
+                const feitas = [
+                  ...(comSeries.find((x) => x.exercicioSessao.id === e.id)?.feitas ?? []),
+                ].sort((a, b) => a.ordem - b.ordem)
+                const numerosSerie = numerosDasSeries(e.series)
+                return (
+                  <li key={e.id} className="py-2">
+                    <p className="flex items-baseline gap-3 px-4 pb-1">
+                      <span className="min-w-0 flex-1 font-medium">
+                        {e.grupoSuperset !== null && (
+                          <span className="mr-1.5 text-xs font-semibold text-ouro">
+                            {e.grupoSuperset}
+                          </span>
+                        )}
+                        {exercicio?.nome ?? 'Exercício removido'}
+                      </span>
+                      {tonelagemKg > 0 && (
+                        <span className="numeros shrink-0 text-sm text-texto-2">
+                          {kg(tonelagemKg)}
+                        </span>
+                      )}
+                    </p>
+                    <ul>
+                      {feitas.map((f) => {
+                        const aquecimento = f.tipo === 'aquecimento'
+                        const rotulo = aquecimento
+                          ? 'Aquec.'
+                          : f.tipo === 'trabalho'
+                            ? String(numerosSerie[f.ordem] ?? '')
+                            : rotuloTipoSerie[f.tipo]
+                        const rpe = f.rpe === null ? '' : ` @ ${formatarNumero(f.rpe)}`
+                        return (
+                          <li key={f.id}>
+                            <button
+                              type="button"
+                              onClick={() => setFolha({ serieId: f.id })}
+                              aria-label={`Editar ${aquecimento ? 'aquecimento' : `série ${rotulo}`}`}
+                              className={cx(
+                                'flex min-h-11 w-full items-center gap-3 px-4 text-left active:bg-superficie-alta',
+                                aquecimento ? 'text-sm text-texto-2' : 'text-base',
+                              )}
+                            >
+                              <span
+                                className={cx(
+                                  'numeros w-14 shrink-0 text-sm font-semibold',
+                                  f.tipo === 'trabalho' ? 'text-texto-2' : 'text-ouro',
+                                )}
+                              >
+                                {rotulo}
+                              </span>
+                              <span className="numeros min-w-0 flex-1">
+                                {formatarNumero(f.cargaKg)}{' '}
+                                <span className="text-sm text-texto-2">
+                                  {unidadeCurta[f.modoCarga]}
+                                </span>{' '}
+                                × {f.reps}
+                                {rpe}
+                              </span>
+                              {f.notas && (
+                                <IconeNota
+                                  role="img"
+                                  aria-label="Com nota"
+                                  width={16}
+                                  height={16}
+                                  className="shrink-0 text-texto-2"
+                                />
+                              )}
+                              {recordes.has(f.id) && (
+                                <IconeRecordeAtivo
+                                  role="img"
+                                  aria-label="Recorde"
+                                  width={16}
+                                  height={16}
+                                  className="shrink-0 text-ouro"
+                                />
+                              )}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </li>
+                )
+              })}
+            </ol>
+          </Card>
+        </>
       )}
 
       {sessao.notas && (
-        <Card>
-          <p className="flex gap-2 text-sm text-texto-2">
-            <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
-            <span className="min-w-0 break-words whitespace-pre-line">{sessao.notas}</span>
-          </p>
-        </Card>
+        <button
+          type="button"
+          onClick={() => setFolha('nota')}
+          className="flex gap-2 rounded-2xl border border-borda bg-superficie p-4 text-left text-sm text-texto-2 active:bg-superficie-alta"
+        >
+          <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 break-words whitespace-pre-line">{sessao.notas}</span>
+        </button>
       )}
 
-      <Botao icone={IconeConfirmar} larguraTotal onClick={concluir}>
-        Concluir
-      </Botao>
+      {erro && (
+        <p role="alert" className="text-sm text-alerta">
+          {erro}
+        </p>
+      )}
+
+      {origem === 'resumo' && (
+        <Botao icone={IconeConfirmar} larguraTotal onClick={sair}>
+          Concluir
+        </Botao>
+      )}
+
+      <FolhaInferior aberta={folha === 'menu'} onFechar={fechar} titulo="Opções do treino">
+        <ul className="-mx-4">
+          <ItemMenu
+            icone={IconeNota}
+            rotulo="Nota do treino"
+            descricao={sessao.notas || 'Como foi, como estava, o que mudar.'}
+            onClick={() => setFolha('nota')}
+          />
+          <ItemMenu
+            icone={IconeRemover}
+            rotulo="Excluir treino"
+            descricao="Apaga este treino e as séries dele."
+            perigo
+            onClick={() => setFolha('excluir')}
+          />
+        </ul>
+      </FolhaInferior>
+
+      <FolhaInferior aberta={folha === 'nota'} onFechar={fechar} titulo="Nota do treino">
+        {folha === 'nota' && (
+          <EditorNota
+            id="nota-sessao"
+            rotulo="Nota do treino"
+            max={1000}
+            inicial={sessao.notas}
+            onSalvar={(texto) => {
+              fechar()
+              void executar(() => mudarNotaSessao(sessao.id, texto))
+            }}
+          />
+        )}
+      </FolhaInferior>
+
+      <FolhaInferior aberta={folha === 'excluir'} onFechar={fechar} titulo="Excluir o treino?">
+        <p className="text-texto-2">
+          {totalSeries > 0
+            ? `${plural(totalSeries, 'série', 'séries')} em ${plural(comSeries.length, 'exercício', 'exercícios')} serão apagadas.`
+            : 'O treino será apagado.'}{' '}
+          Os recordes e os números se recalculam. A ficha não muda.
+        </p>
+        <div className="flex flex-col gap-2">
+          <Botao variante="perigo" larguraTotal onClick={() => void excluirTreino()}>
+            Excluir
+          </Botao>
+          <Botao variante="fantasma" larguraTotal onClick={fechar}>
+            Cancelar
+          </Botao>
+        </div>
+      </FolhaInferior>
+
+      <FolhaInferior aberta={daFolha !== undefined} onFechar={fechar} titulo={tituloEdicao}>
+        {daFolha && (
+          <EditarSerie
+            key={daFolha.serie.id}
+            serie={daFolha.serie}
+            passoCarga={daFolha.exercicio ? incrementoPadraoKg(daFolha.exercicio.equipamento) : 2.5}
+            onSalvar={(valores) => {
+              fechar()
+              void executar(() => corrigirSerie(daFolha.serie.id, valores))
+            }}
+            onExcluir={() => {
+              fechar()
+              void executar(() => desfazerSerie(daFolha.serie.id))
+            }}
+          />
+        )}
+      </FolhaInferior>
     </Pagina>
   )
 }

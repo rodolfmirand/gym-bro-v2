@@ -23,6 +23,7 @@ import {
   IconeVoltar,
 } from '../../ui/icones'
 import { filtrarExercicios } from './busca'
+import { CardHistorico } from './CardHistorico'
 import { CardRecordes } from './CardRecordes'
 import { caminhoExercicio, explicacaoModo, useExercicios } from './dados'
 import { ItemExercicio } from './ItemExercicio'
@@ -180,6 +181,7 @@ export function DetalheExercicio() {
       )}
 
       <CardRecordes exercicioId={exercicio.id} />
+      <CardHistorico exercicioId={exercicio.id} />
 
       <div className="flex flex-col gap-2">
         <Botao
