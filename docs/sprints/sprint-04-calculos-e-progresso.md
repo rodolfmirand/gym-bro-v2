@@ -26,7 +26,7 @@
   - Mostrar a sugestão na tela de execução, com o motivo ("bateu o topo da faixa: +2,5 kg").
   - **Pronto quando:** a sugestão aparece pré-preenchida e o usuário pode aceitar ou mudar.
 
-- [ ] **S4.4 — Histórico e calendário** · `M`
+- [x] **S4.4 — Histórico e calendário** · `M` · ADR-0047
   - Calendário com dias treinados, pulados e de deload; lista de sessões.
   - Detalhe da sessão; editar ou excluir séries depois do treino.
   - Histórico por exercício (no detalhe da biblioteca).
