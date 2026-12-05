@@ -4,6 +4,7 @@ import {
   marcarRecordes,
   type DiaTreino,
   type Exercicio,
+  type ExercicioPrescrito,
   type ExercicioSessao,
   type ModoCarga,
   type Programa,
@@ -208,6 +209,10 @@ export type DadosSessao = {
   historico: Map<string, SerieExecutada[]>
   /** Recordes de cada série (por id) no momento em que ela foi feita; só as que bateram algum (ADR-0045). */
   recordes: Map<string, Recorde[]>
+  /** Exercício da ficha de origem de cada exercício da sessão (por id), para a regra de progressão (ADR-0046). */
+  prescritos: Map<string, ExercicioPrescrito>
+  /** Sessões de deload do histórico (por id): a progressão dupla não parte delas (ADR-0046). */
+  deloads: Set<string>
 }
 
 /** Séries do exercício na sessão mais recente (fora `sessaoId`) em que ele foi feito. */
@@ -251,6 +256,15 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
       Promise.all(ids.map((exercicioId) => ultimaVezDe(exercicioId, id))),
       Promise.all(ids.map(historicoDoExercicio)),
     ])
+    // `bulkGet` direto: a regra vale mesmo se o exercício saiu da ficha depois de o treino começar.
+    const idsPrescritos = [
+      ...new Set(exerciciosSessao.flatMap((e) => e.exercicioPrescritoId ?? [])),
+    ]
+    const idsSessoes = [...new Set(historicos.flat().map((s) => s.sessaoId))]
+    const [prescritos, sessoesHistorico] = await Promise.all([
+      banco.exerciciosPrescritos.bulkGet(idsPrescritos),
+      banco.sessoes.bulkGet(idsSessoes),
+    ])
     const recordes = new Map<string, Recorde[]>()
     for (const h of historicos)
       for (const [serieId, r] of marcarRecordes(h))
@@ -268,6 +282,8 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
       ultimaVez: new Map(ids.map((exercicioId, i) => [exercicioId, anteriores[i] ?? []])),
       historico: new Map(ids.map((exercicioId, i) => [exercicioId, historicos[i] ?? []])),
       recordes,
+      prescritos: new Map(prescritos.flatMap((p) => (p ? [[p.id, p] as const] : []))),
+      deloads: new Set(sessoesHistorico.flatMap((s) => (s?.deload ? [s.id] : []))),
     }
   }, [id])
 }

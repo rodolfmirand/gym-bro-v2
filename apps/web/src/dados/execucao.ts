@@ -1,5 +1,13 @@
 // Regras da tela de execução (S3.2, ADR-0038). Funções puras: recebem o plano e as séries feitas.
-import type { ExercicioSessao, ModoCarga, SeriePrescrita, SerieExecutada } from '@gymbro/shared'
+import {
+  cargaPorPercentual,
+  cargaPorRpe,
+  type ExercicioSessao,
+  type ModoCarga,
+  type SeriePrescrita,
+  type SerieExecutada,
+} from '@gymbro/shared'
+import type { ProgressaoExercicio } from './progressao'
 
 /** Um exercício da sessão com as séries feitas, por posição no plano (`SerieExecutada.ordem`). */
 export type ExercicioEmExecucao = {
@@ -32,18 +40,20 @@ export function exercicioDaVez(lista: ExercicioEmExecucao[]): ExercicioEmExecuca
 export type Sugestao = { cargaKg: number | null; reps: number }
 
 /**
- * Carga e reps sugeridas para a série `indice` (ADR-0038), até a regra de progressão assumir (Sprint 4).
- * Aquecimento com carga fixa sugere a carga e as reps do plano (ADR-0041). Nas outras:
- * - carga: a da série anterior feita hoje, do mesmo tipo; senão, a carga fixa da ficha; senão, a da mesma série
- *   da última vez; senão, vazio;
- * - reps: as da série anterior feita hoje, do mesmo tipo; senão, as da mesma série da última vez; senão, o
- *   mínimo da faixa da ficha.
+ * Carga e reps sugeridas para a série `indice` (ADR-0038, ordem do ADR-0046). Aquecimento com carga fixa sugere a
+ * carga e as reps do plano (ADR-0041). Nas outras:
+ * - reps: as da progressão dupla; senão, as da série anterior feita hoje, do mesmo tipo; senão, as da mesma série
+ *   da última vez; senão, o mínimo da faixa da ficha;
+ * - carga: a da série anterior feita hoje, do mesmo tipo (o ajuste que o usuário fez vale para as seguintes);
+ *   senão, a da regra (progressão dupla ou RPE alvo); senão, o % do 1RM da ficha sobre o e1RM atual; senão, a carga
+ *   fixa da ficha; senão, a da mesma série da última vez; senão, vazio.
  * `ultimaVez` são as séries do mesmo exercício na sessão anterior em que ele foi feito.
  */
 export function sugestao(
   e: ExercicioEmExecucao,
   indice: number,
   ultimaVez: SerieExecutada[],
+  progressao?: Pick<ProgressaoExercicio, 'dupla' | 'e1rmKg' | 'usaRpe' | 'arredondar'>,
 ): Sugestao {
   const plano = e.exercicioSessao.series[indice]
   if (!plano) return { cargaKg: null, reps: 0 }
@@ -56,10 +66,36 @@ export function sugestao(
     if (feita && feita.tipo === plano.tipo) anterior = feita
   }
   const mesmaDaUltima = ultimaVez.find((s) => s.ordem === indice)
+  const alvo = progressao?.dupla?.get(indice)
+  const reps = alvo?.reps ?? anterior?.reps ?? mesmaDaUltima?.reps ?? plano.repsMin
   return {
-    cargaKg: anterior?.cargaKg ?? plano.cargaKg ?? mesmaDaUltima?.cargaKg ?? null,
-    reps: anterior?.reps ?? mesmaDaUltima?.reps ?? plano.repsMin,
+    cargaKg:
+      anterior?.cargaKg ??
+      alvo?.cargaKg ??
+      cargaPeloE1rm(plano, reps, e.exercicioSessao.modoCarga, progressao) ??
+      plano.cargaKg ??
+      mesmaDaUltima?.cargaKg ??
+      null,
+    reps,
   }
+}
+
+/** Carga pelo e1RM atual (ADR-0046): pelo RPE alvo, se a regra é essa; senão, pelo % do 1RM da ficha. */
+function cargaPeloE1rm(
+  plano: SeriePrescrita,
+  reps: number,
+  modoCarga: ModoCarga,
+  progressao: Pick<ProgressaoExercicio, 'e1rmKg' | 'usaRpe' | 'arredondar'> | undefined,
+): number | null {
+  const e1rm = progressao?.e1rmKg ?? null
+  if (!progressao || e1rm === null) return null
+  if (progressao.usaRpe && plano.tipo !== 'aquecimento' && plano.rpeAlvo !== null) {
+    const carga = cargaPorRpe(e1rm, reps, plano.rpeAlvo, modoCarga, progressao.arredondar)
+    if (carga !== null) return carga
+  }
+  if (plano.percentual1RM !== null)
+    return cargaPorPercentual(e1rm, plano.percentual1RM, modoCarga, progressao.arredondar)
+  return null
 }
 
 const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })

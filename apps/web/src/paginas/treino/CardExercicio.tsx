@@ -35,6 +35,7 @@ import {
   IconeRestaurar,
   IconeSerieConcluida,
   IconeSeriePendente,
+  IconeSugestao,
 } from '../../ui/icones'
 import { TagEquipamento } from '../../ui/TagEquipamento'
 import { textoAlvo, textoReps } from '../fichas/prescricao'
@@ -72,6 +73,8 @@ type Props = {
   /** Série com o painel aberto (só no card aberto); `null` = nenhuma. */
   foco: number | null
   ultimaVez: string | null
+  /** Por que a carga sugerida é essa (ADR-0046); `null` sem regra de progressão. */
+  motivoProgressao: string | null
   valoresDe: (ordem: number) => ValoresTela
   onAlternar: () => void
   onFocar: (ordem: number) => void
@@ -104,6 +107,7 @@ export function CardExercicio({
   aberto,
   foco,
   ultimaVez,
+  motivoProgressao,
   valoresDe,
   onAlternar,
   onFocar,
@@ -188,15 +192,23 @@ export function CardExercicio({
 
       {aberto && (
         <>
-          <p className="border-t border-borda px-4 py-2 text-sm text-texto-2">
-            {ultimaVez ? (
-              <>
-                Última vez: <span className="numeros text-texto">{ultimaVez}</span>
-              </>
-            ) : (
-              'Primeira vez'
+          <div className="border-t border-borda px-4 py-2 text-sm text-texto-2">
+            <p>
+              {ultimaVez ? (
+                <>
+                  Última vez: <span className="numeros text-texto">{ultimaVez}</span>
+                </>
+              ) : (
+                'Primeira vez'
+              )}
+            </p>
+            {motivoProgressao && (
+              <p className="mt-1 flex gap-2">
+                <IconeSugestao aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
+                <span className="numeros min-w-0">{motivoProgressao}</span>
+              </p>
             )}
-          </p>
+          </div>
           {podeGerarAquecimento && (
             <div className="flex flex-col border-t border-borda px-3 py-1">
               <button

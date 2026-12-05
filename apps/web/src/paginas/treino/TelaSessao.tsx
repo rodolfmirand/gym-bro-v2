@@ -22,6 +22,7 @@ import {
   sugestao,
   type ExercicioEmExecucao,
 } from '../../dados/execucao'
+import { progressaoDoExercicio, textoMotivo } from '../../dados/progressao'
 import { textoAvisoRecorde } from '../../dados/recordes'
 import { terminoDaSessao } from '../../dados/resumo'
 import {
@@ -139,7 +140,18 @@ export function TelaSessao() {
       </Pagina>
     )
 
-  const { sessao, titulo, programa, semana, exercicios, ultimaVez, historico, recordes } = dados
+  const {
+    sessao,
+    titulo,
+    programa,
+    semana,
+    exercicios,
+    ultimaVez,
+    historico,
+    recordes,
+    prescritos,
+    deloads,
+  } = dados
   // Treino já finalizado (ou pulado): a tela é a do resumo (ADR-0042).
   if (sessao.terminadaEm !== null) return <Navigate to={`/treino/${sessao.id}/resumo`} replace />
   const contexto = [
@@ -154,6 +166,23 @@ export function TelaSessao() {
     feitas: new Map(feitas.map((f) => [f.ordem, f])),
   }))
   const daVez = exercicioDaVez(lista)
+  // Regra de progressão de cada exercício (ADR-0046), por id do exercício da sessão.
+  const progressoes = new Map(
+    exercicios.map(({ exercicioSessao, exercicio }) => [
+      exercicioSessao.id,
+      progressaoDoExercicio({
+        sessao,
+        exercicioSessao,
+        exercicio,
+        prescrito: exercicioSessao.exercicioPrescritoId
+          ? prescritos.get(exercicioSessao.exercicioPrescritoId)
+          : undefined,
+        historico: historico.get(exercicioSessao.exercicioId) ?? [],
+        deloads,
+        barra: barraDe(exercicio),
+      }),
+    ]),
+  )
   const idAberto = aberto ?? daVez?.exercicioSessao.id ?? NENHUM
 
   async function executar(acao: () => Promise<unknown>) {
@@ -179,7 +208,12 @@ export function TelaSessao() {
         notas: rascunho.notas ?? feita.notas,
         cargaVazia: false,
       }
-    const sugerida = sugestao(item, ordem, ultimaVez.get(e.exercicioId) ?? [])
+    const sugerida = sugestao(
+      item,
+      ordem,
+      ultimaVez.get(e.exercicioId) ?? [],
+      progressoes.get(e.id),
+    )
     const carga = rascunho.cargaKg ?? sugerida.cargaKg
     return {
       cargaKg: carga ?? 0,
@@ -231,6 +265,11 @@ export function TelaSessao() {
       // Corrigir uma série feita não muda de exercício; concluir uma nova passa ao próximo (superset alterna).
       setAberto(correcao ? e.id : proximoAposConcluir(lista, e.id, ordem))
     })
+  }
+
+  function motivoDe(e: ExercicioEmExecucao['exercicioSessao']) {
+    const motivo = progressoes.get(e.id)?.motivo
+    return motivo ? textoMotivo(motivo, e.modoCarga) : null
   }
 
   /** Barra para a calculadora de anilhas e o aquecimento: só exercícios com equipamento Barra (ADR-0041). */
@@ -381,6 +420,7 @@ export function TelaSessao() {
                 aberto={abertoAqui}
                 foco={abertoAqui ? focoAqui : null}
                 ultimaVez={resumoUltimaVez(ultimaVez.get(e.exercicioId) ?? [])}
+                motivoProgressao={motivoDe(e)}
                 valoresDe={(ordem) => valoresDe(item, ordem)}
                 onAlternar={() => {
                   setFoco(null)
