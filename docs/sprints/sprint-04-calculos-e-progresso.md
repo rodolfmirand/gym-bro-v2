@@ -21,7 +21,7 @@
   - Recordes unilaterais separados dos bilaterais; total e por lado comparados pelo total (ADR-0024).
   - **Pronto quando:** bater um recorde mostra o aviso na hora e ele aparece no histórico do exercício.
 
-- [ ] **S4.3 — Sugestão de carga** · `M` · ADR-0007
+- [x] **S4.3 — Sugestão de carga** · `M` · ADR-0007, ADR-0046
   - Calcular a carga da próxima sessão pela regra do exercício (S2.4), arredondada para as anilhas.
   - Mostrar a sugestão na tela de execução, com o motivo ("bateu o topo da faixa: +2,5 kg").
   - **Pronto quando:** a sugestão aparece pré-preenchida e o usuário pode aceitar ou mudar.
