@@ -32,12 +32,12 @@
   - Exportar todos os dados em JSON, já que não há backup automático do banco.
   - **Pronto quando:** o arquivo exportado contém todo o histórico. Entra no MVP só a exportação (ADR-0053).
 
-- [ ] **S6.6 — Versão para PC do editor de fichas** · `G` · ADR-0055
+- [x] **S6.6 — Versão para PC do editor de fichas** · `G` · ADR-0055
   - A partir de 1024 px: barra lateral no lugar da navegação inferior e, na página do programa, os dias da semana
     lado a lado, com a prescrição num painel à direita e arrastar para reordenar ou mover entre dias.
   - **Pronto quando:** dá para montar uma semana inteira de um programa no PC sem trocar de página.
 
-- [ ] **S6.7 — Visual minimalista e histórico em lista** · `M` · ADR-0056, ADR-0057
+- [x] **S6.7 — Visual minimalista e histórico em lista** · `M` · ADR-0056, ADR-0057
   - Listas sem caixa por item, sem quadrados de ícone decorativos, selos só com texto, destaques com filete ouro e
     campos de texto sem borda. No Histórico, a lista dos últimos treinos vem primeiro e o calendário fica recolhido
     atrás de um botão.
