@@ -3,6 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useSyncExternalStore } from 'react'
 import { banco as bancoPadrao, type BancoGymBro } from '../dados/banco'
+import { corrigirProgramasAtivos } from '../dados/programas'
 import { garantirInscricao } from '../pwa/push'
 import { lerChaveSync } from './chave'
 import { aplicarPull, confirmarPush, enfileirarTudo, lerMeta, lotesDaFila, META } from './motor'
@@ -72,6 +73,13 @@ async function rodar(banco: BancoGymBro): Promise<void> {
       await banco.meta.put({ chave: META.cursor, valor: pagina.cursor })
       if (!pagina.temMais) break
       pagina = await pull(chave, pagina.cursor)
+    }
+
+    // Regras que o "última escrita vence" por registro não garante; a correção sobe no push logo abaixo.
+    if (banco === bancoPadrao) {
+      const desativados = await corrigirProgramasAtivos()
+      if (desativados > 0)
+        console.info(`[sync] ${desativados} programa(s) ativo(s) a mais desativado(s)`)
     }
 
     // Push da fila, em lotes.

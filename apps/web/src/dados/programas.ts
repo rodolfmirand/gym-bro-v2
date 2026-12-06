@@ -2,6 +2,7 @@
 import {
   DiaSemana,
   inicioParaSemana,
+  programaAtivoVencedor,
   type DiaTreino,
   type Exercicio,
   type ExercicioPrescrito,
@@ -63,7 +64,10 @@ export function useProgramas(): ResumoPrograma[] | undefined {
     ])
     const semanasVivas = vivos(semanas)
     const diasVivos = vivos(dias)
+    // Só um aparece como ativo, mesmo antes da correção do sync (ADR-0058).
+    const ativoId = programaAtivoVencedor(vivos(programas))?.id
     return vivos(programas)
+      .map((p) => (p.ativo && p.id !== ativoId ? { ...p, ativo: false } : p))
       .sort((a, b) => Number(b.ativo) - Number(a.ativo) || b.createdAt - a.createdAt)
       .map((programa) => {
         const doPrograma = semanasVivas
@@ -121,8 +125,23 @@ export function useEstruturaPrograma(id: string | undefined): EstruturaPrograma 
 /** Estrutura do programa ativo (ADR-0035); `null` se nenhum está ativo, `undefined` enquanto carrega. */
 export function useProgramaAtivo(): EstruturaPrograma | null | undefined {
   return useLiveQuery(async () => {
-    const ativo = vivos(await banco.programas.toArray()).find((p) => p.ativo)
+    const ativo = programaAtivoVencedor(vivos(await banco.programas.toArray()))
     return ativo ? carregarEstrutura(ativo.id) : null
+  })
+}
+
+/**
+ * Deixa só um programa ativo (ADR-0058): dois aparelhos podem ter ativado programas diferentes antes de sincronizar.
+ * Desativa os perdedores com uma escrita normal, que sobe no sync. Devolve quantos desativou.
+ */
+export function corrigirProgramasAtivos(): Promise<number> {
+  return emTransacao(async () => {
+    const ativos = vivos(await banco.programas.toArray()).filter((p) => p.ativo)
+    if (ativos.length < 2) return 0
+    const vencedor = programaAtivoVencedor(ativos)
+    const perdedores = ativos.filter((p) => p.id !== vencedor?.id)
+    for (const p of perdedores) await repositorio.editar('programas', p.id, { ativo: false })
+    return perdedores.length
   })
 }
 
