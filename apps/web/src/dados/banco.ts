@@ -133,6 +133,20 @@ export class BancoGymBro extends Dexie {
             if (p.ativadoEm === undefined) p.ativadoEm = p.ativo ? agora : null
           })
       })
+    // Metas de volume em faixa (ADR-0049). Não muda índices; um número que já estivesse gravado vira { min, max }.
+    this.version(7)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('configuracoes')
+          .toCollection()
+          .modify((c: { metasSeriesSemanais?: Record<string, unknown> }) => {
+            const metas = c.metasSeriesSemanais ?? {}
+            for (const [grupo, meta] of Object.entries(metas))
+              if (typeof meta === 'number') metas[grupo] = { min: meta, max: meta }
+            c.metasSeriesSemanais = metas
+          }),
+      )
   }
 }
 

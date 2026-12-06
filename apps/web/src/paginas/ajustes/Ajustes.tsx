@@ -9,6 +9,7 @@ import { Card } from '../../ui/componentes/Card'
 import { formatarNumero } from '../../ui/formato'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
 import {
+  IconeMeta,
   IconeArmazenamento,
   IconeAtualizar,
   IconeAvancar,
@@ -36,6 +37,8 @@ export function Ajustes() {
     void armazenamentoPersistente().then(setPersistente)
   }, [])
 
+  const gruposComMeta = Object.keys(config?.metasSeriesSemanais ?? {}).length
+
   return (
     <Pagina titulo="Ajustes">
       <Link
@@ -51,6 +54,24 @@ export function Ajustes() {
             {config
               ? `Barra de ${formatarNumero(config.pesoBarraKg)} kg · ${tiposAnilha} ${tiposAnilha === 1 ? 'peso' : 'pesos'} de anilha`
               : 'Barra e anilhas'}
+          </span>
+        </span>
+        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+      </Link>
+
+      <Link
+        to="/ajustes/metas"
+        className="flex min-h-16 items-center gap-3 rounded-2xl border border-borda bg-superficie px-4 py-3 active:bg-superficie-alta"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
+          <IconeMeta aria-hidden width={26} height={26} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Metas de volume</span>
+          <span className="block text-sm text-texto-2">
+            {gruposComMeta === 0
+              ? 'Sem metas'
+              : `${gruposComMeta} ${gruposComMeta === 1 ? 'grupo' : 'grupos'} com meta`}
           </span>
         </span>
         <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />

@@ -3,6 +3,7 @@ import { LayoutApp } from './layout/LayoutApp'
 import { Ajustes } from './paginas/ajustes/Ajustes'
 import { CatalogoComponentes } from './paginas/ajustes/CatalogoComponentes'
 import { Equipamento } from './paginas/ajustes/Equipamento'
+import { MetasVolume } from './paginas/ajustes/MetasVolume'
 import { DetalheExercicio } from './paginas/exercicios/DetalheExercicio'
 import { ExerciciosArquivados } from './paginas/exercicios/ExerciciosArquivados'
 import { FormularioExercicio } from './paginas/exercicios/FormularioExercicio'
@@ -16,7 +17,6 @@ import { PreviaModelo } from './paginas/fichas/PreviaModelo'
 import { PrescricaoExercicio } from './paginas/fichas/PrescricaoExercicio'
 import { SeletorExercicios } from './paginas/fichas/SeletorExercicios'
 import { Historico } from './paginas/Historico'
-import { Progresso } from './paginas/Progresso'
 import { AdicionarExercicioSessao } from './paginas/treino/AdicionarExercicioSessao'
 import { ResumoSessao } from './paginas/treino/ResumoSessao'
 import { TelaSessao } from './paginas/treino/TelaSessao'
@@ -49,9 +49,14 @@ export const roteador = createBrowserRouter([
       { path: 'exercicios/:id', element: <DetalheExercicio /> },
       { path: 'historico', element: <Historico /> },
       { path: 'historico/:id', element: <ResumoSessao origem="historico" /> },
-      { path: 'progresso', element: <Progresso /> },
+      // Carregada só ao abrir a aba: o Recharts fica num pedaço à parte (ADR-0048).
+      {
+        path: 'progresso',
+        lazy: () => import('./paginas/Progresso').then((m) => ({ Component: m.Progresso })),
+      },
       { path: 'ajustes', element: <Ajustes /> },
       { path: 'ajustes/equipamento', element: <Equipamento /> },
+      { path: 'ajustes/metas', element: <MetasVolume /> },
       { path: 'ajustes/componentes', element: <CatalogoComponentes /> },
       { path: '*', element: <Treinar /> },
     ],
