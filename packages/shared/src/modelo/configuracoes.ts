@@ -12,6 +12,15 @@ export const Anilha = z.object({
 })
 export type Anilha = z.infer<typeof Anilha>
 
+/** Meta de séries semanais de um grupo muscular: uma faixa (ADR-0049). */
+export const MetaSeries = z
+  .object({
+    min: z.int().check(z.gte(0), z.lte(60)),
+    max: z.int().check(z.gte(0), z.lte(60)),
+  })
+  .check(z.refine((m) => m.min <= m.max, 'O mínimo não pode passar do máximo.'))
+export type MetaSeries = z.infer<typeof MetaSeries>
+
 /** Configurações do usuário: equipamento, descanso padrão e metas de volume (ADR-0007). */
 export const Configuracoes = z.object({
   ...camposRegistro,
@@ -19,8 +28,8 @@ export const Configuracoes = z.object({
   pesoBarraKg: Kg,
   anilhas: z.array(Anilha).check(z.maxLength(20)),
   descansoPadraoSegundos: z.int().check(z.gte(0), z.lte(1800)),
-  /** Meta de séries semanais por grupo muscular; grupos sem meta ficam de fora. */
-  metasSeriesSemanais: z.partialRecord(GrupoMuscular, z.int().check(z.gte(0), z.lte(60))),
+  /** Meta de séries semanais por grupo muscular, em faixa (ADR-0049); grupos sem meta ficam de fora. */
+  metasSeriesSemanais: z.partialRecord(GrupoMuscular, MetaSeries),
 })
 export type Configuracoes = z.infer<typeof Configuracoes>
 

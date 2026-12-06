@@ -1,6 +1,7 @@
 // Volume semanal por grupo muscular (ADR-0007, ADR-0044): séries que não são aquecimento, primário 1 e
 // secundário 0,5. Funções puras; quem chama escolhe as séries (ex.: as da semana, de segunda a domingo).
 import type { GrupoMuscular, TipoSerie } from '../modelo/catalogos'
+import type { MetaSeries } from '../modelo/configuracoes'
 import type { Exercicio } from '../modelo/exercicio'
 
 export type MusculosExercicio = Pick<Exercicio, 'musculosPrimarios' | 'musculosSecundarios'>
@@ -25,4 +26,14 @@ export function seriesPorGrupo(
     for (const g of new Set(ex.musculosSecundarios)) if (!primarios.has(g)) somar(g, 0.5)
   }
   return volume
+}
+
+/** Onde as séries da semana ficam em relação à meta (ADR-0049). */
+export type SituacaoMeta = 'abaixo' | 'dentro' | 'acima'
+
+/** Compara as séries (com as meias do secundário, sem arredondar) com a faixa da meta. */
+export function situacaoMeta(series: number, meta: MetaSeries): SituacaoMeta {
+  if (series < meta.min) return 'abaixo'
+  if (series > meta.max) return 'acima'
+  return 'dentro'
 }
