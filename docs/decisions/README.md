@@ -54,3 +54,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0047](0047-historico-e-calendario.md) | Histórico, calendário e correção de treinos passados | Aceita |
 | [0048](0048-graficos-de-progresso.md) | Gráficos de progresso | Aceita |
 | [0049](0049-metas-de-volume.md) | Metas de volume por grupo muscular | Aceita |
+| [0050](0050-sincronizacao-entre-dispositivos.md) | Sincronização entre dispositivos (servidor, protocolo e cliente) | Aceita |
