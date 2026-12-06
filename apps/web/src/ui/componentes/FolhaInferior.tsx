@@ -36,7 +36,7 @@ export function FolhaInferior({ aberta, onFechar, titulo, children }: Props) {
       }}
     >
       <div className="flex flex-col gap-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto h-1.5 w-10 rounded-full bg-borda" aria-hidden />
+        <div className="mx-auto h-1.5 w-10 rounded-full bg-borda lg:hidden" aria-hidden />
         <header className="flex items-center justify-between gap-3">
           <h2 id={idTitulo} className="text-lg font-semibold">
             {titulo}

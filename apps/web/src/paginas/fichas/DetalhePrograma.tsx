@@ -33,13 +33,17 @@ import {
 } from '../../ui/icones'
 import { caminhoDia, caminhoPrograma, juntar, plural } from './caminhos'
 import { FolhaDia, primeiroDiaLivre } from './FolhaDia'
+import { SemanaEmColunas } from './SemanaEmColunas'
+import { useTelaLarga } from '../../ui/useTelaLarga'
 
 /**
  * Estrutura do programa (S2.1, ADR-0028): semanas do mesociclo (com deload), e em cada semana os dias de treino
  * por dia da semana. A semana aberta fica no endereço (`?semana=2`). Tocar num dia abre o editor (S2.2).
+ * No PC, os dias da semana ficam lado a lado e o dia aberto no painel define a semana (ADR-0055).
  */
 export function DetalhePrograma() {
-  const { id = '' } = useParams()
+  const { id = '', diaId } = useParams()
+  const largo = useTelaLarga()
   const navegar = useNavigate()
   const local = useLocation()
   const [parametros, setParametros] = useSearchParams()
@@ -68,14 +72,28 @@ export function DetalhePrograma() {
   // Sem `?semana`, abre a semana atual do programa ativo (ADR-0035); a de um inativo é a 1.
   const atualDoAtivo = programa.ativo ? indiceSemanaAtual(programa.inicioEm, semanas.length) : 0
   const pedida = Number(parametros.get('semana') ?? String(atualDoAtivo + 1))
-  const indice = Number.isInteger(pedida) ? Math.min(Math.max(pedida, 1), semanas.length) - 1 : 0
+  // Com um dia aberto no painel do PC, vale a semana dele.
+  const semanaDoDia = diaId
+    ? semanas.findIndex((s) => diasPorSemana.get(s.id)?.some((d) => d.id === diaId))
+    : -1
+  const indice =
+    semanaDoDia >= 0
+      ? semanaDoDia
+      : Number.isInteger(pedida)
+        ? Math.min(Math.max(pedida, 1), semanas.length) - 1
+        : 0
   const semana = semanas[indice]
   const dias = semana ? (diasPorSemana.get(semana.id) ?? []) : []
   const deloads = semanas.filter((s) => s.deload).map((s) => s.ordem + 1)
   const usados = new Set(dias.map((d) => d.diaSemana).filter((d) => d !== null))
 
   const abrirSemana = (numero: number) =>
-    setParametros(numero !== atualDoAtivo + 1 ? { semana: String(numero) } : {}, { replace: true })
+    diaId
+      ? // Trocar de semana fecha o painel: o dia aberto é de outra semana.
+        navegar(caminhoPrograma(programa.id, numero))
+      : setParametros(numero !== atualDoAtivo + 1 ? { semana: String(numero) } : {}, {
+          replace: true,
+        })
 
   async function executar(acao: () => Promise<unknown>) {
     setErro(null)
@@ -89,6 +107,7 @@ export function DetalhePrograma() {
   return (
     <Pagina
       titulo={programa.nome}
+      larga={largo}
       voltar={botaoVoltar}
       acao={
         <BotaoIcone
@@ -123,7 +142,52 @@ export function DetalhePrograma() {
         }
       />
 
-      {semana && (
+      {semana && largo && (
+        <section aria-label={`Semana ${semana.ordem + 1}`} className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <h2 className="text-lg font-semibold">Semana {semana.ordem + 1}</h2>
+            <div className="w-72">
+              <Interruptor
+                rotulo="Semana de deload"
+                ligado={semana.deload}
+                onChange={(v) => void executar(() => marcarDeload(semana.id, v))}
+              />
+            </div>
+            <div className="ml-auto flex gap-2">
+              <Botao variante="secundario" icone={IconeMais} onClick={() => setNovoDiaAberto(true)}>
+                Adicionar dia
+              </Botao>
+              <Botao
+                variante="fantasma"
+                icone={IconeDuplicar}
+                disabled={semanas.length >= MAX_SEMANAS}
+                onClick={() =>
+                  void executar(async () => {
+                    await duplicarSemana(semana.id)
+                    abrirSemana(semanas.length + 1)
+                  })
+                }
+              >
+                Duplicar semana
+              </Botao>
+            </div>
+          </div>
+          {dias.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-borda py-10 text-center text-texto-2">
+              Nenhum dia de treino nesta semana.
+            </p>
+          ) : (
+            <SemanaEmColunas
+              programaId={programa.id}
+              semanaId={semana.id}
+              dias={dias}
+              onErro={setErro}
+            />
+          )}
+        </section>
+      )}
+
+      {semana && !largo && (
         <Card titulo={`Semana ${semana.ordem + 1}`}>
           <Interruptor
             rotulo="Semana de deload"
@@ -184,12 +248,13 @@ export function DetalhePrograma() {
         </p>
       )}
 
-      <div className="mt-2 flex flex-col gap-2">
+      <div className="mt-2 flex flex-col gap-2 lg:flex-row lg:justify-end">
         {semana && semanas.length > 1 && (
           <Botao
             variante="fantasma"
             icone={IconeRemover}
             larguraTotal
+            className="lg:w-auto"
             onClick={() => setConfirmar('semana')}
           >
             Remover a semana {semana.ordem + 1}
@@ -199,6 +264,7 @@ export function DetalhePrograma() {
           variante="perigo"
           icone={IconeRemover}
           larguraTotal
+          className="lg:w-auto"
           onClick={() => setConfirmar('programa')}
         >
           Excluir programa

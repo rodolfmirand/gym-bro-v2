@@ -10,11 +10,11 @@ import { FormularioExercicio } from './paginas/exercicios/FormularioExercicio'
 import { GrupoExercicios } from './paginas/exercicios/GrupoExercicios'
 import { ListaExercicios } from './paginas/exercicios/ListaExercicios'
 import { Fichas } from './paginas/Fichas'
-import { DetalhePrograma } from './paginas/fichas/DetalhePrograma'
 import { EditorDia } from './paginas/fichas/EditorDia'
 import { FormularioPrograma } from './paginas/fichas/FormularioPrograma'
 import { PreviaModelo } from './paginas/fichas/PreviaModelo'
 import { PrescricaoExercicio } from './paginas/fichas/PrescricaoExercicio'
+import { ProgramaComPainel } from './paginas/fichas/ProgramaComPainel'
 import { SeletorExercicios } from './paginas/fichas/SeletorExercicios'
 import { Historico } from './paginas/Historico'
 import { AdicionarExercicioSessao } from './paginas/treino/AdicionarExercicioSessao'
@@ -34,12 +34,15 @@ export const roteador = createBrowserRouter([
       { path: 'fichas/novo', element: <FormularioPrograma /> },
       { path: 'fichas/modelos/:slug', element: <PreviaModelo /> },
       { path: 'fichas/:id/editar', element: <FormularioPrograma /> },
-      { path: 'fichas/:id', element: <DetalhePrograma /> },
-      { path: 'fichas/:id/dia/:diaId', element: <EditorDia /> },
-      { path: 'fichas/:id/dia/:diaId/adicionar', element: <SeletorExercicios /> },
       {
-        path: 'fichas/:id/dia/:diaId/exercicio/:prescritoId',
-        element: <PrescricaoExercicio />,
+        // No PC, o dia, a busca e a prescrição abrem num painel ao lado da estrutura (ADR-0055).
+        path: 'fichas/:id',
+        element: <ProgramaComPainel />,
+        children: [
+          { path: 'dia/:diaId', element: <EditorDia /> },
+          { path: 'dia/:diaId/adicionar', element: <SeletorExercicios /> },
+          { path: 'dia/:diaId/exercicio/:prescritoId', element: <PrescricaoExercicio /> },
+        ],
       },
       { path: 'exercicios', element: <ListaExercicios /> },
       { path: 'exercicios/grupo/:grupo', element: <GrupoExercicios /> },

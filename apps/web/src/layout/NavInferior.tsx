@@ -27,8 +27,8 @@ type Item = {
   tambem?: string[]
 }
 
-/** Treinar fica no centro, em destaque (ADR-0021). */
-const itens: Item[] = [
+/** Treinar fica no centro, em destaque (ADR-0021). A barra lateral do PC usa os mesmos itens (ADR-0055). */
+export const itensNavegacao: Item[] = [
   {
     para: '/fichas',
     rotulo: 'Fichas',
@@ -74,58 +74,60 @@ export function NavInferior() {
   return (
     <nav
       aria-label="Principal"
-      className="border-t border-borda bg-fundo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="border-t border-borda bg-fundo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="grid grid-cols-5">
-        {itens.map(({ para, rotulo, icone: Icone, iconeAtivo: IconeAtivo, destaque, tambem }) => (
-          <li key={para}>
-            <NavLink
-              to={para}
-              end={para === '/'}
-              // Sem texto visível (ADR-0022): o nome fica para leitores de tela.
-              aria-label={destaque && emAndamento ? `${rotulo}, treino em andamento` : rotulo}
-              className={({ isActive }) =>
-                cx(
-                  'flex min-h-14 items-center justify-center',
-                  isActive || ativaPorOutraRota(tambem) ? 'text-ouro' : 'text-texto-2',
-                )
-              }
-            >
-              {({ isActive: ativaNaRota }) => {
-                const isActive = ativaNaRota || ativaPorOutraRota(tambem)
-                return destaque ? (
-                  <span className="relative -mt-6 flex size-14 items-center justify-center rounded-full bg-ouro text-fundo shadow-lg shadow-black/40 ring-4 ring-fundo transition-colors active:bg-ouro-pressionado">
-                    {isActive ? (
-                      <IconeAtivo aria-hidden width={28} height={28} />
-                    ) : (
-                      <Icone aria-hidden width={28} height={28} />
-                    )}
-                    {/* Ponto de treino em andamento (ADR-0037). */}
-                    {emAndamento && (
-                      <span
-                        aria-hidden
-                        className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-ouro ring-3 ring-fundo"
-                      />
-                    )}
-                  </span>
-                ) : (
-                  <span
-                    className={cx(
-                      'flex h-10 w-14 items-center justify-center rounded-full transition-colors',
-                      isActive && 'bg-ouro/15',
-                    )}
-                  >
-                    {isActive ? (
-                      <IconeAtivo aria-hidden width={26} height={26} />
-                    ) : (
-                      <Icone aria-hidden width={26} height={26} />
-                    )}
-                  </span>
-                )
-              }}
-            </NavLink>
-          </li>
-        ))}
+        {itensNavegacao.map(
+          ({ para, rotulo, icone: Icone, iconeAtivo: IconeAtivo, destaque, tambem }) => (
+            <li key={para}>
+              <NavLink
+                to={para}
+                end={para === '/'}
+                // Sem texto visível (ADR-0022): o nome fica para leitores de tela.
+                aria-label={destaque && emAndamento ? `${rotulo}, treino em andamento` : rotulo}
+                className={({ isActive }) =>
+                  cx(
+                    'flex min-h-14 items-center justify-center',
+                    isActive || ativaPorOutraRota(tambem) ? 'text-ouro' : 'text-texto-2',
+                  )
+                }
+              >
+                {({ isActive: ativaNaRota }) => {
+                  const isActive = ativaNaRota || ativaPorOutraRota(tambem)
+                  return destaque ? (
+                    <span className="relative -mt-6 flex size-14 items-center justify-center rounded-full bg-ouro text-fundo shadow-lg shadow-black/40 ring-4 ring-fundo transition-colors active:bg-ouro-pressionado">
+                      {isActive ? (
+                        <IconeAtivo aria-hidden width={28} height={28} />
+                      ) : (
+                        <Icone aria-hidden width={28} height={28} />
+                      )}
+                      {/* Ponto de treino em andamento (ADR-0037). */}
+                      {emAndamento && (
+                        <span
+                          aria-hidden
+                          className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-ouro ring-3 ring-fundo"
+                        />
+                      )}
+                    </span>
+                  ) : (
+                    <span
+                      className={cx(
+                        'flex h-10 w-14 items-center justify-center rounded-full transition-colors',
+                        isActive && 'bg-ouro/15',
+                      )}
+                    >
+                      {isActive ? (
+                        <IconeAtivo aria-hidden width={26} height={26} />
+                      ) : (
+                        <Icone aria-hidden width={26} height={26} />
+                      )}
+                    </span>
+                  )
+                }}
+              </NavLink>
+            </li>
+          ),
+        )}
       </ul>
     </nav>
   )

@@ -73,6 +73,25 @@ dialog.folha-inferior[open] {
   animation: folha-sobe 180ms ease-out;
 }
 
+/* No PC (ADR-0055), a folha vira um diálogo no centro da tela. */
+@media (min-width: 1024px) {
+  dialog.folha-inferior {
+    margin: auto;
+    border-radius: 1.5rem;
+  }
+
+  dialog.folha-inferior[open] {
+    animation: folha-aparece 150ms ease-out;
+  }
+}
+
+@keyframes folha-aparece {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
 dialog.folha-inferior::backdrop {
   background: rgb(0 0 0 / 0.6);
 }

@@ -451,6 +451,62 @@ export function reordenarExercicios(diaId: string, ids: string[]): Promise<void>
   })
 }
 
+/**
+ * Move o exercício para outro dia, na posição `indice` (editor de PC, ADR-0055). Ele sai do superset em que
+ * estava (o grupo é do dia) e os dois dias são renumerados.
+ */
+export function moverExercicioParaDia(
+  prescritoId: string,
+  diaDestinoId: string,
+  indice: number,
+): Promise<void> {
+  return emTransacao(async () => {
+    const ex = await repositorio.obter('exerciciosPrescritos', prescritoId)
+    if (!ex || ex.diaTreinoId === diaDestinoId) return
+    const origem = (await emOrdem(ex.diaTreinoId)).filter((e) => e.id !== prescritoId)
+    const destino = await emOrdem(diaDestinoId)
+    const posicao = Math.min(Math.max(indice, 0), destino.length)
+    await repositorio.editar('exerciciosPrescritos', prescritoId, {
+      diaTreinoId: diaDestinoId,
+      ordem: posicao,
+      grupoSuperset: null,
+    })
+    destino.splice(posicao, 0, {
+      ...ex,
+      diaTreinoId: diaDestinoId,
+      ordem: posicao,
+      grupoSuperset: null,
+    })
+    await gravarOrdem(origem, normalizarGrupos(origem))
+    await gravarOrdem(destino, normalizarGrupos(destino))
+  })
+}
+
+export type ExercicioDoDia = { prescrito: ExercicioPrescrito; exercicio: Exercicio | undefined }
+
+/** Exercícios de cada dia da semana, em ordem, com o cadastro (editor de PC, ADR-0055). */
+export function useExerciciosDaSemana(
+  semanaId: string | undefined,
+): Map<string, ExercicioDoDia[]> | undefined {
+  return useLiveQuery(async () => {
+    const porDia = new Map<string, ExercicioDoDia[]>()
+    if (!semanaId) return porDia
+    const dias = await diasDa(semanaId)
+    const prescritos = vivos(
+      await banco.exerciciosPrescritos
+        .where('diaTreinoId')
+        .anyOf(dias.map((d) => d.id))
+        .toArray(),
+    ).sort((a, b) => a.ordem - b.ordem)
+    const cadastro = await banco.exercicios.bulkGet(prescritos.map((p) => p.exercicioId))
+    for (const d of dias) porDia.set(d.id, [])
+    prescritos.forEach((prescrito, i) =>
+      porDia.get(prescrito.diaTreinoId)?.push({ prescrito, exercicio: cadastro[i] }),
+    )
+    return porDia
+  }, [semanaId])
+}
+
 export function removerExercicio(prescritoId: string): Promise<void> {
   return emTransacao(async () => {
     const ex = await repositorio.obter('exerciciosPrescritos', prescritoId)
