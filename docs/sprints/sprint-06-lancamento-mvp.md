@@ -37,6 +37,13 @@
     lado a lado, com a prescrição num painel à direita e arrastar para reordenar ou mover entre dias.
   - **Pronto quando:** dá para montar uma semana inteira de um programa no PC sem trocar de página.
 
+- [ ] **S6.7 — Visual minimalista e histórico em lista** · `M` · ADR-0056, ADR-0057
+  - Listas sem caixa por item, sem quadrados de ícone decorativos, selos só com texto, destaques com filete ouro e
+    campos de texto sem borda. No Histórico, a lista dos últimos treinos vem primeiro e o calendário fica recolhido
+    atrás de um botão.
+  - **Pronto quando:** nenhuma tela tem lista em caixas com borda e o Histórico abre na lista do mais recente para o
+    mais antigo.
+
 - [ ] **S6.5 — Semana de uso real** · `G`
   - Usar o app em todos os treinos de uma semana; anotar e corrigir os problemas encontrados.
   - **Pronto quando:** a lista de problemas da semana está resolvida ou movida para o backlog.
