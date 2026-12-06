@@ -73,6 +73,7 @@ import { DetalheAnilhas } from './Anilhas'
 import { CardExercicio, type AvisoRecorde, type ValoresTela } from './CardExercicio'
 import { EditorNota } from './EditorNota'
 import { Cronometro } from './Cronometro'
+import { sincronizar } from '../../sync/sincronizar'
 
 const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
@@ -353,6 +354,8 @@ export function TelaSessao() {
     await executar(async () => {
       await finalizarSessao(sessao.id)
       await cancelarDescansoDe({ sessaoId: sessao.id })
+      // Treino terminado: sobe para o servidor (ADR-0050). Roda em segundo plano.
+      void sincronizar()
       navegar(`/treino/${sessao.id}/resumo`, { replace: true })
     })
   }

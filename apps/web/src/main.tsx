@@ -5,6 +5,7 @@ import './estilos.css'
 import { semearBiblioteca } from './dados/semente'
 import { pedirArmazenamentoPersistente } from './pwa/armazenamento'
 import { roteador } from './rotas'
+import { iniciarSync } from './sync/sincronizar'
 
 const raiz = document.getElementById('raiz')
 if (!raiz) throw new Error('Elemento #raiz não encontrado')
@@ -26,4 +27,7 @@ if (import.meta.env.DEV) {
 void pedirArmazenamentoPersistente()
 
 // Grava ou atualiza a biblioteca de exercícios no banco local (S1.3).
-semearBiblioteca().catch((erro: unknown) => console.error('Falha ao gravar a biblioteca', erro))
+// Depois dela, a sincronização: na abertura e nos gatilhos automáticos (ADR-0050).
+semearBiblioteca()
+  .catch((erro: unknown) => console.error('Falha ao gravar a biblioteca', erro))
+  .finally(iniciarSync)

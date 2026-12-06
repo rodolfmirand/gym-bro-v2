@@ -1,29 +1,20 @@
 // Banco local (IndexedDB via Dexie): a fonte da verdade dos dados (ADR-0005, ADR-0023).
 import {
-  Configuracoes,
-  DiaTreino,
-  Exercicio,
-  ExercicioPrescrito,
-  ExercicioSessao,
-  Programa,
-  SemanaPrograma,
-  SerieExecutada,
-  Sessao,
+  esquemasSync,
+  type Configuracoes,
+  type DiaTreino,
+  type Exercicio,
+  type ExercicioPrescrito,
+  type ExercicioSessao,
+  type Programa,
+  type SemanaPrograma,
+  type SerieExecutada,
+  type Sessao,
 } from '@gymbro/shared'
 import { Dexie, type EntityTable } from 'dexie'
 
-/** Tabelas de registros sincronizáveis e o schema que valida cada uma. */
-export const esquemas = {
-  exercicios: Exercicio,
-  programas: Programa,
-  semanasPrograma: SemanaPrograma,
-  diasTreino: DiaTreino,
-  exerciciosPrescritos: ExercicioPrescrito,
-  sessoes: Sessao,
-  exerciciosSessao: ExercicioSessao,
-  seriesExecutadas: SerieExecutada,
-  configuracoes: Configuracoes,
-} as const
+/** Tabelas de registros sincronizáveis e o schema que valida cada uma (o mapa é o mesmo do servidor). */
+export const esquemas = esquemasSync
 
 export type NomeTabela = keyof typeof esquemas
 
@@ -41,7 +32,7 @@ export type RegistroDe<T extends NomeTabela> = {
 
 /**
  * Registro alterado que ainda não foi enviado ao servidor. Uma entrada por registro: o envio manda o estado
- * mais recente, então alterações repetidas do mesmo registro não acumulam (o envio entra na Sprint 5).
+ * mais recente, então alterações repetidas do mesmo registro não acumulam (ADR-0050).
  */
 export interface PendenciaSync {
   tabela: NomeTabela
@@ -49,7 +40,7 @@ export interface PendenciaSync {
   enfileiradoEm: number
 }
 
-/** Valores locais do aparelho, que não sincronizam (id do aparelho, cursor do sync, versão do seed). */
+/** Valores locais do aparelho, que não sincronizam (id do aparelho, cursor e servidor do sync, versão do seed). */
 export interface MetaLocal {
   chave: string
   valor: string | number

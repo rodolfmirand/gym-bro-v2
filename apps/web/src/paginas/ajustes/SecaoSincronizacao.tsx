@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
+import { apresentar, textoUltimaSync } from '../../sync/apresentacao'
 import { lerChaveSync, salvarChaveSync, testarConexao, type ResultadoTeste } from '../../sync/chave'
+import { chaveMudou, sincronizar, useStatusSync } from '../../sync/sincronizar'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
@@ -11,6 +13,7 @@ import {
   IconeOcultar,
   IconeOffline,
   IconeSincronizado,
+  IconeSincronizando,
 } from '../../ui/icones'
 
 type Estado =
@@ -27,7 +30,47 @@ const mensagens: Record<ResultadoTeste['estado'], { texto: string; ok: boolean }
   erro: { texto: 'Não foi possível testar a chave.', ok: false },
 }
 
-/** S0.8 — chave de sincronização deste dispositivo (ADR-0006). */
+/** Estado do sync com a chave salva (S5.3, ADR-0050): o texto, o último sync e o botão manual. */
+function EstadoSync() {
+  const resumo = useStatusSync()
+  const a = apresentar(resumo)
+  if (!a) return null
+  const Icone = a.icone
+  return (
+    <div className="mb-4 flex flex-col gap-3 rounded-xl bg-superficie-alta p-3">
+      <div role="status" className="flex items-start gap-2">
+        <Icone
+          aria-hidden
+          width={20}
+          height={20}
+          className={cx(
+            'mt-px shrink-0',
+            a.alerta ? 'text-alerta' : 'text-texto-2',
+            a.girando && 'motion-safe:animate-spin',
+          )}
+        />
+        <span className="min-w-0 flex-1 text-sm">
+          <span className={cx('block', a.alerta && 'text-alerta')}>{a.texto}</span>
+          <span className="block text-texto-2">
+            {resumo.ultimaSync
+              ? `Última sincronização: ${textoUltimaSync(resumo.ultimaSync)}`
+              : 'Ainda não sincronizou neste aparelho'}
+          </span>
+        </span>
+      </div>
+      <Botao
+        variante="secundario"
+        icone={IconeSincronizando}
+        disabled={resumo.estado === 'sincronizando'}
+        onClick={() => void sincronizar()}
+      >
+        Sincronizar agora
+      </Botao>
+    </div>
+  )
+}
+
+/** S0.8 — chave de sincronização deste dispositivo (ADR-0006); S5.3 — estado do sync (ADR-0050). */
 export function SecaoSincronizacao() {
   const [chave, setChave] = useState(() => lerChaveSync() ?? '')
   const [visivel, setVisivel] = useState(false)
@@ -40,11 +83,15 @@ export function SecaoSincronizacao() {
     if (!limpa) return
     salvarChaveSync(limpa)
     setEstado({ tipo: 'testando' })
-    setEstado({ tipo: 'resultado', resultado: await testarConexao(limpa) })
+    const resultado = await testarConexao(limpa)
+    setEstado({ tipo: 'resultado', resultado })
+    // Chave salva: sincroniza na hora (ADR-0050); sem conexão, fica para o próximo gatilho.
+    chaveMudou()
   }
 
   function remover() {
     salvarChaveSync(null)
+    chaveMudou()
     setChave('')
     setEstado({ tipo: 'ocioso' })
   }
@@ -64,6 +111,7 @@ export function SecaoSincronizacao() {
       <p className="mb-4 text-sm text-texto-2">
         Sem a chave, seus dados ficam só neste aparelho. Com ela, o app sincroniza com o servidor.
       </p>
+      {salva && <EstadoSync />}
       <form onSubmit={salvarETestar} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-texto-2">Chave de sincronização</span>
