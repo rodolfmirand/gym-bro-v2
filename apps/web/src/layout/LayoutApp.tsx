@@ -7,7 +7,6 @@ import { IconeOffline } from '../ui/icones'
 import { useOnline } from '../ui/useOnline'
 import { BarraDescanso } from './BarraDescanso'
 import { EspacoVoltar } from './espacoVoltar'
-import { IndicadorSync } from './IndicadorSync'
 import { NavInferior } from './NavInferior'
 
 /** A retomada da sessão só acontece uma vez, na abertura do app (o StrictMode roda o efeito duas vezes). */
@@ -34,20 +33,20 @@ export function LayoutApp() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-lg flex-col">
-      {/* Voltar da página à esquerda; logo à direita, sem o nome do app (ADR-0034), com o estado do sync ao lado. */}
-      <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-fundo/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur">
+      {/* Voltar da página à esquerda, logo no centro e aviso "Offline" à direita (ADR-0034, ADR-0051). As colunas
+          das pontas têm a mesma largura, então o logo fica no centro exato da tela. */}
+      <header className="sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 bg-fundo/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur">
         {/* -ml-3: a seta do voltar (sem fundo) alinha com a margem do conteúdo. */}
-        <div ref={setEspacoVoltar} className="-ml-3 flex min-h-12 flex-1 items-center" />
-        {/* Offline, o aviso já diz tudo; online, o estado do sync (só com chave, ADR-0050). */}
-        {online ? (
-          <IndicadorSync />
-        ) : (
-          <span className="flex items-center gap-1.5 rounded-full bg-superficie px-3 py-1 text-xs text-texto-2">
-            <IconeOffline aria-hidden width={16} height={16} />
-            Offline
-          </span>
-        )}
+        <div ref={setEspacoVoltar} className="-ml-3 flex min-h-12 items-center" />
         <img src="/logo-ouro.svg" alt="GymBro" width={32} height={32} className="rounded-lg" />
+        <div className="flex justify-end">
+          {!online && (
+            <span className="flex items-center gap-1.5 rounded-full bg-superficie px-3 py-1 text-xs text-texto-2">
+              <IconeOffline aria-hidden width={16} height={16} />
+              Offline
+            </span>
+          )}
+        </div>
       </header>
 
       {/* pb-10: espaço para o círculo da aba Treinar, que sobe acima da barra (ADR-0021). */}
