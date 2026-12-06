@@ -25,7 +25,7 @@ Itens das fases 2 e 3 (ADR-0009) e itens adiados. Viram sprints depois do MVP, n
 - Wearables (Health Connect).
 - Compartilhar treino ou PR como imagem.
 - Medidas, fotos, sono e notas de lesão.
-- Versão desktop da interface.
+- Versão desktop das outras abas (o editor de fichas para PC entrou no MVP, ADR-0055).
 - Login multiusuário (abrir ao público, ADR-0002 e ADR-0006).
 
 ## Adiados

@@ -32,6 +32,11 @@
   - Exportar todos os dados em JSON, já que não há backup automático do banco.
   - **Pronto quando:** o arquivo exportado contém todo o histórico. Entra no MVP só a exportação (ADR-0053).
 
+- [ ] **S6.6 — Versão para PC do editor de fichas** · `G` · ADR-0055
+  - A partir de 1024 px: barra lateral no lugar da navegação inferior e, na página do programa, os dias da semana
+    lado a lado, com a prescrição num painel à direita e arrastar para reordenar ou mover entre dias.
+  - **Pronto quando:** dá para montar uma semana inteira de um programa no PC sem trocar de página.
+
 - [ ] **S6.5 — Semana de uso real** · `G`
   - Usar o app em todos os treinos de uma semana; anotar e corrigir os problemas encontrados.
   - **Pronto quando:** a lista de problemas da semana está resolvida ou movida para o backlog.
