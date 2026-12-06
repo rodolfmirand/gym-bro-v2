@@ -27,7 +27,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0020](0020-deploy-pela-cli-sem-github.md) | Deploy pela CLI da Railway, sem conectar o GitHub | Aceita |
 | [0021](0021-aba-treinar-no-centro.md) | Aba Treinar destacada no centro da navegação | Aceita (alterada por ADR-0022) |
 | [0022](0022-abas-so-com-icone.md) | Abas da navegação só com ícone | Aceita |
-| [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita (alterada por ADR-0028, ADR-0031, ADR-0037 e ADR-0042) |
+| [0023](0023-modelo-de-dados.md) | Modelo de dados local-first | Aceita (alterada por ADR-0028, ADR-0031, ADR-0037, ADR-0042 e ADR-0049) |
 | [0024](0024-carga-por-lado-e-unilateral.md) | Carga total, por lado ou unilateral | Aceita |
 | [0025](0025-biblioteca-dentro-da-aba-fichas.md) | Biblioteca de exercícios dentro da aba Fichas | Aceita |
 | [0026](0026-icones-de-musculo-e-equipamento.md) | Ícones de grupo muscular e de equipamento | Aceita (alterada por ADR-0033) |
@@ -52,3 +52,5 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0045](0045-recordes.md) | Recordes (PRs) | Aceita |
 | [0046](0046-sugestao-de-carga.md) | Sugestão de carga pela regra de progressão | Aceita |
 | [0047](0047-historico-e-calendario.md) | Histórico, calendário e correção de treinos passados | Aceita |
+| [0048](0048-graficos-de-progresso.md) | Gráficos de progresso | Aceita |
+| [0049](0049-metas-de-volume.md) | Metas de volume por grupo muscular | Aceita |

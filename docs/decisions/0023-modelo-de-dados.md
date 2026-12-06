@@ -1,6 +1,6 @@
 # ADR-0023: Modelo de dados local-first
 
-- **Status:** Aceita (alterada por ADR-0028, ADR-0031, ADR-0037 e ADR-0042)
+- **Status:** Aceita (alterada por ADR-0028, ADR-0031, ADR-0037, ADR-0042 e ADR-0049)
 - **Data:** 2026-12-02
 - **Decisores:** Claude (proposta, tarefa S1.1); aprovado pelo usuário
 - **Relacionadas:** ADR-0005, ADR-0007, ADR-0009, ADR-0017, ADR-0024
