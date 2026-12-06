@@ -62,3 +62,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0055](0055-versao-para-pc-do-editor-de-fichas.md)         | Versão para PC do editor de fichas                                     | Aceita                                                                  |
 | [0056](0056-caixas-minimalistas.md)                        | Caixas minimalistas                                                    | Aceita                                                                  |
 | [0057](0057-historico-com-lista-e-calendario-recolhido.md) | Histórico com a lista dos últimos treinos e o calendário recolhido     | Aceita                                                                  |
+| [0058](0058-um-programa-ativo-apos-sincronizar.md)         | Um só programa ativo depois de sincronizar                             | Aceita                                                                  |
