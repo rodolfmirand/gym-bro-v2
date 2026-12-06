@@ -58,3 +58,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0051](0051-logo-no-centro-do-cabecalho.md) | Logo no centro do cabeçalho e sem o ícone de sincronização | Aceita |
 | [0052](0052-push-no-fim-do-descanso.md) | Web Push no fim do descanso | Aceita |
 | [0053](0053-backup-manual-em-json.md) | Backup manual em JSON | Aceita |
+| [0054](0054-nome-do-app-gymceratops.md) | Nome do app: Gymceratops | Aceita |
