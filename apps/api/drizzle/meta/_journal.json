@@ -15,6 +15,13 @@
       "when": 1796584017375,
       "tag": "0001_sync_registros",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796592690842,
+      "tag": "0002_push_inscricoes",
+      "breakpoints": true
     }
   ]
 }

@@ -37,3 +37,16 @@ export const registros = pgTable(
     uniqueIndex('registros_cursor_idx').on(t.cursor),
   ],
 )
+
+/**
+ * Inscrições de Web Push dos aparelhos (ADR-0052), com no máximo um aviso agendado por inscrição: o horário em ms
+ * (`null` = nada agendado) e a URL que a notificação abre.
+ */
+export const inscricoesPush = pgTable('inscricoes_push', {
+  endpoint: text('endpoint').primaryKey(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  agendadoPara: bigint('agendado_para', { mode: 'number' }),
+  url: text('url'),
+  atualizadaEm: timestamp('atualizada_em', { withTimezone: true }).notNull().defaultNow(),
+})
