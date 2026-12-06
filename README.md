@@ -1,4 +1,4 @@
-# GymBro
+# Gymceratops
 
 PWA pessoal de treino de musculação e powerlifting: fichas, séries, recordes e progresso, funcionando offline.
 
