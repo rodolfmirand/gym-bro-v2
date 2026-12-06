@@ -4,7 +4,9 @@
 
 **Entrega:** abas Histórico e Progresso completas; PRs e sugestões aparecendo durante o treino.
 
-**Status:** em andamento
+**Status:** concluída em 2026-12-06 (biblioteca de cálculos, recordes durante o treino, sugestão de carga com
+o motivo, histórico com calendário e correção de séries, aba Progresso com e1RM, tonelagem e séries por grupo, e
+metas de volume em faixa)
 
 ## Tarefas
 
@@ -32,11 +34,11 @@
   - Histórico por exercício (no detalhe da biblioteca).
   - **Pronto quando:** dá para abrir qualquer treino passado e corrigir um valor.
 
-- [ ] **S4.5 — Gráficos de progresso** · `G` · ADR-0004
+- [x] **S4.5 — Gráficos de progresso** · `G` · ADR-0004, ADR-0048
   - e1RM por exercício ao longo do tempo; tonelagem por sessão/semana; séries semanais por grupo muscular.
   - Filtro de período.
   - **Pronto quando:** os gráficos dos três levantamentos principais refletem os treinos registrados.
 
-- [ ] **S4.6 — Metas de volume** · `P` · ADR-0007
+- [x] **S4.6 — Metas de volume** · `P` · ADR-0007, ADR-0049
   - Meta de séries semanais por grupo muscular (faixa configurável) e comparação no gráfico de volume.
   - **Pronto quando:** o gráfico mostra se cada grupo está abaixo, dentro ou acima da meta.
