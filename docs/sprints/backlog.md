@@ -20,7 +20,7 @@ Itens das fases 2 e 3 (ADR-0009) e itens adiados. Viram sprints depois do MVP, n
 
 ## Fase 3 — futuro
 
-- Importar e exportar dados (CSV/JSON).
+- Importar dados do backup em JSON (a exportação entrou no MVP, ADR-0053) e exportar em CSV.
 - Vídeos ou GIFs de execução.
 - Wearables (Health Connect).
 - Compartilhar treino ou PR como imagem.

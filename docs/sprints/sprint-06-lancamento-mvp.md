@@ -4,27 +4,33 @@
 
 **Entrega:** MVP usado por uma semana inteira de treino (segunda a sábado) sem bloqueios.
 
-**Status:** não iniciada
+**Status:** em andamento
 
 ## Tarefas
 
-- [ ] **S6.1 — Push no fim do descanso** · `M` · ADR-0008
+- [x] **S6.1 — Push no fim do descanso** · `M` · ADR-0008, ADR-0052
   - Web Push (VAPID): o app agenda no servidor a notificação para o horário de término do descanso.
   - Cancelar ao pular ou ajustar o timer; sem internet, continua só o aviso local.
   - **Pronto quando:** com internet e o app em segundo plano, a notificação chega no fim do descanso.
 
-- [ ] **S6.2 — Revisão de UX** · `M` · ADR-0010
+- [x] **S6.2 — Revisão de UX** · `M` · ADR-0010
   - Estados vazios, mensagens de erro, confirmações de exclusão, contraste (WCAG AA) e tamanho de toque.
   - Feedbacks que seriam do mascote (PR, fim de descanso, treino pulado) com UI simples (ADR-0012).
   - **Pronto quando:** o usuário passa pelas telas principais sem dúvidas.
+  - Revisão (375 px): textos passam AA (pior caso 4,96:1); estados vazios e confirmações já cobriam as telas, e os
+    feedbacks de recorde, fim de descanso e treino pulado já existem. Corrigido: chips e dias do calendário do
+    histórico de 40 para 44 px; remover a chave de sincronização agora pede confirmação.
 
-- [ ] **S6.3 — Qualidade do PWA** · `P`
+- [x] **S6.3 — Qualidade do PWA** · `P`
   - Auditoria Lighthouse (PWA, performance, acessibilidade); conferir offline completo e atualização de versão.
   - **Pronto quando:** sem problemas críticos na auditoria.
+  - Auditoria (Lighthouse 13, que não tem mais a categoria PWA): acessibilidade 100 em todas as abas, performance
+    de 94 a 100. Corrigido: a lista de modelos da aba Fichas pulava ao carregar (CLS 0,31 → 0). Conferido num
+    Chrome headless: offline em todas as abas, aviso de versão nova e atualização pelo botão.
 
-- [ ] **S6.4 — Backup manual (sugestão)** · `P` · ADR-0003
+- [x] **S6.4 — Backup manual** · `P` · ADR-0003, ADR-0053
   - Exportar todos os dados em JSON, já que não há backup automático do banco.
-  - **Pronto quando:** o arquivo exportado contém todo o histórico. *(Confirmar com o usuário se entra no MVP.)*
+  - **Pronto quando:** o arquivo exportado contém todo o histórico. Entra no MVP só a exportação (ADR-0053).
 
 - [ ] **S6.5 — Semana de uso real** · `G`
   - Usar o app em todos os treinos de uma semana; anotar e corrigir os problemas encontrados.

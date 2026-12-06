@@ -52,7 +52,18 @@ $chave = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenera
 
 A chave fica na área de transferência: cole no gerenciador de senhas. Ela não pode ser recuperada pelo app.
 
-Para conferir (deve listar `DATABASE_URL` e `GYMBRO_API_KEY`):
+`VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` assinam a notificação do fim do descanso (Web Push, ADR-0052). Sem
+elas o app funciona, só sem a push com a tela bloqueada. Gere o par e envie as duas sem mostrar a privada (rode na
+pasta `apps/api`, que tem a biblioteca `web-push`):
+
+```powershell
+node --input-type=module -e "import { generateVAPIDKeys } from 'web-push'; import { execSync } from 'node:child_process'; const k = generateVAPIDKeys(); for (const [n, v] of [['VAPID_PUBLIC_KEY', k.publicKey], ['VAPID_PRIVATE_KEY', k.privateKey]]) execSync('railway variable set ' + n + ' --stdin --service gymbro --skip-deploys', { input: v, stdio: ['pipe', 'ignore', 'inherit'] })"
+```
+
+Não precisa guardar o par: se trocar as chaves, o app se inscreve de novo sozinho na próxima abertura.
+`VAPID_SUBJECT` é opcional (padrão: `https://` + o domínio público da Railway).
+
+Para conferir (deve listar `DATABASE_URL`, `GYMBRO_API_KEY`, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY`):
 
 ```powershell
 railway variable list --service gymbro
@@ -90,6 +101,9 @@ railway domain --service gymbro
 2. No Chrome do Android, abra `https://<seu-domínio>`, toque em **Instalar app** (ou menu ⋮ → **Instalar app**).
 3. No app instalado: **Ajustes → Sincronização**, cole a chave e toque em **Salvar e testar** — deve aparecer "Conectado".
 4. Ative o modo avião e abra o app: ele deve abrir normalmente.
+5. Push do descanso: ative as notificações na barra de descanso, conclua uma série, bloqueie a tela e espere o
+   descanso acabar — deve chegar "Descanso acabou". Se não chegar, veja em `railway logs` se há
+   `[push] falha ao enviar`.
 
 Logs, se algo falhar:
 
