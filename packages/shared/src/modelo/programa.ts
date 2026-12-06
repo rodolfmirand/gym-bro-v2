@@ -33,6 +33,28 @@ export const Programa = z.object({
 })
 export type Programa = z.infer<typeof Programa>
 
+type CandidatoAtivo = Pick<Programa, 'id' | 'ativo' | 'ativadoEm' | 'updatedAt'>
+
+/**
+ * O programa que vale como ativo (ADR-0058). Dois aparelhos podem ativar programas diferentes antes de sincronizar;
+ * aí vence a ativação mais recente (`ativadoEm`), depois a escrita mais recente e, por fim, o maior `id`. A escolha
+ * só depende dos dados, para todos os aparelhos chegarem ao mesmo resultado. Ignora os não ativos; passe só os vivos.
+ */
+export function programaAtivoVencedor<T extends CandidatoAtivo>(programas: T[]): T | undefined {
+  let vencedor: T | undefined
+  for (const p of programas) {
+    if (!p.ativo) continue
+    if (!vencedor) {
+      vencedor = p
+      continue
+    }
+    const diferenca =
+      (p.ativadoEm ?? 0) - (vencedor.ativadoEm ?? 0) || p.updatedAt - vencedor.updatedAt
+    if (diferenca > 0 || (diferenca === 0 && p.id > vencedor.id)) vencedor = p
+  }
+  return vencedor
+}
+
 /**
  * Semana de um programa (mesociclo), com os próprios dias e exercícios (ADR-0028): a semana 3 pode ter mais carga
  * que a 1; a de deload, menos séries.
