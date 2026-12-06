@@ -1,6 +1,6 @@
 # ADR-0047: Histórico, calendário e correção de treinos passados
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0057)
 - **Data:** 2026-12-04
 - **Decisores:** Claude (proposta, tarefa S4.4); aprovado pelo usuário
 - **Relacionadas:** ADR-0021, ADR-0028, ADR-0039, ADR-0042, ADR-0044, ADR-0045
