@@ -17,8 +17,8 @@ export default defineConfig({
       includeManifestIcons: false,
       manifest: {
         id: '/',
-        name: 'GymBro',
-        short_name: 'GymBro',
+        name: 'Gymceratops',
+        short_name: 'Gymceratops',
         description: 'Seu parceiro de treino: fichas, séries, recordes e progresso.',
         lang: 'pt-BR',
         start_url: '/',

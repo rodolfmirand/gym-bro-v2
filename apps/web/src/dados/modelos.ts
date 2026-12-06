@@ -93,7 +93,7 @@ export const modelos: Modelo[] = [
     nome: 'Hipertrofia · Push/Pull/Legs',
     objetivo: 'Ganho de massa treinando cada músculo duas vezes por semana.',
     descricao:
-      'Modelo do GymBro: empurrar, puxar e pernas duas vezes por semana, de segunda a sábado. Progressão dupla: ao bater o topo da faixa em todas as séries, suba a carga. 4ª semana de deload.',
+      'Modelo do Gymceratops: empurrar, puxar e pernas duas vezes por semana, de segunda a sábado. Progressão dupla: ao bater o topo da faixa em todas as séries, suba a carga. 4ª semana de deload.',
     usaPercentual: false,
     dias: [
       {
@@ -175,7 +175,7 @@ export const modelos: Modelo[] = [
     nome: 'Hipertrofia · Upper/Lower',
     objetivo: 'Massa com 4 treinos por semana: superior e inferior duas vezes cada.',
     descricao:
-      'Modelo do GymBro: superior e inferior alternados, segunda, terça, quinta e sexta. Progressão dupla. 4ª semana de deload.',
+      'Modelo do Gymceratops: superior e inferior alternados, segunda, terça, quinta e sexta. Progressão dupla. 4ª semana de deload.',
     usaPercentual: false,
     dias: [
       {
@@ -231,7 +231,7 @@ export const modelos: Modelo[] = [
     nome: 'Força · Agachamento, supino e terra',
     objetivo: 'Mais força nos três levantamentos, com ondulação de carga por semana.',
     descricao:
-      'Modelo do GymBro: três dias (segunda, quarta e sexta). Principais em % do 1RM: 75%, 80% e 85%, e 60% no deload da 4ª semana. Assistência em progressão dupla.',
+      'Modelo do Gymceratops: três dias (segunda, quarta e sexta). Principais em % do 1RM: 75%, 80% e 85%, e 60% no deload da 4ª semana. Assistência em progressão dupla.',
     usaPercentual: true,
     dias: [
       {
@@ -271,7 +271,7 @@ export const modelos: Modelo[] = [
     nome: 'Powerbuilding · Segunda a sábado',
     objetivo: 'Força nos três levantamentos e volume de hipertrofia, alternando os dias.',
     descricao:
-      'Modelo do GymBro: segunda, quarta e sexta de força (agachamento, supino e terra em % do 1RM); terça, quinta e sábado de hipertrofia em progressão dupla. 4ª semana de deload.',
+      'Modelo do Gymceratops: segunda, quarta e sexta de força (agachamento, supino e terra em % do 1RM); terça, quinta e sábado de hipertrofia em progressão dupla. 4ª semana de deload.',
     usaPercentual: true,
     dias: [
       {

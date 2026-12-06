@@ -38,7 +38,7 @@ export function LayoutApp() {
       <header className="sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 bg-fundo/95 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur">
         {/* -ml-3: a seta do voltar (sem fundo) alinha com a margem do conteúdo. */}
         <div ref={setEspacoVoltar} className="-ml-3 flex min-h-12 items-center" />
-        <img src="/logo-ouro.svg" alt="GymBro" width={32} height={32} className="rounded-lg" />
+        <img src="/logo-ouro.svg" alt="Gymceratops" width={32} height={32} className="rounded-lg" />
         <div className="flex justify-end">
           {!online && (
             <span className="flex items-center gap-1.5 rounded-full bg-superficie px-3 py-1 text-xs text-texto-2">
