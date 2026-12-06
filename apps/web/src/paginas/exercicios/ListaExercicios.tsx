@@ -91,7 +91,7 @@ export function ListaExercicios() {
           placeholder="Buscar exercício"
           value={texto}
           onChange={(e) => buscar(e.target.value)}
-          className="h-12 w-full rounded-xl border border-borda bg-superficie pr-12 pl-12 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full rounded-xl bg-superficie pr-12 pl-12 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {texto && (
           <button
@@ -121,7 +121,7 @@ export function ListaExercicios() {
             <li key={g}>
               <Link
                 to={caminhoGrupo(g)}
-                className="flex h-full flex-col items-center gap-1 rounded-2xl border border-borda bg-superficie px-2 pt-3 pb-2.5 text-center active:bg-superficie-alta"
+                className="flex h-full flex-col items-center gap-1 rounded-2xl bg-superficie px-2 pt-3 pb-2.5 text-center transition-colors active:bg-superficie-alta lg:hover:bg-superficie-alta/60"
               >
                 <IconeMusculo grupo={g} tamanho={64} />
                 <span className="text-sm leading-tight font-medium">{rotuloGrupoMuscular[g]}</span>

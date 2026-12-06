@@ -195,7 +195,7 @@ function ListaComHistorico({ onEscolher }: { onEscolher: (id: string) => void })
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         placeholder="Buscar exercício"
-        className="min-h-12 w-full rounded-xl border border-borda bg-superficie px-4 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none"
+        className="min-h-12 w-full rounded-xl bg-superficie px-4 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
       />
       {visiveis.length === 0 ? (
         <p className="py-4 text-center text-sm text-texto-2">

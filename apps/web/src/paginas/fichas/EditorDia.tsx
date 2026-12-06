@@ -158,7 +158,7 @@ function Editor({ dados }: { dados: DadosEditor }) {
       </p>
 
       {aviso && (
-        <p role="status" className="rounded-xl bg-ouro/15 px-4 py-3 text-sm text-ouro">
+        <p role="status" className="border-l-2 border-ouro py-1 pl-4 text-sm text-ouro">
           {aviso}
         </p>
       )}
@@ -188,10 +188,7 @@ function Editor({ dados }: { dados: DadosEditor }) {
           }}
         >
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-            <ol
-              aria-label="Exercícios do dia"
-              className="flex flex-col overflow-hidden rounded-2xl border border-borda bg-superficie"
-            >
+            <ol aria-label="Exercícios do dia" className="-mx-4 flex flex-col">
               {lista.map((e, i) => (
                 <LinhaExercicio
                   key={e.prescrito.id}
@@ -361,23 +358,23 @@ function LinhaExercicio({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cx(
-        'relative flex min-h-18 items-center border-borda bg-superficie not-first:border-t',
-        isDragging && 'z-10 shadow-lg shadow-black/50 ring-1 ring-ouro',
+        'relative flex min-h-18 items-center border-borda/60 bg-fundo not-first:border-t',
+        isDragging && 'z-10 bg-superficie shadow-lg shadow-black/50 ring-1 ring-ouro',
         // Exercícios do mesmo superset ficam colados, ligados pela barra lateral.
-        grupo !== null && !inicioGrupo && 'border-t-borda/40',
+        grupo !== null && !inicioGrupo && 'border-t-borda/30',
       )}
     >
       {grupo !== null && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ouro" />}
       <button
         type="button"
         onClick={onAbrir}
-        className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-1 pl-4 text-left active:bg-superficie-alta"
+        className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-1 pl-4 text-left transition-colors active:bg-superficie lg:hover:bg-superficie/60"
       >
         <span className="numeros w-5 shrink-0 text-center text-sm font-semibold text-texto-2">
           {numero}
         </span>
         {/* Músculo em destaque; o equipamento vai como tag na linha do resumo (ADR-0033). */}
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
+        <span className="flex size-10 shrink-0 items-center justify-center text-ouro">
           {exercicio ? (
             <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
           ) : (

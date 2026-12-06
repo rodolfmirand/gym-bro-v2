@@ -186,10 +186,12 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
         </Card>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-2">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 py-2">
             {numeros.map(({ rotulo, valor }) => (
-              <div key={rotulo} className="rounded-2xl border border-borda bg-superficie p-3">
-                <dt className="text-sm text-texto-2">{rotulo}</dt>
+              <div key={rotulo} className="flex flex-col gap-1">
+                <dt className="text-xs font-semibold tracking-wider text-texto-2 uppercase">
+                  {rotulo}
+                </dt>
                 <dd className="numeros text-2xl font-bold">{valor}</dd>
               </div>
             ))}
@@ -313,7 +315,7 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
         <button
           type="button"
           onClick={() => setFolha('nota')}
-          className="flex gap-2 rounded-2xl border border-borda bg-superficie p-4 text-left text-sm text-texto-2 active:bg-superficie-alta"
+          className="flex gap-2 border-l-2 border-borda py-1 pl-4 text-left text-sm text-texto-2 transition-colors active:text-texto lg:hover:text-texto"
         >
           <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
           <span className="min-w-0 break-words whitespace-pre-line">{sessao.notas}</span>

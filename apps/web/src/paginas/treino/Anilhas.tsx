@@ -94,10 +94,7 @@ export function DetalheAnilhas({
 function DesenhoBarra({ porLado }: { porLado: number[] }) {
   const maior = Math.max(25, ...porLado)
   return (
-    <div
-      aria-hidden
-      className="flex h-32 items-center rounded-2xl border border-borda bg-superficie-alta px-3"
-    >
+    <div aria-hidden className="flex h-32 items-center rounded-2xl bg-superficie px-3">
       <div className="h-3 w-10 shrink-0 rounded-l bg-texto-2/60" />
       <div className="h-5 w-2 shrink-0 bg-texto-2" />
       {porLado.map((p, i) => (

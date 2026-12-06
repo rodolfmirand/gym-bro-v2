@@ -382,7 +382,7 @@ function Notas({ inicial, onSalvar }: { inicial: string; onSalvar: (notas: strin
         maxLength={500}
         rows={3}
         placeholder="Ex.: cluster 2+2+2 com 15 s entre blocos; pausa de 1 s no peito."
-        className="w-full rounded-xl border border-borda bg-superficie-alta px-4 py-3 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none"
+        className="w-full rounded-xl bg-superficie-alta px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
       />
     </Card>
   )

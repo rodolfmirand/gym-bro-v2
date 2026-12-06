@@ -7,15 +7,8 @@ import { Pagina } from '../../layout/Pagina'
 import { armazenamentoPersistente } from '../../pwa/armazenamento'
 import { Card } from '../../ui/componentes/Card'
 import { formatarNumero } from '../../ui/formato'
-import { IconeEquipamento } from '../../ui/IconeEquipamento'
-import {
-  IconeMeta,
-  IconeArmazenamento,
-  IconeAtualizar,
-  IconeAvancar,
-  IconeComponentes,
-  IconeInfo,
-} from '../../ui/icones'
+import { classeLinha, classeLista, Seta } from '../../ui/componentes/Lista'
+import { IconeArmazenamento, IconeAtualizar, IconeInfo } from '../../ui/icones'
 import { VERSAO_WEB } from '../../versao'
 import { SecaoBackup } from './SecaoBackup'
 import { SecaoSincronizacao } from './SecaoSincronizacao'
@@ -42,41 +35,34 @@ export function Ajustes() {
 
   return (
     <Pagina titulo="Ajustes">
-      <Link
-        to="/ajustes/equipamento"
-        className="flex min-h-16 items-center gap-3 rounded-2xl border border-borda bg-superficie px-4 py-3 active:bg-superficie-alta"
-      >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
-          <IconeEquipamento equipamento="barra" tamanho={26} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Equipamento</span>
-          <span className="block text-sm text-texto-2">
-            {config
-              ? `Barra de ${formatarNumero(config.pesoBarraKg)} kg · ${tiposAnilha} ${tiposAnilha === 1 ? 'peso' : 'pesos'} de anilha`
-              : 'Barra e anilhas'}
-          </span>
-        </span>
-        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
-      </Link>
-
-      <Link
-        to="/ajustes/metas"
-        className="flex min-h-16 items-center gap-3 rounded-2xl border border-borda bg-superficie px-4 py-3 active:bg-superficie-alta"
-      >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
-          <IconeMeta aria-hidden width={26} height={26} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Metas de volume</span>
-          <span className="block text-sm text-texto-2">
-            {gruposComMeta === 0
-              ? 'Sem metas'
-              : `${gruposComMeta} ${gruposComMeta === 1 ? 'grupo' : 'grupos'} com meta`}
-          </span>
-        </span>
-        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
-      </Link>
+      <ul className={classeLista}>
+        <li>
+          <Link to="/ajustes/equipamento" className={classeLinha}>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Equipamento</span>
+              <span className="block text-sm text-texto-2">
+                {config
+                  ? `Barra de ${formatarNumero(config.pesoBarraKg)} kg · ${tiposAnilha} ${tiposAnilha === 1 ? 'peso' : 'pesos'} de anilha`
+                  : 'Barra e anilhas'}
+              </span>
+            </span>
+            <Seta />
+          </Link>
+        </li>
+        <li>
+          <Link to="/ajustes/metas" className={classeLinha}>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Metas de volume</span>
+              <span className="block text-sm text-texto-2">
+                {gruposComMeta === 0
+                  ? 'Sem metas'
+                  : `${gruposComMeta} ${gruposComMeta === 1 ? 'grupo' : 'grupos'} com meta`}
+              </span>
+            </span>
+            <Seta />
+          </Link>
+        </li>
+      </ul>
 
       <SecaoSincronizacao />
 
@@ -107,19 +93,17 @@ export function Ajustes() {
         </dl>
       </Card>
 
-      <Link
-        to="/ajustes/componentes"
-        className="flex min-h-14 items-center gap-3 rounded-2xl border border-borda bg-superficie px-4 active:bg-superficie-alta"
-      >
-        <IconeComponentes aria-hidden width={24} height={24} className="text-ouro" />
-        <span className="flex-1">
-          <span className="block font-semibold">Catálogo de componentes</span>
-          <span className="block text-sm text-texto-2">
-            Revisar visual, ícones e áreas de toque
+      <div className={classeLista}>
+        <Link to="/ajustes/componentes" className={classeLinha}>
+          <span className="flex-1">
+            <span className="block font-semibold">Catálogo de componentes</span>
+            <span className="block text-sm text-texto-2">
+              Revisar visual, ícones e áreas de toque
+            </span>
           </span>
-        </span>
-        <IconeAvancar aria-hidden width={20} height={20} className="text-texto-2" />
-      </Link>
+          <Seta />
+        </Link>
+      </div>
     </Pagina>
   )
 }

@@ -1,18 +1,28 @@
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
   semanasDoMes,
   useHistoricoDoMes,
+  useUltimosTreinos,
   type ItemHistorico,
   type MarcaDia,
 } from '../dados/historico'
 import { formatarDuracao } from '../dados/resumo'
 import { Pagina } from '../layout/Pagina'
 import { BotaoIcone } from '../ui/componentes/BotaoIcone'
+import { Botao } from '../ui/componentes/Botao'
 import { Card } from '../ui/componentes/Card'
+import { classeLinha, classeLista, Selo, Seta, TituloSecao } from '../ui/componentes/Lista'
 import { EstadoVazio } from '../ui/componentes/EstadoVazio'
 import { cx } from '../ui/cx'
 import { formatarNumero } from '../ui/formato'
-import { IconeAvancar, IconeFechar, IconeHistorico, IconeVoltar } from '../ui/icones'
+import {
+  IconeAvancar,
+  IconeFechar,
+  IconeHistorico,
+  IconeHistoricoAtivo,
+  IconeVoltar,
+} from '../ui/icones'
 import { plural } from './fichas/caminhos'
 
 const formatoMes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
@@ -21,6 +31,7 @@ const formatoDia = new Intl.DateTimeFormat('pt-BR', {
   day: 'numeric',
   month: 'short',
 })
+const formatoSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
 const INICIAIS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 
 /** "Sex, 4 dez" (sem os pontos das abreviações). */
@@ -44,12 +55,70 @@ function lerMes(texto: string | null, hoje: Date): { ano: number; mes: number } 
   return { ano, mes }
 }
 
+/** Quantos treinos a lista carrega de cada vez (ADR-0057). */
+const TAMANHO_PAGINA = 30
+
 /**
- * Aba Histórico (S4.4, ADR-0047): calendário do mês com os dias treinados, de deload e pulados, e a lista das
- * sessões do mês. Tocar num dia filtra a lista. O mês e o dia ficam no endereço, para o voltar do detalhe.
+ * Aba Histórico (S4.4, ADR-0047, ADR-0057): os últimos treinos, do mais recente ao mais antigo, agrupados por mês.
+ * O calendário fica recolhido atrás de um botão; aberto, a lista mostra o mês dele, e tocar num dia filtra. O
+ * calendário, o mês e o dia ficam no endereço, para o voltar do detalhe.
  */
 export function Historico() {
-  const navegar = useNavigate()
+  const [parametros, setParametros] = useSearchParams()
+  const calendarioAberto = parametros.get('calendario') === '1'
+  const [limite, setLimite] = useState(TAMANHO_PAGINA)
+  const ultimos = useUltimosTreinos(limite)
+
+  const alternarCalendario = () =>
+    setParametros(calendarioAberto ? {} : { calendario: '1' }, { replace: true })
+
+  if (ultimos === undefined) return <Pagina titulo="Histórico">{null}</Pagina>
+  if (ultimos.itens.length === 0)
+    return (
+      <Pagina titulo="Histórico">
+        <EstadoVazio
+          icone={IconeHistorico}
+          titulo="Nenhum treino registrado"
+          texto="Seus treinos finalizados aparecem aqui, do mais recente para o mais antigo."
+        />
+      </Pagina>
+    )
+
+  return (
+    <Pagina
+      titulo="Histórico"
+      acao={
+        <BotaoIcone
+          icone={calendarioAberto ? IconeHistoricoAtivo : IconeHistorico}
+          rotulo={calendarioAberto ? 'Fechar o calendário' : 'Abrir o calendário'}
+          destaque={calendarioAberto}
+          aria-expanded={calendarioAberto}
+          onClick={alternarCalendario}
+        />
+      }
+    >
+      {calendarioAberto ? (
+        <HistoricoDoMes />
+      ) : (
+        <>
+          <ListaPorMes itens={ultimos.itens} />
+          {ultimos.haMais && (
+            <Botao
+              variante="fantasma"
+              larguraTotal
+              onClick={() => setLimite((l) => l + TAMANHO_PAGINA)}
+            >
+              Mostrar mais
+            </Botao>
+          )}
+        </>
+      )}
+    </Pagina>
+  )
+}
+
+/** Calendário aberto (ADR-0047): o mês com as marcas e a lista só dele; tocar num dia filtra a lista. */
+function HistoricoDoMes() {
   const [parametros, setParametros] = useSearchParams()
   const hoje = new Date()
   const { ano, mes } = lerMes(parametros.get('mes'), hoje)
@@ -58,24 +127,14 @@ export function Historico() {
   const ehMesAtual = ano === hoje.getFullYear() && mes === hoje.getMonth()
 
   function irPara(novoAno: number, novoMes: number, dia: number | null = null) {
-    const p = new URLSearchParams()
+    const p = new URLSearchParams({ calendario: '1' })
     const data = new Date(novoAno, novoMes, 1)
     p.set('mes', `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`)
     if (dia) p.set('dia', String(dia))
     setParametros(p, { replace: true })
   }
 
-  if (dados === undefined) return <Pagina titulo="Histórico">{null}</Pagina>
-  if (!dados.algumaVez)
-    return (
-      <Pagina titulo="Histórico">
-        <EstadoVazio
-          icone={IconeHistorico}
-          titulo="Nenhum treino registrado"
-          texto="Seus treinos finalizados aparecem aqui, organizados no calendário."
-        />
-      </Pagina>
-    )
+  if (dados === undefined) return null
 
   const itens = diaSelecionado
     ? dados.itens.filter((x) => new Date(x.sessao.iniciadaEm).getDate() === diaSelecionado)
@@ -88,7 +147,7 @@ export function Historico() {
   ].filter(Boolean)
 
   return (
-    <Pagina titulo="Histórico">
+    <>
       <Card className="p-3">
         <header className="mb-2 flex items-center gap-1">
           <BotaoIcone
@@ -137,25 +196,45 @@ export function Historico() {
       {itens.length === 0 ? (
         <p className="py-6 text-center text-texto-2">Nenhum treino neste mês.</p>
       ) : (
-        <ol className="flex flex-col gap-2">
-          {itens.map((item) => (
-            <li key={item.sessao.id}>
-              <ItemSessao
-                item={item}
-                onAbrir={() =>
-                  navegar(
-                    item.sessao.terminadaEm === null
-                      ? `/treino/${item.sessao.id}`
-                      : `/historico/${item.sessao.id}`,
-                  )
-                }
-              />
-            </li>
-          ))}
-        </ol>
+        <ListaPorMes itens={itens} />
       )}
-    </Pagina>
+    </>
   )
+}
+
+/** Treinos agrupados por mês, cada mês com o título de seção (ADR-0056). */
+function ListaPorMes({ itens }: { itens: ItemHistorico[] }) {
+  const navegar = useNavigate()
+  const grupos: { chave: string; titulo: string; itens: ItemHistorico[] }[] = []
+  for (const item of itens) {
+    const data = new Date(item.sessao.iniciadaEm)
+    const chave = `${data.getFullYear()}-${data.getMonth()}`
+    const ultimo = grupos.at(-1)
+    if (ultimo?.chave === chave) ultimo.itens.push(item)
+    else grupos.push({ chave, titulo: formatoMes.format(data), itens: [item] })
+  }
+
+  return grupos.map((g) => (
+    <section key={g.chave} aria-labelledby={`mes-${g.chave}`} className="flex flex-col gap-1">
+      <TituloSecao id={`mes-${g.chave}`}>{g.titulo}</TituloSecao>
+      <ol className={classeLista}>
+        {g.itens.map((item) => (
+          <li key={item.sessao.id}>
+            <LinhaSessao
+              item={item}
+              onAbrir={() =>
+                navegar(
+                  item.sessao.terminadaEm === null
+                    ? `/treino/${item.sessao.id}`
+                    : `/historico/${item.sessao.id}`,
+                )
+              }
+            />
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))
 }
 
 const classeMarca: Record<MarcaDia, string> = {
@@ -261,40 +340,40 @@ function Legenda() {
 
 const kg = (valor: number) => `${formatarNumero(Math.round(valor), 0)} kg`
 
-function ItemSessao({ item, onAbrir }: { item: ItemHistorico; onAbrir: () => void }) {
+/** Linha de um treino: dia à esquerda, nome com os selos e, abaixo, o programa e os números (ADR-0057). */
+function LinhaSessao({ item, onAbrir }: { item: ItemHistorico; onAbrir: () => void }) {
   const { sessao, titulo, programa, numeros } = item
-  const selos = [
-    sessao.terminadaEm === null && ['Em andamento', 'border border-ouro/60 text-ouro'],
-    sessao.pulada && ['Pulado', 'bg-superficie-alta text-texto-2'],
-    sessao.deload && !sessao.pulada && ['Deload', 'bg-ouro/15 text-ouro'],
-  ].filter((s): s is [string, string] => Array.isArray(s))
+  const data = new Date(sessao.iniciadaEm)
+  const detalhes = [
+    programa,
+    numeros && formatarDuracao(numeros.duracaoMs),
+    numeros && plural(numeros.series, 'série', 'séries'),
+    numeros && kg(numeros.tonelagemKg),
+  ].filter(Boolean)
   return (
-    <button
-      type="button"
-      onClick={onAbrir}
-      className="flex w-full flex-col gap-0.5 rounded-2xl border border-borda bg-superficie p-3 text-left active:bg-superficie-alta"
-    >
-      <span className="flex items-center gap-2 text-sm text-texto-2">
-        <span className="flex-1">{dataCurta(sessao.iniciadaEm)}</span>
-        {selos.map(([texto, classe]) => (
-          <span
-            key={texto}
-            className={cx('shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium', classe)}
-          >
-            {texto}
-          </span>
-        ))}
-      </span>
-      <span className={cx('font-semibold', sessao.pulada && 'text-texto-2')}>
-        {titulo}
-        {programa && <span className="font-normal text-texto-2"> · {programa}</span>}
-      </span>
-      {numeros && (
-        <span className="numeros text-sm text-texto-2">
-          {formatarDuracao(numeros.duracaoMs)} · {plural(numeros.series, 'série', 'séries')} ·{' '}
-          {kg(numeros.tonelagemKg)}
+    <button type="button" onClick={onAbrir} className={classeLinha}>
+      <span className="flex w-10 shrink-0 flex-col items-center leading-tight">
+        <span className="text-[0.6875rem] font-semibold tracking-wider text-texto-2 uppercase">
+          {formatoSemana.format(data).replace('.', '')}
         </span>
-      )}
+        <span className="numeros text-lg font-semibold">{data.getDate()}</span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline gap-2">
+          <span className={cx('truncate font-medium', sessao.pulada && 'text-texto-2')}>
+            {titulo}
+          </span>
+          {sessao.terminadaEm === null && <Selo>Em andamento</Selo>}
+          {sessao.pulada && <Selo tom="neutro">Pulado</Selo>}
+          {sessao.deload && !sessao.pulada && <Selo>Deload</Selo>}
+        </span>
+        {detalhes.length > 0 && (
+          <span className="numeros block truncate text-sm text-texto-2">
+            {detalhes.join(' · ')}
+          </span>
+        )}
+      </span>
+      <Seta />
     </button>
   )
 }

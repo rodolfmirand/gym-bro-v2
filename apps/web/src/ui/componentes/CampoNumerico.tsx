@@ -24,7 +24,7 @@ export function CampoNumerico({ rotulo, valor, onChange, unidade, casas = 2, pla
   return (
     <label htmlFor={id} className="flex flex-col gap-1.5">
       <span className="text-sm text-texto-2">{rotulo}</span>
-      <span className="flex min-h-12 items-center rounded-xl border border-borda bg-superficie-alta px-4 focus-within:border-ouro">
+      <span className="flex min-h-12 items-center rounded-xl bg-superficie-alta px-4 focus-within:ring-1 focus-within:ring-ouro/60">
         <input
           id={id}
           inputMode="decimal"

@@ -5,7 +5,8 @@ import { Pagina } from '../layout/Pagina'
 import { Botao } from '../ui/componentes/Botao'
 import { BotaoIcone } from '../ui/componentes/BotaoIcone'
 import { EstadoVazio } from '../ui/componentes/EstadoVazio'
-import { IconeAvancar, IconeExercicios, IconeFichas, IconeMais, IconeModelo } from '../ui/icones'
+import { classeLinha, classeLista, Selo, Seta, TituloSecao } from '../ui/componentes/Lista'
+import { IconeFichas, IconeMais } from '../ui/icones'
 import { filtrarExercicios } from './exercicios/busca'
 import { useExercicios } from './exercicios/dados'
 import { caminhoPrograma, plural } from './fichas/caminhos'
@@ -34,21 +35,17 @@ export function Fichas() {
       }
     >
       {/* A biblioteca de exercícios fica dentro da aba Fichas (ADR-0025). */}
-      <Link
-        to="/exercicios"
-        className="flex min-h-16 items-center gap-4 rounded-2xl border border-borda bg-superficie p-4 active:bg-superficie-alta"
-      >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ouro/15 text-ouro">
-          <IconeExercicios aria-hidden width={24} height={24} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Exercícios</span>
-          <span className="block text-sm text-texto-2">
-            {total === null ? 'Biblioteca de exercícios' : `${total} na biblioteca`}
+      <div className={classeLista}>
+        <Link to="/exercicios" className={classeLinha}>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Exercícios</span>
+            <span className="block text-sm text-texto-2">
+              {total === null ? 'Biblioteca de exercícios' : `${total} na biblioteca`}
+            </span>
           </span>
-        </span>
-        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
-      </Link>
+          <Seta />
+        </Link>
+      </div>
 
       {programas === undefined ? null : programas.length === 0 ? (
         <EstadoVazio
@@ -62,11 +59,9 @@ export function Fichas() {
           }
         />
       ) : (
-        <section aria-labelledby="titulo-programas" className="flex flex-col gap-2">
-          <h2 id="titulo-programas" className="text-sm font-semibold text-texto-2">
-            Programas
-          </h2>
-          <ul className="flex flex-col gap-2">
+        <section aria-labelledby="titulo-programas" className="mt-2 flex flex-col gap-1">
+          <TituloSecao id="titulo-programas">Programas</TituloSecao>
+          <ul className={classeLista}>
             {programas.map((r) => (
               <ItemPrograma key={r.programa.id} resumo={r} />
             ))}
@@ -77,11 +72,9 @@ export function Fichas() {
       {/* Modelos prontos: tocar abre a prévia; "Usar modelo" cria uma cópia editável (ADR-0032). Só depois dos
           programas carregarem, para a lista não pular para baixo quando eles aparecem. */}
       {programas !== undefined && (
-        <section aria-labelledby="titulo-modelos" className="flex flex-col gap-2">
-          <h2 id="titulo-modelos" className="text-sm font-semibold text-texto-2">
-            Modelos
-          </h2>
-          <ul className="flex flex-col gap-2">
+        <section aria-labelledby="titulo-modelos" className="mt-2 flex flex-col gap-1">
+          <TituloSecao id="titulo-modelos">Modelos</TituloSecao>
+          <ul className={classeLista}>
             {modelos.map((m) => (
               <ItemModelo key={m.slug} modelo={m} />
             ))}
@@ -107,25 +100,15 @@ function ItemPrograma({
 
   return (
     <li>
-      <Link
-        to={caminhoPrograma(programa.id)}
-        className="flex min-h-16 items-center gap-4 rounded-2xl border border-borda bg-superficie p-4 active:bg-superficie-alta"
-      >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-texto">
-          <IconeFichas aria-hidden width={24} height={24} />
-        </span>
+      <Link to={caminhoPrograma(programa.id)} className={classeLinha}>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
+          <span className="flex items-baseline gap-2">
             <span className="truncate font-semibold">{programa.nome}</span>
-            {programa.ativo && (
-              <span className="shrink-0 rounded-md bg-ouro/15 px-1.5 py-0.5 text-xs font-medium text-ouro">
-                Ativo
-              </span>
-            )}
+            {programa.ativo && <Selo>Ativo</Selo>}
           </span>
           <span className="block text-sm text-texto-2">{detalhes.join(' · ')}</span>
         </span>
-        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+        <Seta />
       </Link>
     </li>
   )
@@ -134,21 +117,15 @@ function ItemPrograma({
 function ItemModelo({ modelo }: { modelo: Modelo }) {
   return (
     <li>
-      <Link
-        to={`/fichas/modelos/${modelo.slug}`}
-        className="flex min-h-16 items-center gap-4 rounded-2xl border border-borda bg-superficie p-4 active:bg-superficie-alta"
-      >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
-          <IconeModelo aria-hidden width={24} height={24} />
-        </span>
+      <Link to={`/fichas/modelos/${modelo.slug}`} className={classeLinha}>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{modelo.nome}</span>
           <span className="block text-sm text-texto-2">{modelo.objetivo}</span>
-          <span className="block text-xs text-texto-2">
+          <span className="mt-0.5 block text-xs text-texto-2/80">
             {plural(modelo.dias.length, 'dia', 'dias')} por semana · {SEMANAS_MODELO} semanas
           </span>
         </span>
-        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+        <Seta />
       </Link>
     </li>
   )

@@ -239,8 +239,8 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
             }
             aria-invalid={Boolean(erros.nome)}
             className={cx(
-              'h-12 w-full rounded-xl border bg-superficie px-4 text-base placeholder:text-texto-2 focus:outline-none',
-              erros.nome ? 'border-alerta' : 'border-borda focus:border-ouro',
+              'h-12 w-full rounded-xl bg-superficie px-4 text-base placeholder:text-texto-2/70 focus:outline-none',
+              erros.nome ? 'ring-1 ring-alerta' : 'focus:ring-1 focus:ring-ouro/60',
             )}
           />
         </Campo>
@@ -325,7 +325,7 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
             onChange={(e) => mudar({ notas: e.target.value })}
             maxLength={500}
             rows={3}
-            className="w-full rounded-xl border border-borda bg-superficie px-4 py-3 text-base focus:border-ouro focus:outline-none"
+            className="w-full rounded-xl bg-superficie px-4 py-3 text-base focus:ring-1 focus:ring-ouro/60 focus:outline-none"
           />
         </Campo>
 
@@ -356,7 +356,7 @@ function Campo({
   erro?: string
   children: ReactNode
 }) {
-  const classeTitulo = 'text-base font-semibold'
+  const classeTitulo = 'text-xs font-semibold tracking-wider text-texto-2 uppercase'
   return (
     <div className="flex flex-col gap-2">
       {htmlFor ? (

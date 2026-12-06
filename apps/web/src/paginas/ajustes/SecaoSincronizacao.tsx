@@ -119,7 +119,7 @@ export function SecaoSincronizacao() {
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-texto-2">Chave de sincronização</span>
           <span className="flex items-center gap-2">
-            <span className="flex min-h-12 flex-1 items-center gap-2 rounded-xl border border-borda bg-superficie-alta px-3 focus-within:border-ouro">
+            <span className="flex min-h-12 flex-1 items-center gap-2 rounded-xl bg-superficie-alta px-3 focus-within:ring-1 focus-within:ring-ouro/60">
               <IconeChave aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
               <input
                 type={visivel ? 'text' : 'password'}

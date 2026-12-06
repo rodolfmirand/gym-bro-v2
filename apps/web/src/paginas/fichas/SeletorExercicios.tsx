@@ -12,6 +12,7 @@ import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
+import { classeLinha, classeLista, Selo } from '../../ui/componentes/Lista'
 import { cx } from '../../ui/cx'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
 import {
@@ -172,7 +173,7 @@ export function SeletorBase({
           placeholder="Buscar exercício"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          className="h-12 w-full rounded-xl border border-borda bg-superficie pr-12 pl-12 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full rounded-xl bg-superficie pr-12 pl-12 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {texto && (
           <button
@@ -193,7 +194,7 @@ export function SeletorBase({
               <button
                 type="button"
                 onClick={() => setParametros({ grupo: g })}
-                className="flex h-full w-full flex-col items-center gap-1 rounded-2xl border border-borda bg-superficie px-2 pt-3 pb-2.5 text-center active:bg-superficie-alta"
+                className="flex h-full w-full flex-col items-center gap-1 rounded-2xl bg-superficie px-2 pt-3 pb-2.5 text-center transition-colors active:bg-superficie-alta lg:hover:bg-superficie-alta/60"
               >
                 <IconeMusculo grupo={g} tamanho={64} />
                 <span className="text-sm leading-tight font-medium">{rotuloGrupoMuscular[g]}</span>
@@ -209,10 +210,7 @@ export function SeletorBase({
           texto="Tente outro nome ou escolha um grupo muscular."
         />
       ) : (
-        <ul
-          aria-label="Exercícios"
-          className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie"
-        >
+        <ul aria-label="Exercícios" className={classeLista}>
           {resultado.map((e) => (
             <OpcaoExercicio
               key={e.id}
@@ -271,20 +269,17 @@ function OpcaoExercicio({
         role="checkbox"
         aria-checked={marcado}
         onClick={onAlternar}
-        className={cx(
-          'flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left active:bg-superficie-alta',
-          marcado && 'bg-ouro/10',
-        )}
+        className={cx(classeLinha, marcado && 'bg-ouro/10 lg:hover:bg-ouro/15')}
       >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta text-ouro">
+        <span className="shrink-0 text-ouro">
           <IconeEquipamento equipamento={exercicio.equipamento} tamanho={26} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">
             {exercicio.nome}
             {jaUsado && (
-              <span className="ml-2 inline-block rounded-md bg-superficie-alta px-1.5 py-0.5 align-middle text-xs font-medium text-texto-2">
-                {jaUsado}
+              <span className="ml-2 align-middle">
+                <Selo tom="neutro">{jaUsado}</Selo>
               </span>
             )}
           </span>

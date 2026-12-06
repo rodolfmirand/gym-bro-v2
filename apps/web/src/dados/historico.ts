@@ -1,5 +1,5 @@
-// Histórico (S4.4, ADR-0047): as sessões de um mês com os números, as marcas do calendário e o histórico de um
-// exercício por sessão.
+// Histórico (S4.4, ADR-0047): os últimos treinos (ADR-0057), as sessões de um mês com os números, as marcas do
+// calendário e o histórico de um exercício por sessão.
 import {
   marcarRecordes,
   tonelagem,
@@ -64,6 +64,56 @@ export function semanasDoMes(ano: number, mes: number): (Date | null)[][] {
   return semanas
 }
 
+/** Itens da lista (título, programa e números) das sessões, na ordem dada. */
+async function montarItens(sessoes: Sessao[]): Promise<ItemHistorico[]> {
+  const ids = sessoes.map((s) => s.id)
+  const [series, dias, programas] = await Promise.all([
+    banco.seriesExecutadas.where('sessaoId').anyOf(ids).toArray(),
+    banco.diasTreino.bulkGet(sessoes.map((s) => s.diaTreinoId ?? '')),
+    banco.programas.bulkGet(sessoes.map((s) => s.programaId ?? '')),
+  ])
+  const porSessao = new Map<string, SerieExecutada[]>()
+  for (const s of vivos(series))
+    porSessao.set(s.sessaoId, [...(porSessao.get(s.sessaoId) ?? []), s])
+
+  return sessoes.map((sessao, i): ItemHistorico => {
+    const feitas = porSessao.get(sessao.id) ?? []
+    return {
+      sessao,
+      titulo: tituloSessao(sessao.diaTreinoId ? dias[i] : undefined),
+      programa: programas[i]?.nome ?? null,
+      numeros:
+        sessao.pulada || sessao.terminadaEm === null
+          ? null
+          : {
+              duracaoMs: sessao.terminadaEm - sessao.iniciadaEm,
+              series: feitas.filter((s) => s.tipo !== 'aquecimento').length,
+              tonelagemKg: tonelagem(feitas),
+            },
+    }
+  })
+}
+
+export type UltimosTreinos = {
+  /** Do mais recente para o mais antigo. */
+  itens: ItemHistorico[]
+  /** Há treinos além dos `limite` carregados? */
+  haMais: boolean
+}
+
+/** Os últimos `limite` treinos de todos os meses (ADR-0057); `undefined` enquanto carrega. */
+export function useUltimosTreinos(limite: number): UltimosTreinos | undefined {
+  return useLiveQuery(async () => {
+    const sessoes = await banco.sessoes
+      .orderBy('iniciadaEm')
+      .reverse()
+      .filter((s) => s.deletedAt === null)
+      .limit(limite + 1)
+      .toArray()
+    return { itens: await montarItens(sessoes.slice(0, limite)), haMais: sessoes.length > limite }
+  }, [limite])
+}
+
 /** Sessões do mês (`mes` de 0 a 11), pelo dia em que começaram; `undefined` enquanto carrega. */
 export function useHistoricoDoMes(ano: number, mes: number): HistoricoDoMes | undefined {
   return useLiveQuery(async () => {
@@ -74,32 +124,7 @@ export function useHistoricoDoMes(ano: number, mes: number): HistoricoDoMes | un
       banco.sessoes.filter((s) => s.deletedAt === null).first(),
     ])
     const sessoes = vivos(doMes).sort((a, b) => b.iniciadaEm - a.iniciadaEm)
-    const ids = sessoes.map((s) => s.id)
-    const [series, dias, programas] = await Promise.all([
-      banco.seriesExecutadas.where('sessaoId').anyOf(ids).toArray(),
-      banco.diasTreino.bulkGet(sessoes.map((s) => s.diaTreinoId ?? '')),
-      banco.programas.bulkGet(sessoes.map((s) => s.programaId ?? '')),
-    ])
-    const porSessao = new Map<string, SerieExecutada[]>()
-    for (const s of vivos(series))
-      porSessao.set(s.sessaoId, [...(porSessao.get(s.sessaoId) ?? []), s])
-
-    const itens = sessoes.map((sessao, i): ItemHistorico => {
-      const feitas = porSessao.get(sessao.id) ?? []
-      return {
-        sessao,
-        titulo: tituloSessao(sessao.diaTreinoId ? dias[i] : undefined),
-        programa: programas[i]?.nome ?? null,
-        numeros:
-          sessao.pulada || sessao.terminadaEm === null
-            ? null
-            : {
-                duracaoMs: sessao.terminadaEm - sessao.iniciadaEm,
-                series: feitas.filter((s) => s.tipo !== 'aquecimento').length,
-                tonelagemKg: tonelagem(feitas),
-              },
-      }
-    })
+    const itens = await montarItens(sessoes)
 
     const porDia = new Map<number, Sessao[]>()
     for (const s of sessoes) {

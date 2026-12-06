@@ -16,11 +16,12 @@ import { Pagina } from '../layout/Pagina'
 import { Cronometro } from './treino/Cronometro'
 import { IconeMusculo } from '../ui/anatomia/IconeMusculo'
 import { Botao } from '../ui/componentes/Botao'
-import { Card } from '../ui/componentes/Card'
+import { Destaque } from '../ui/componentes/Card'
+import { classeLinha, classeLista, Selo, Seta, TituloSecao } from '../ui/componentes/Lista'
 import { EstadoVazio } from '../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../ui/componentes/FolhaInferior'
 import { cx } from '../ui/cx'
-import { IconeAvancar, IconeConfirmar, IconeFichas, IconeMais, IconeTreinar } from '../ui/icones'
+import { IconeConfirmar, IconeFichas, IconeMais, IconeTreinar } from '../ui/icones'
 import { TagEquipamento } from '../ui/TagEquipamento'
 import { caminhoDia, caminhoPrograma } from './fichas/caminhos'
 import { ItemDia } from './fichas/ItemDia'
@@ -130,20 +131,16 @@ export function Treinar() {
 
       <Link
         to={linkPrograma}
-        className="-mt-2 flex min-h-12 items-center gap-2 rounded-xl text-texto-2 active:bg-superficie"
+        className="-mx-4 -mt-2 flex min-h-12 items-center gap-2 px-4 text-texto-2 transition-colors active:bg-superficie lg:rounded-xl lg:hover:bg-superficie/60"
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium text-texto">{programa.nome}</span>
-          <span className="block text-sm">
+          <span className="flex items-baseline gap-2 text-sm">
             Semana {plano.indiceSemana + 1} de {semanas.length}
-            {plano.semana?.deload && (
-              <span className="ml-2 rounded-md bg-ouro/15 px-1.5 py-0.5 text-xs font-medium text-ouro">
-                Deload
-              </span>
-            )}
+            {plano.semana?.deload && <Selo>Deload</Selo>}
           </span>
         </span>
-        <IconeAvancar aria-hidden width={20} height={20} className="shrink-0" />
+        <Seta />
       </Link>
 
       {plano.dias.length === 0 ? (
@@ -178,24 +175,25 @@ export function Treinar() {
         />
       ) : (
         !plano.rodizio && (
-          <Card titulo="Hoje é descanso">
+          <Destaque>
+            <p className="text-xl font-bold tracking-tight">Hoje é descanso</p>
             {itemProximo ? (
-              <ul className="-mx-4 -mb-4 border-t border-borda">{itemProximo}</ul>
+              <ul className="mt-1">{itemProximo}</ul>
             ) : (
               <p className="text-sm text-texto-2">Nenhum treino com dia da semana marcado.</p>
             )}
-          </Card>
+          </Destaque>
         )
       )}
 
       {avisoErro}
 
       {outros.length > 0 && (
-        <section aria-labelledby="titulo-semana" className="flex flex-col gap-2">
-          <h2 id="titulo-semana" className="text-sm font-semibold text-texto-2">
+        <section aria-labelledby="titulo-semana" className="mt-2 flex flex-col gap-1">
+          <TituloSecao id="titulo-semana">
             {plano.rodizio ? 'Qual treino hoje?' : 'Esta semana'}
-          </h2>
-          <ul className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie">
+          </TituloSecao>
+          <ul className={classeLista}>
             {outros.map((d) => (
               <ItemDia
                 key={d.id}
@@ -253,9 +251,11 @@ export function Treinar() {
 function CardEmAndamento({ andamento: { sessao, titulo } }: { andamento: SessaoEmAndamento }) {
   const navegar = useNavigate()
   return (
-    <Card className="border-ouro/60">
+    <Destaque>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-ouro">Treino em andamento</p>
+        <p className="text-xs font-semibold tracking-wider text-ouro uppercase">
+          Treino em andamento
+        </p>
         <Cronometro inicio={sessao.iniciadaEm} className="text-lg" />
       </div>
       <p className="mt-1 text-xl font-bold tracking-tight">{titulo}</p>
@@ -268,7 +268,7 @@ function CardEmAndamento({ andamento: { sessao, titulo } }: { andamento: SessaoE
       >
         Continuar
       </Botao>
-    </Card>
+    </Destaque>
   )
 }
 
@@ -285,9 +285,9 @@ function TreinoConcluido({
   const navegar = useNavigate()
   const terminadaEm = sessao.terminadaEm ?? sessao.iniciadaEm
   return (
-    <Card className="border-ouro/60">
-      <p className="flex items-center gap-1.5 text-sm font-semibold text-ouro">
-        <IconeConfirmar aria-hidden width={16} height={16} />
+    <Destaque>
+      <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-ouro uppercase">
+        <IconeConfirmar aria-hidden width={14} height={14} />
         Treino de hoje concluído
       </p>
       <p className="mt-1 text-xl font-bold tracking-tight">{dia.nome}</p>
@@ -303,26 +303,17 @@ function TreinoConcluido({
       >
         Ver resumo
       </Botao>
-      {itemProximo && <ul className="-mx-4 mt-4 -mb-4 border-t border-borda">{itemProximo}</ul>}
-    </Card>
+      {itemProximo && <ul className="mt-2">{itemProximo}</ul>}
+    </Destaque>
   )
 }
 
 /** Selo de um dia na lista da semana: "Feito" (ouro), "Pulado" ou, no rodízio, "Próximo" (ADR-0042). */
 function SeloDia({ estado, proximo }: { estado: EstadoDia | undefined; proximo: boolean }) {
-  const [texto, classe] = estado?.feito
-    ? ['Feito', 'bg-ouro/15 text-ouro']
-    : estado?.pulado
-      ? ['Pulado', 'bg-superficie-alta text-texto-2']
-      : proximo
-        ? ['Próximo', 'border border-ouro/60 text-ouro']
-        : [null, '']
-  if (!texto) return null
-  return (
-    <span className={cx('shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium', classe)}>
-      {texto}
-    </span>
-  )
+  if (estado?.feito) return <Selo>Feito</Selo>
+  if (estado?.pulado) return <Selo tom="neutro">Pulado</Selo>
+  if (proximo) return <Selo>Próximo</Selo>
+  return null
 }
 
 /** Linha do próximo treino no card de descanso: link para a ficha ou botão que abre a folha de começar. */
@@ -333,15 +324,15 @@ function ItemProximo({
 }: { texto: string } & (
   { para: string; onAbrir?: never } | { para?: never; onAbrir: () => void }
 )) {
-  const classe =
-    'flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left active:bg-superficie-alta'
+  // Dentro do destaque (com filete), a linha não vai até a borda da tela.
+  const classe = cx(classeLinha, 'min-h-14 -ml-4 pl-4')
   const conteudo = (
     <>
       <span className="min-w-0 flex-1">
         <span className="block text-sm text-texto-2">Próximo treino</span>
         <span className="block font-medium">{texto}</span>
       </span>
-      <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+      <Seta />
     </>
   )
   return (
@@ -382,15 +373,16 @@ function TreinoDeHoje({
   const titulo = `Hoje · ${dia.diaSemana ? rotuloDiaSemana[dia.diaSemana] : ''}`
 
   return (
-    <Card titulo={titulo}>
-      <p className="-mt-2 mb-3 text-xl font-bold tracking-tight">{dia.nome}</p>
+    <Destaque>
+      <p className="text-xs font-semibold tracking-wider text-ouro uppercase">{titulo}</p>
+      <p className="mb-2 text-xl font-bold tracking-tight">{dia.nome}</p>
       {editor && exercicios.length === 0 ? (
         <p className="text-sm text-texto-2">Nenhum exercício neste dia ainda.</p>
       ) : (
-        <ol className="-mx-4 divide-y divide-borda border-y border-borda">
+        <ol className="divide-y divide-borda/60">
           {exercicios.map(({ prescrito, exercicio }) => (
-            <li key={prescrito.id} className="flex min-h-16 items-center gap-3 px-4 py-2">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta">
+            <li key={prescrito.id} className="flex min-h-16 items-center gap-3 py-2">
+              <span className="flex size-10 shrink-0 items-center justify-center">
                 {exercicio && (
                   <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
                 )}
@@ -424,6 +416,6 @@ function TreinoDeHoje({
           Ver na ficha
         </Botao>
       </div>
-    </Card>
+    </Destaque>
   )
 }

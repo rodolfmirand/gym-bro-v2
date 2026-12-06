@@ -18,7 +18,7 @@ export function EditorNota({
   const [texto, setTexto] = useState(inicial)
   return (
     <div className="flex flex-col gap-3">
-      <label htmlFor={id} className="font-semibold">
+      <label htmlFor={id} className="text-xs font-semibold tracking-wider text-texto-2 uppercase">
         {rotulo}
       </label>
       <textarea
@@ -28,7 +28,7 @@ export function EditorNota({
         maxLength={max}
         rows={3}
         placeholder="Ex.: pegada mais aberta, dor no ombro, subir a carga…"
-        className="w-full rounded-xl border border-borda bg-superficie px-4 py-3 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none"
+        className="w-full rounded-xl bg-superficie px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
       />
       <Botao larguraTotal onClick={() => onSalvar(texto)}>
         Salvar

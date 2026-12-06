@@ -53,7 +53,10 @@ export function FolhaDia({
     <FolhaInferior aberta={aberta} onFechar={onFechar} titulo={titulo}>
       <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <label htmlFor="nome-dia" className="font-semibold">
+          <label
+            htmlFor="nome-dia"
+            className="text-xs font-semibold tracking-wider text-texto-2 uppercase"
+          >
             Nome
           </label>
           <input
@@ -69,8 +72,8 @@ export function FolhaDia({
             autoCapitalize="sentences"
             aria-invalid={Boolean(erro)}
             className={cx(
-              'h-12 w-full rounded-xl border bg-superficie px-4 text-base focus:outline-none',
-              erro ? 'border-alerta' : 'border-borda focus:border-ouro',
+              'h-12 w-full rounded-xl bg-superficie px-4 text-base focus:outline-none',
+              erro ? 'ring-1 ring-alerta' : 'focus:ring-1 focus:ring-ouro/60',
             )}
           />
           {erro && (

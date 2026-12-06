@@ -11,6 +11,7 @@ import { Pagina } from '../../layout/Pagina'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
+import { classeLista } from '../../ui/componentes/Lista'
 import { Etiqueta } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
@@ -162,8 +163,10 @@ export function DetalheExercicio() {
 
       {principal && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold">Variação de</h2>
-          <ul className="overflow-hidden rounded-2xl border border-borda bg-superficie">
+          <h2 className="text-xs font-semibold tracking-wider text-texto-2 uppercase">
+            Variação de
+          </h2>
+          <ul className={classeLista}>
             <ItemExercicio exercicio={principal} />
           </ul>
         </section>
@@ -171,8 +174,10 @@ export function DetalheExercicio() {
 
       {variacoes.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold">Variações ({variacoes.length})</h2>
-          <ul className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie">
+          <h2 className="text-xs font-semibold tracking-wider text-texto-2 uppercase">
+            Variações ({variacoes.length})
+          </h2>
+          <ul className={classeLista}>
             {variacoes.map((v) => (
               <ItemExercicio key={v.id} exercicio={v} />
             ))}

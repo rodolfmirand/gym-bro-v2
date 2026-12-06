@@ -1,8 +1,8 @@
-import { rotuloCurtoDiaSemana, rotuloDiaSemana, type DiaTreino } from '@gymbro/shared'
+import { rotuloCurtoDiaSemana, type DiaTreino } from '@gymbro/shared'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx } from '../../ui/cx'
-import { IconeAvancar } from '../../ui/icones'
+import { classeLinha, Seta } from '../../ui/componentes/Lista'
 import { plural } from './caminhos'
 
 /**
@@ -21,38 +21,35 @@ export function ItemDia({
   exercicios: number
   selo?: ReactNode
 } & ({ para: string; onAbrir?: never } | { para?: never; onAbrir: () => void })) {
-  const classe =
-    'flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left active:bg-superficie-alta'
   const conteudo = (
     <>
+      {/* Dia da semana como texto, sem quadrado (ADR-0056). */}
       <span
         className={cx(
-          'flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold',
-          dia.diaSemana ? 'bg-ouro/15 text-ouro' : 'bg-superficie-alta text-texto-2',
+          'w-9 shrink-0 text-xs font-semibold tracking-wider uppercase',
+          dia.diaSemana ? 'text-ouro' : 'text-texto-2',
         )}
-        aria-hidden
       >
         {dia.diaSemana ? rotuloCurtoDiaSemana[dia.diaSemana] : '—'}
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{dia.nome}</p>
         <p className="text-sm text-texto-2">
-          {dia.diaSemana ? rotuloDiaSemana[dia.diaSemana] : 'Sem dia fixo'} ·{' '}
           {exercicios === 0 ? 'sem exercícios' : plural(exercicios, 'exercício', 'exercícios')}
         </p>
       </div>
       {selo}
-      <IconeAvancar aria-hidden width={20} height={20} className="shrink-0 text-texto-2" />
+      <Seta />
     </>
   )
   return (
     <li>
       {para !== undefined ? (
-        <Link to={para} className={classe}>
+        <Link to={para} className={classeLinha}>
           {conteudo}
         </Link>
       ) : (
-        <button type="button" onClick={onAbrir} className={classe}>
+        <button type="button" onClick={onAbrir} className={classeLinha}>
           {conteudo}
         </button>
       )}

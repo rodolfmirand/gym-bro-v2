@@ -64,7 +64,7 @@ export function Stepper({
       <div
         role="group"
         aria-labelledby={id}
-        className="flex items-center gap-2 rounded-2xl border border-borda bg-superficie-alta p-1"
+        className="flex items-center gap-2 rounded-2xl bg-superficie-alta p-1"
       >
         <button
           type="button"
@@ -94,7 +94,7 @@ export function Stepper({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') e.currentTarget.blur()
                 }}
-                className="numeros w-24 rounded-lg bg-transparent text-center text-3xl font-bold placeholder:text-texto-2 focus:bg-superficie focus:outline-none"
+                className="numeros w-24 rounded-lg bg-transparent text-center text-3xl font-bold placeholder:text-texto-2/70 focus:bg-superficie focus:outline-none"
               />
               {unidade && <span className="text-sm font-medium text-texto-2">{unidade}</span>}
             </span>

@@ -24,7 +24,7 @@ export function AvisoAtualizacao() {
     return (
       <div
         role="status"
-        className="flex items-center gap-3 rounded-2xl border border-ouro/40 bg-superficie p-3"
+        className="flex items-center gap-3 rounded-2xl bg-superficie p-3 lg:shadow-lg lg:shadow-black/40"
       >
         <IconeAtualizar aria-hidden width={24} height={24} className="shrink-0 text-ouro" />
         <p className="flex-1 text-sm">Nova versão disponível.</p>
@@ -37,7 +37,7 @@ export function AvisoAtualizacao() {
     return (
       <div
         role="status"
-        className="flex items-center gap-3 rounded-2xl border border-borda bg-superficie p-3"
+        className="flex items-center gap-3 rounded-2xl bg-superficie p-3 lg:shadow-lg lg:shadow-black/40"
       >
         <IconeConfirmar aria-hidden width={24} height={24} className="shrink-0 text-sucesso" />
         <p className="text-sm">Pronto para usar sem internet.</p>

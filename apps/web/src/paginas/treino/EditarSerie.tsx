@@ -88,7 +88,10 @@ export function EditarSerie({
         detalhe={detalheRpe(rpe, serie.rpeAlvo)}
         onChange={(v) => mudar({ rpe: normalizarRpe(v) })}
       />
-      <label htmlFor="nota-editar-serie" className="mt-1 font-semibold">
+      <label
+        htmlFor="nota-editar-serie"
+        className="mt-1 text-xs font-semibold tracking-wider text-texto-2 uppercase"
+      >
         Nota da série
       </label>
       <textarea
@@ -98,7 +101,7 @@ export function EditarSerie({
         maxLength={500}
         rows={2}
         placeholder="Ex.: pegada mais aberta, dor no ombro…"
-        className="w-full rounded-xl border border-borda bg-superficie px-4 py-3 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none"
+        className="w-full rounded-xl bg-superficie px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
       />
       <div className="mt-1 flex gap-2">
         <Botao

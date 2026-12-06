@@ -11,8 +11,10 @@ import { Pagina } from '../../layout/Pagina'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
+import { classeLinha, classeLista, Seta } from '../../ui/componentes/Lista'
 import { Stepper } from '../../ui/componentes/Stepper'
-import { IconeAvancar, IconeConfirmar, IconeMeta, IconeRemover, IconeVoltar } from '../../ui/icones'
+import { cx } from '../../ui/cx'
+import { IconeConfirmar, IconeMeta, IconeRemover, IconeVoltar } from '../../ui/icones'
 
 /** Faixa com que uma meta nova começa (ADR-0049). */
 const META_INICIAL: MetaSeries = { min: 10, max: 20 }
@@ -83,7 +85,7 @@ export function MetasVolume() {
         </Botao>
       )}
 
-      <ul className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie">
+      <ul className={classeLista}>
         {GrupoMuscular.options.map((g) => {
           const meta = metas[g]
           return (
@@ -91,18 +93,13 @@ export function MetasVolume() {
               <button
                 type="button"
                 onClick={() => setEditando(g)}
-                className="flex min-h-14 w-full items-center gap-3 px-4 text-left active:bg-superficie-alta"
+                className={cx(classeLinha, 'min-h-14 py-0')}
               >
                 <span className="flex-1 font-medium">{rotuloGrupoMuscular[g]}</span>
                 <span className={meta ? 'numeros text-texto' : 'text-sm text-texto-2'}>
                   {meta ? textoMeta(meta) : 'Sem meta'}
                 </span>
-                <IconeAvancar
-                  aria-hidden
-                  width={18}
-                  height={18}
-                  className="shrink-0 text-texto-2"
-                />
+                <Seta />
               </button>
             </li>
           )

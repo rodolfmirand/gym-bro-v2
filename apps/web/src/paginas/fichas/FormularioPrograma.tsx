@@ -83,7 +83,10 @@ function Formulario({
     >
       <form onSubmit={salvar} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <label htmlFor="nome-programa" className="text-base font-semibold">
+          <label
+            htmlFor="nome-programa"
+            className="text-xs font-semibold tracking-wider text-texto-2 uppercase"
+          >
             Nome
           </label>
           <input
@@ -100,8 +103,8 @@ function Formulario({
             aria-invalid={Boolean(erro)}
             aria-describedby={erro ? 'erro-programa' : undefined}
             className={cx(
-              'h-12 w-full rounded-xl border bg-superficie px-4 text-base placeholder:text-texto-2 focus:outline-none',
-              erro ? 'border-alerta' : 'border-borda focus:border-ouro',
+              'h-12 w-full rounded-xl bg-superficie px-4 text-base placeholder:text-texto-2/70 focus:outline-none',
+              erro ? 'ring-1 ring-alerta' : 'focus:ring-1 focus:ring-ouro/60',
             )}
           />
           {erro && (
@@ -112,8 +115,11 @@ function Formulario({
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="descricao-programa" className="text-base font-semibold">
-            Descrição <span className="font-normal text-texto-2">(opcional)</span>
+          <label
+            htmlFor="descricao-programa"
+            className="text-xs font-semibold tracking-wider text-texto-2 uppercase"
+          >
+            Descrição <span className="font-normal tracking-normal normal-case">(opcional)</span>
           </label>
           <textarea
             id="descricao-programa"
@@ -122,7 +128,7 @@ function Formulario({
             maxLength={500}
             rows={3}
             placeholder="Objetivo, de onde veio, observações…"
-            className="w-full rounded-xl border border-borda bg-superficie px-4 py-3 text-base placeholder:text-texto-2 focus:border-ouro focus:outline-none"
+            className="w-full rounded-xl bg-superficie px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
           />
         </div>
 
