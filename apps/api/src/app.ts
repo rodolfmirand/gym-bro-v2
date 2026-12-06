@@ -1,9 +1,10 @@
 import { Hono } from 'hono'
 import type { RespostaErro, RespostaPing, RespostaSaude } from '@gymbro/shared'
-import { estadoBanco } from './banco/conexao'
+import { db, estadoBanco } from './banco/conexao'
 import { exigirChave } from './chave'
 import { config } from './config'
 import { servirApp } from './estatico'
+import { rotasSync } from './rotasSync'
 
 export function criarApp(): Hono {
   const app = new Hono()
@@ -17,6 +18,9 @@ export function criarApp(): Hono {
 
   // Protegida: o app usa para testar a chave (S0.8).
   app.get('/api/ping', (c) => c.json<RespostaPing>({ ok: true }))
+
+  // Protegidas: push e pull da sincronização (S5.2, ADR-0050).
+  rotasSync(app, db)
 
   app.all('/api/*', (c) => c.json<RespostaErro>({ erro: 'Rota não encontrada.' }, 404))
 
