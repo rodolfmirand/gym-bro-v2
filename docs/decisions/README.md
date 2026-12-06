@@ -6,14 +6,14 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | ADR | Título | Status |
 |---|---|---|
 | [0001](0001-registrar-decisoes-com-adrs.md) | Registrar decisões com ADRs | Aceita |
-| [0002](0002-escopo-e-publico-do-produto.md) | Escopo e público do produto | Aceita |
+| [0002](0002-escopo-e-publico-do-produto.md) | Escopo e público do produto | Aceita (alterada por ADR-0055) |
 | [0003](0003-hospedagem-railway-e-orcamento.md) | Hospedagem na Railway com orçamento de até US$ 5/mês e Postgres | Aceita |
 | [0004](0004-stack-tecnologica.md) | Stack tecnológica (API própria leve em vez de BaaS) | Aceita |
 | [0005](0005-offline-first-e-sincronizacao.md) | Offline-first e estratégia de sincronização | Aceita |
 | [0006](0006-acesso-sem-login-com-chave.md) | Acesso sem login, protegido por chave de API | Aceita |
 | [0007](0007-regras-de-treino.md) | Regras de negócio do treino | Aceita |
 | [0008](0008-timer-de-descanso.md) | Timer de descanso confiável no Android | Aceita |
-| [0009](0009-escopo-do-mvp-e-roadmap.md) | Escopo do MVP e roadmap | Aceita (alterada por ADR-0012) |
+| [0009](0009-escopo-do-mvp-e-roadmap.md) | Escopo do MVP e roadmap | Aceita (alterada por ADR-0012 e ADR-0055) |
 | [0010](0010-identidade-visual-e-ux.md) | Identidade visual e princípios de UX | Proposta |
 | [0011](0011-mascote-gymbro-e-gamificacao.md) | Mascote GymBro e gamificação | Adiada |
 | [0012](0012-adiar-o-mascote.md) | Adiar o mascote e focar no ícone | Aceita |
@@ -59,3 +59,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0052](0052-push-no-fim-do-descanso.md) | Web Push no fim do descanso | Aceita |
 | [0053](0053-backup-manual-em-json.md) | Backup manual em JSON | Aceita |
 | [0054](0054-nome-do-app-gymceratops.md) | Nome do app: Gymceratops | Aceita |
+| [0055](0055-versao-para-pc-do-editor-de-fichas.md) | Versão para PC do editor de fichas | Aceita |

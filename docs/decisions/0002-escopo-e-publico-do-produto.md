@@ -1,6 +1,6 @@
 # ADR-0002: Escopo e público do produto
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0055)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário
 - **Relacionadas:** ADR-0003, ADR-0009, ADR-0010
