@@ -426,7 +426,7 @@ function PainelSerie({
             aria-pressed={undefined}
             aria-checked={modoCarga === m}
             ativo={modoCarga === m}
-            className="min-h-9 flex-1 justify-center px-2"
+            className="flex-1 justify-center px-2"
             onClick={() => onMudar({ modoCarga: m })}
           >
             {rotuloModo[m]}

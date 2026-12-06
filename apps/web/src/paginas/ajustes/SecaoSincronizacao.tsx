@@ -5,6 +5,7 @@ import { chaveMudou, sincronizar, useStatusSync } from '../../sync/sincronizar'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
+import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import { cx } from '../../ui/cx'
 import {
   IconeAviso,
@@ -75,6 +76,7 @@ export function SecaoSincronizacao() {
   const [chave, setChave] = useState(() => lerChaveSync() ?? '')
   const [visivel, setVisivel] = useState(false)
   const [estado, setEstado] = useState<Estado>({ tipo: 'ocioso' })
+  const [confirmarRemocao, setConfirmarRemocao] = useState(false)
   const salva = lerChaveSync()
 
   async function salvarETestar(e: FormEvent) {
@@ -90,6 +92,7 @@ export function SecaoSincronizacao() {
   }
 
   function remover() {
+    setConfirmarRemocao(false)
     salvarChaveSync(null)
     chaveMudou()
     setChave('')
@@ -160,12 +163,31 @@ export function SecaoSincronizacao() {
             {estado.tipo === 'testando' ? 'Testando…' : 'Salvar e testar'}
           </Botao>
           {salva && (
-            <Botao variante="perigo" onClick={remover}>
+            <Botao variante="perigo" onClick={() => setConfirmarRemocao(true)}>
               Remover
             </Botao>
           )}
         </div>
       </form>
+
+      <FolhaInferior
+        aberta={confirmarRemocao}
+        onFechar={() => setConfirmarRemocao(false)}
+        titulo="Remover a chave?"
+      >
+        <p className="text-texto-2">
+          Este aparelho para de sincronizar. Os dados dele continuam aqui, mas para voltar a
+          sincronizar você vai precisar colar a chave de novo.
+        </p>
+        <div className="flex flex-col gap-2">
+          <Botao variante="perigo" larguraTotal onClick={remover}>
+            Remover
+          </Botao>
+          <Botao variante="fantasma" larguraTotal onClick={() => setConfirmarRemocao(false)}>
+            Cancelar
+          </Botao>
+        </div>
+      </FolhaInferior>
     </Card>
   )
 }

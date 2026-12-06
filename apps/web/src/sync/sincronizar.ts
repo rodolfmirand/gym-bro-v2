@@ -3,6 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useSyncExternalStore } from 'react'
 import { banco as bancoPadrao, type BancoGymBro } from '../dados/banco'
+import { garantirInscricao } from '../pwa/push'
 import { lerChaveSync } from './chave'
 import { aplicarPull, confirmarPush, enfileirarTudo, lerMeta, lotesDaFila, META } from './motor'
 import { ErroSync, pull, push } from './servidor'
@@ -102,7 +103,11 @@ async function rodar(banco: BancoGymBro): Promise<void> {
 /** Avisa que a chave mudou (salva ou removida). */
 export function chaveMudou(): void {
   if (!lerChaveSync()) mudar({ estado: 'sem_chave', erro: null })
-  else void sincronizar()
+  else {
+    void sincronizar()
+    // A push do descanso usa a mesma chave (ADR-0052).
+    void garantirInscricao()
+  }
 }
 
 /** Intervalo mínimo entre syncs disparados pelo app voltar para a frente. */

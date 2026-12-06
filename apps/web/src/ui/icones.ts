@@ -75,6 +75,7 @@ export { default as IconeAviso } from '~icons/ph/warning-bold'
 export { default as IconeInfo } from '~icons/ph/info-bold'
 export { default as IconeComponentes } from '~icons/ph/squares-four-bold'
 export { default as IconeArmazenamento } from '~icons/ph/database-bold'
+export { default as IconeExportar } from '~icons/ph/download-simple-bold'
 
 // Equipamento (Iconoven, traço 1,5 engrossado com a classe `traco-forte`; ADR-0026)
 export { default as IconeEquipBarra } from '~icons/iconoven/barbell'

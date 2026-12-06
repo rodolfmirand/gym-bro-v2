@@ -74,17 +74,20 @@ export function Fichas() {
         </section>
       )}
 
-      {/* Modelos prontos: tocar abre a prévia; "Usar modelo" cria uma cópia editável (ADR-0032). */}
-      <section aria-labelledby="titulo-modelos" className="flex flex-col gap-2">
-        <h2 id="titulo-modelos" className="text-sm font-semibold text-texto-2">
-          Modelos
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {modelos.map((m) => (
-            <ItemModelo key={m.slug} modelo={m} />
-          ))}
-        </ul>
-      </section>
+      {/* Modelos prontos: tocar abre a prévia; "Usar modelo" cria uma cópia editável (ADR-0032). Só depois dos
+          programas carregarem, para a lista não pular para baixo quando eles aparecem. */}
+      {programas !== undefined && (
+        <section aria-labelledby="titulo-modelos" className="flex flex-col gap-2">
+          <h2 id="titulo-modelos" className="text-sm font-semibold text-texto-2">
+            Modelos
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {modelos.map((m) => (
+              <ItemModelo key={m.slug} modelo={m} />
+            ))}
+          </ul>
+        </section>
+      )}
     </Pagina>
   )
 }

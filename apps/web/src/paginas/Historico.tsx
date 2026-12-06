@@ -218,7 +218,7 @@ function Calendario({
                     aria-pressed={marca ? dia === selecionado : undefined}
                     onClick={() => onSelecionar(dia)}
                     className={cx(
-                      'mx-auto flex size-10 items-center justify-center rounded-full text-sm',
+                      'mx-auto flex size-11 items-center justify-center rounded-full text-sm',
                       marca ? classeMarca[marca] : 'text-texto',
                       dia === selecionado
                         ? 'outline-2 outline-offset-2 outline-ouro outline-solid'

@@ -1,6 +1,8 @@
 // Timer de descanso (S3.4, ADR-0008 e ADR-0040). Fica só no aparelho, na tabela `meta` (não sincroniza): o que
-// importa é o horário de término, então fechar ou trocar de app não atrasa a conta.
+// importa é o horário de término, então fechar ou trocar de app não atrasa a conta. Com internet, o servidor manda
+// também uma Web Push no término (ADR-0052).
 import { useLiveQuery } from 'dexie-react-hooks'
+import { agendarPush, cancelarPush } from '../pwa/push'
 import { banco } from './banco'
 
 export type Descanso = {
@@ -26,7 +28,11 @@ function ler(valor: string | number | undefined): Descanso | null {
   }
 }
 
-const gravar = (d: Descanso) => banco.meta.put({ chave: CHAVE, valor: JSON.stringify(d) })
+/** Grava o descanso e agenda a push para o término (em segundo plano: offline, fica só o aviso local). */
+async function gravar(d: Descanso) {
+  await banco.meta.put({ chave: CHAVE, valor: JSON.stringify(d) })
+  void agendarPush(d.terminaEm, `/treino/${d.sessaoId}`)
+}
 
 /** Descanso atual (`null` = nenhum); `undefined` enquanto carrega. */
 export function useDescanso(): Descanso | null | undefined {
@@ -57,6 +63,7 @@ export async function ajustarDescanso(delta: number) {
 /** Pular ou fechar: some com a barra. */
 export async function encerrarDescanso() {
   await banco.meta.delete(CHAVE)
+  void cancelarPush()
 }
 
 /** Cancela o descanso se ele foi começado pela série (desfeita) ou pela sessão (descartada). */

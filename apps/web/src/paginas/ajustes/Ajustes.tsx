@@ -17,6 +17,7 @@ import {
   IconeInfo,
 } from '../../ui/icones'
 import { VERSAO_WEB } from '../../versao'
+import { SecaoBackup } from './SecaoBackup'
 import { SecaoSincronizacao } from './SecaoSincronizacao'
 
 export function Ajustes() {
@@ -78,6 +79,8 @@ export function Ajustes() {
       </Link>
 
       <SecaoSincronizacao />
+
+      <SecaoBackup />
 
       <Card titulo="Aplicativo">
         <dl className="flex flex-col gap-3 text-sm">

@@ -70,6 +70,8 @@ export function BarraDescanso() {
     const resposta = await Notification.requestPermission()
     setPermissao(resposta)
     if (resposta !== 'granted') await dispensarConvite()
+    // Permissão dada: inscreve na push e agenda este descanso também (ADR-0052).
+    else if (descanso) void ajustarDescanso(0)
   }
 
   return (

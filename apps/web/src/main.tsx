@@ -5,6 +5,7 @@ import './estilos.css'
 import { semearBiblioteca } from './dados/semente'
 import { pedirArmazenamentoPersistente } from './pwa/armazenamento'
 import { roteador } from './rotas'
+import { garantirInscricao } from './pwa/push'
 import { iniciarSync } from './sync/sincronizar'
 
 const raiz = document.getElementById('raiz')
@@ -30,4 +31,8 @@ void pedirArmazenamentoPersistente()
 // Depois dela, a sincronização: na abertura e nos gatilhos automáticos (ADR-0050).
 semearBiblioteca()
   .catch((erro: unknown) => console.error('Falha ao gravar a biblioteca', erro))
-  .finally(iniciarSync)
+  .finally(() => {
+    iniciarSync()
+    // Push do fim do descanso: renova a inscrição a cada abertura (ADR-0052).
+    void garantirInscricao()
+  })

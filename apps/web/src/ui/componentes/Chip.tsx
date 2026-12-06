@@ -12,7 +12,7 @@ export function Chip({ ativo, className, type = 'button', children, ...resto }: 
       type={type}
       aria-pressed={ativo}
       className={cx(
-        'inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors',
+        'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors',
         ativo
           ? 'bg-ouro text-fundo active:bg-ouro-pressionado'
           : 'border border-borda bg-superficie text-texto active:bg-superficie-alta',
