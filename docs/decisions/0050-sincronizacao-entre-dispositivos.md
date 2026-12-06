@@ -1,6 +1,6 @@
 # ADR-0050: Sincronização entre dispositivos (servidor, protocolo e cliente)
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0051)
 - **Data:** 2026-12-06
 - **Decisores:** Claude (proposta, Sprint 5); aprovado pelo usuário
 - **Relacionadas:** ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0018, ADR-0023

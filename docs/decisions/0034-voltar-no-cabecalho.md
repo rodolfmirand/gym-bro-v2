@@ -1,6 +1,6 @@
 # ADR-0034: Botão de voltar no cabeçalho e logo à direita
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0051)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (pediu a mudança); Claude (detalhes de layout)
 - **Relacionadas:** ADR-0002, ADR-0010, ADR-0014, ADR-0022

@@ -38,7 +38,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0031](0031-regra-de-progressao.md) | Regra de progressão por exercício | Aceita |
 | [0032](0032-modelos-sugeridos.md) | Modelos de programa sugeridos | Aceita |
 | [0033](0033-icone-de-musculo-nos-programas.md) | Ícone do grupo muscular nos exercícios de programas e modelos | Aceita |
-| [0034](0034-voltar-no-cabecalho.md) | Botão de voltar no cabeçalho e logo à direita | Aceita |
+| [0034](0034-voltar-no-cabecalho.md) | Botão de voltar no cabeçalho e logo à direita | Aceita (alterada por ADR-0051) |
 | [0035](0035-programa-ativo-e-treino-do-dia.md) | Programa ativo e treino do dia | Aceita (alterada por ADR-0042) |
 | [0036](0036-cronometro-do-treino.md) | Cronômetro do treino | Aceita |
 | [0037](0037-iniciar-e-retomar-sessao.md) | Iniciar e retomar a sessão de treino | Aceita |
@@ -54,4 +54,5 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0047](0047-historico-e-calendario.md) | Histórico, calendário e correção de treinos passados | Aceita |
 | [0048](0048-graficos-de-progresso.md) | Gráficos de progresso | Aceita |
 | [0049](0049-metas-de-volume.md) | Metas de volume por grupo muscular | Aceita |
-| [0050](0050-sincronizacao-entre-dispositivos.md) | Sincronização entre dispositivos (servidor, protocolo e cliente) | Aceita |
+| [0050](0050-sincronizacao-entre-dispositivos.md) | Sincronização entre dispositivos (servidor, protocolo e cliente) | Aceita (alterada por ADR-0051) |
+| [0051](0051-logo-no-centro-do-cabecalho.md) | Logo no centro do cabeçalho e sem o ícone de sincronização | Aceita |
