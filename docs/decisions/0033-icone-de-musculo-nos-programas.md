@@ -1,6 +1,6 @@
 # ADR-0033: Ícone do grupo muscular nos exercícios de programas e modelos
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0056)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (pediu a troca); Claude (detalhes de layout)
 - **Relacionadas:** ADR-0026, ADR-0029, ADR-0032
