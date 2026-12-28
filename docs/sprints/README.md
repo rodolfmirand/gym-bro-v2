@@ -41,5 +41,4 @@ Marque `[x]` na tarefa quando o usuário aprovar. Ao terminar todas, atualize o 
 
 | Pendência | Onde | Precisa estar resolvida antes de |
 |---|---|---|
-| Confirmar paleta completa e princípios de UX | ADR-0010 | S0.3 (tokens de cor; dá para começar com a proposta e trocar depois) |
 | Corridas na Fase 2? | ADR-0009 | Sprint de corridas no backlog |
