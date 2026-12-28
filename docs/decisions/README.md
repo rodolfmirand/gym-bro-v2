@@ -70,3 +70,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0063](0063-worker-estatico-publicado-pelo-github.md)      | Worker só com arquivos estáticos, publicado pelo GitHub                | Aceita                                                                  |
 | [0064](0064-sem-importacao-do-backup.md)                   | Sem importação do backup                                               | Aceita                                                                  |
 | [0065](0065-atualizar-a-ficha-ao-finalizar.md)             | Atualizar a ficha com o treino feito                                   | Aceita                                                                  |
+| [0067](0067-biblioteca-ampliada.md)                        | Biblioteca de exercícios ampliada                                      | Aceita                                                                  |
