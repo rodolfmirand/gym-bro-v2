@@ -24,6 +24,8 @@
     color-scheme: dark;
     background-color: var(--color-fundo);
     -webkit-tap-highlight-color: transparent;
+    /* Sem puxar para atualizar. O Chrome novo lê esta regra do html; os antigos, do body (abaixo). */
+    overscroll-behavior-y: none;
   }
 
   body {
