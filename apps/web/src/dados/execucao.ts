@@ -2,6 +2,7 @@
 import {
   cargaPorPercentual,
   cargaPorRpe,
+  type AerobicoExecutado,
   type ExercicioSessao,
   type ModoCarga,
   type SeriePrescrita,
@@ -13,10 +14,13 @@ import type { ProgressaoExercicio } from './progressao'
 export type ExercicioEmExecucao = {
   exercicioSessao: ExercicioSessao
   feitas: Map<number, SerieExecutada>
+  /** Só em aeróbico (ADR-0068): o registro feito, ou `null` se falta fazer. */
+  aerobico?: AerobicoExecutado | null
 }
 
-/** Posição da primeira série planejada ainda não feita; `null` se todas foram feitas. */
+/** Posição da primeira série planejada ainda não feita; `null` se todas foram feitas. Aeróbico pendente dá 0. */
 export function primeiraPendente(e: ExercicioEmExecucao): number | null {
+  if (e.aerobico !== undefined) return e.aerobico === null ? 0 : null
   for (let i = 0; i < e.exercicioSessao.series.length; i++) if (!e.feitas.has(i)) return i
   return null
 }

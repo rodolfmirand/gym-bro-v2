@@ -1,7 +1,7 @@
 // Biblioteca de exercícios pré-cadastrada (S1.3, ADR-0007, ADR-0023, ADR-0024).
 // Ids fixos `bib:<slug>`: iguais em todo aparelho. Não mude um slug publicado; para tirar um exercício,
 // marque-o como arquivado numa versão nova do seed.
-import type { Equipamento, GrupoMuscular, ModoCarga } from '@gymbro/shared'
+import type { Equipamento, GrupoMuscular, ModalidadeAerobica, ModoCarga } from '@gymbro/shared'
 
 export interface ItemBiblioteca {
   slug: string
@@ -12,6 +12,8 @@ export interface ItemBiblioteca {
   /** Slug do exercício principal, quando este é uma variação dele. */
   variacaoDe: string | null
   modoCarga: ModoCarga
+  /** Modalidade do aeróbico (ADR-0068); `null` na musculação. */
+  aerobico: ModalidadeAerobica | null
 }
 
 type Extras = { variacaoDe?: string; modo?: ModoCarga }
@@ -33,6 +35,26 @@ function ex(
     secundarios,
     variacaoDe: extras.variacaoDe ?? null,
     modoCarga: extras.modo ?? (equipamento === 'halteres' ? 'por_lado' : 'total'),
+    aerobico: null,
+  }
+}
+
+/** Aeróbico: sem músculos nem carga. */
+function aer(
+  slug: string,
+  nome: string,
+  aerobico: ModalidadeAerobica,
+  variacaoDe: string | null = null,
+): ItemBiblioteca {
+  return {
+    slug,
+    nome,
+    equipamento: 'outro',
+    primarios: [],
+    secundarios: [],
+    variacaoDe,
+    modoCarga: 'total',
+    aerobico,
   }
 }
 
@@ -1900,4 +1922,23 @@ export const biblioteca: ItemBiblioteca[] = [
   ex('cao-passaro', 'Perdigueiro (bird dog)', 'peso_corporal', ['abdomen', 'lombar'], ['gluteos']),
   ex('escalador', 'Escalador (mountain climber)', 'peso_corporal', ['abdomen'], ['quadriceps']),
   ex('vacuo-abdominal', 'Vácuo abdominal', 'peso_corporal', ['abdomen']),
+
+  // ── Aeróbicos (ADR-0068) ───────────────────────────────────────────────
+  aer('corrida-rua', 'Corrida na rua', 'corrida'),
+  aer('corrida-trilha', 'Corrida em trilha', 'corrida', 'corrida-rua'),
+  aer('caminhada-rua', 'Caminhada na rua', 'caminhada'),
+  aer('trilha', 'Trilha a pé', 'caminhada', 'caminhada-rua'),
+  aer('corrida-esteira', 'Corrida na esteira', 'esteira'),
+  aer('caminhada-esteira', 'Caminhada na esteira', 'esteira', 'corrida-esteira'),
+  aer('caminhada-inclinada', 'Caminhada inclinada na esteira', 'esteira', 'corrida-esteira'),
+  aer('bicicleta-ergometrica', 'Bicicleta ergométrica', 'bicicleta'),
+  aer('bicicleta-horizontal', 'Bicicleta horizontal', 'bicicleta', 'bicicleta-ergometrica'),
+  aer('spinning', 'Spinning', 'bicicleta', 'bicicleta-ergometrica'),
+  aer('air-bike', 'Air bike', 'bicicleta', 'bicicleta-ergometrica'),
+  aer('ciclismo-rua', 'Ciclismo na rua', 'ciclismo'),
+  aer('eliptico', 'Elíptico (transport)', 'eliptico'),
+  aer('escada-ergometrica', 'Escada ergométrica', 'escada'),
+  aer('remo-ergometrico', 'Remo ergométrico', 'remo'),
+  aer('natacao', 'Natação', 'natacao'),
+  aer('pular-corda', 'Pular corda', 'corda'),
 ]

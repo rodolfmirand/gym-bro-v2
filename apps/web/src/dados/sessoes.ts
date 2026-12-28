@@ -2,6 +2,7 @@
 import { Dexie } from 'dexie'
 import {
   marcarRecordes,
+  type AerobicoExecutado,
   type DiaTreino,
   type Exercicio,
   type ExercicioPrescrito,
@@ -15,6 +16,12 @@ import {
   type Sessao,
 } from '@gymbro/shared'
 import { useLiveQuery } from 'dexie-react-hooks'
+import {
+  cronometrosDe,
+  historicoAerobico,
+  zerarCronometro,
+  type CronometroAerobico,
+} from './aerobico'
 import { banco } from './banco'
 import { PRESCRICAO_INICIAL, type EstruturaPrograma } from './programas'
 import { historicoDoExercicio } from './recordes'
@@ -33,6 +40,7 @@ function emTransacao<T>(fn: () => Promise<T>): Promise<T> {
       banco.sessoes,
       banco.exerciciosSessao,
       banco.seriesExecutadas,
+      banco.aerobicosExecutados,
       banco.diasTreino,
       banco.semanasPrograma,
       banco.exerciciosPrescritos,
@@ -50,9 +58,18 @@ export async function sessaoEmAndamento(): Promise<Sessao | undefined> {
     .sort((a, b) => b.iniciadaEm - a.iniciadaEm)[0]
 }
 
-/** Nome do treino: o do dia da ficha (mesmo que o dia tenha sido excluído depois) ou "Treino livre". */
-export function tituloSessao(dia: DiaTreino | undefined): string {
-  return dia?.nome ?? 'Treino livre'
+/**
+ * Nome do treino: o do dia da ficha (mesmo que o dia tenha sido excluído depois) ou "Treino livre". Um treino livre
+ * só de aeróbico tem o nome da atividade (ADR-0068): passe em `soAerobicos`.
+ */
+export function tituloSessao(dia: DiaTreino | undefined, soAerobicos: string[] = []): string {
+  if (dia) return dia.nome
+  const nomes = [...new Set(soAerobicos)]
+  return nomes.length === 0 || nomes.length > 2 ? 'Treino livre' : nomes.join(' + ')
+}
+
+async function aerobicosDaSessao(sessaoId: string): Promise<AerobicoExecutado[]> {
+  return vivos(await banco.aerobicosExecutados.where('sessaoId').equals(sessaoId).toArray())
 }
 
 export type SessaoEmAndamento = { sessao: Sessao; titulo: string }
@@ -121,14 +138,19 @@ export function descartarSessao(id: string): Promise<void> {
       banco.seriesExecutadas.where('sessaoId').equals(id).toArray(),
     ])
     for (const s of vivos(series)) await repositorio.excluir('seriesExecutadas', s.id)
-    for (const e of vivos(exercicios)) await repositorio.excluir('exerciciosSessao', e.id)
+    for (const a of await aerobicosDaSessao(id))
+      await repositorio.excluir('aerobicosExecutados', a.id)
+    for (const e of vivos(exercicios)) {
+      await zerarCronometro(e.id)
+      await repositorio.excluir('exerciciosSessao', e.id)
+    }
     await repositorio.excluir('sessoes', id)
   })
 }
 
 /**
- * Finaliza o treino (ADR-0042): `terminadaEm` é agora, ou a última série se ela foi há mais de uma hora (sessão
- * esquecida). Sem nenhuma série feita, não finaliza: o caminho é descartar. As séries pendentes não são
+ * Finaliza o treino (ADR-0042): `terminadaEm` é agora, ou a última série ou aeróbico se foi há mais de uma hora
+ * (sessão esquecida). Sem nada feito, não finaliza: o caminho é descartar. As séries pendentes não são
  * registradas, e o plano da sessão fica guardado.
  */
 export function finalizarSessao(id: string): Promise<Sessao> {
@@ -136,8 +158,12 @@ export function finalizarSessao(id: string): Promise<Sessao> {
     const sessao = await repositorio.obter('sessoes', id)
     if (!sessao) throw new Error('Este treino não existe mais.')
     if (sessao.terminadaEm !== null) return sessao
-    const feitas = vivos(await banco.seriesExecutadas.where('sessaoId').equals(id).toArray())
-    if (feitas.length === 0) throw new Error('Nenhuma série feita: não há o que salvar.')
+    const feitas = [
+      ...vivos(await banco.seriesExecutadas.where('sessaoId').equals(id).toArray()),
+      ...(await aerobicosDaSessao(id)),
+    ]
+    if (feitas.length === 0) throw new Error('Nada foi feito: não há o que salvar.')
+    for (const e of await exerciciosDaSessao(id)) await zerarCronometro(e.id)
     const { terminadaEm } = terminoDaSessao(feitas, Date.now())
     return repositorio.editar('sessoes', id, { terminadaEm })
   })
@@ -201,7 +227,13 @@ export type DadosSessao = {
     exercicio: Exercicio | undefined
     /** Séries feitas deste exercício nesta sessão. */
     feitas: SerieExecutada[]
+    /** O aeróbico feito neste exercício (ADR-0068); `null` se não há. */
+    aerobico: AerobicoExecutado | null
   }[]
+  /** Cronômetro de cada aeróbico, por id do exercício da sessão. */
+  cronometros: Map<string, CronometroAerobico>
+  /** Por exercício (`exercicioId`): o aeróbico feito na vez anterior, em outra sessão. */
+  ultimoAerobico: Map<string, AerobicoExecutado>
   /** Por exercício (`exercicioId`): as séries da sessão anterior em que ele foi feito (ADR-0038). */
   ultimaVez: Map<string, SerieExecutada[]>
   /** Por exercício (`exercicioId`): todas as séries dele, de todas as sessões, por hora de conclusão (ADR-0045). */
@@ -251,9 +283,13 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
     const feitas = vivos(series)
     const cadastro = await banco.exercicios.bulkGet(exerciciosSessao.map((e) => e.exercicioId))
     const ids = [...new Set(exerciciosSessao.map((e) => e.exercicioId))]
-    const [anteriores, historicos] = await Promise.all([
+    const aerobicos = await aerobicosDaSessao(id)
+    const idsAerobicos = cadastro.flatMap((x) => (x?.aerobico ? [x.id] : []))
+    const [anteriores, historicos, cronometros, historicosAerobicos] = await Promise.all([
       Promise.all(ids.map((exercicioId) => ultimaVezDe(exercicioId, id))),
       Promise.all(ids.map(historicoDoExercicio)),
+      cronometrosDe(exerciciosSessao.filter((_, i) => cadastro[i]?.aerobico).map((e) => e.id)),
+      Promise.all(idsAerobicos.map(historicoAerobico)),
     ])
     // `bulkGet` direto: a regra vale mesmo se o exercício saiu da ficha depois de o treino começar.
     const idsPrescritos = [
@@ -270,14 +306,27 @@ export function useSessao(id: string | undefined): DadosSessao | null | undefine
         if (feitas.some((f) => f.id === serieId)) recordes.set(serieId, r)
     return {
       sessao,
-      titulo: tituloSessao(dia),
+      titulo: tituloSessao(
+        dia,
+        feitas.length === 0 && sessao.terminadaEm !== null
+          ? aerobicos.flatMap((a) => cadastro.find((x) => x?.id === a.exercicioId)?.nome ?? [])
+          : [],
+      ),
       programa,
       semana,
       exercicios: exerciciosSessao.map((exercicioSessao, i) => ({
         exercicioSessao,
         exercicio: cadastro[i],
         feitas: feitas.filter((f) => f.exercicioSessaoId === exercicioSessao.id),
+        aerobico: aerobicos.find((a) => a.exercicioSessaoId === exercicioSessao.id) ?? null,
       })),
+      cronometros,
+      ultimoAerobico: new Map(
+        idsAerobicos.flatMap((exercicioId, i) => {
+          const anterior = historicosAerobicos[i]?.find((a) => a.sessaoId !== id)
+          return anterior ? [[exercicioId, anterior] as const] : []
+        }),
+      ),
       ultimaVez: new Map(ids.map((exercicioId, i) => [exercicioId, anteriores[i] ?? []])),
       historico: new Map(ids.map((exercicioId, i) => [exercicioId, historicos[i] ?? []])),
       recordes,
@@ -461,6 +510,8 @@ export function trocarExercicio(exercicioSessaoId: string, novo: Exercicio): Pro
   return emTransacao(async () => {
     const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
     if (!e) return
+    if ((await aerobicosDaSessao(e.sessaoId)).some((a) => a.exercicioSessaoId === e.id))
+      throw new Error('Desfaça o registro antes de trocar.')
     const semFeitas = (await feitasDo(e.id)).length === 0
     await repositorio.editar('exerciciosSessao', e.id, {
       exercicioId: novo.id,
@@ -512,12 +563,15 @@ export function removerExercicioSessao(exercicioSessaoId: string): Promise<void>
     const e = await repositorio.obter('exerciciosSessao', exercicioSessaoId)
     if (!e) return
     for (const s of await feitasDo(e.id)) await repositorio.excluir('seriesExecutadas', s.id)
+    for (const a of await aerobicosDaSessao(e.sessaoId))
+      if (a.exercicioSessaoId === e.id) await repositorio.excluir('aerobicosExecutados', a.id)
+    await zerarCronometro(e.id)
     await repositorio.excluir('exerciciosSessao', e.id)
     await reordenar(await exerciciosDaSessao(e.sessaoId))
   })
 }
 
-/** Exercícios novos no fim do treino, com a prescrição padrão da ficha (ADR-0030). */
+/** Exercícios novos no fim do treino, com a prescrição padrão da ficha (ADR-0030); aeróbico não tem séries. */
 export function adicionarExerciciosSessao(
   sessaoId: string,
   exercicios: Exercicio[],
@@ -532,8 +586,10 @@ export function adicionarExerciciosSessao(
         exercicioPrescritoId: null,
         ordem: ordem++,
         grupoSuperset: null,
-        series: Array.from({ length: PRESCRICAO_INICIAL.series }, () => ({ ...SERIE_PADRAO })),
-        descansoSegundos: PRESCRICAO_INICIAL.descansoSegundos,
+        series: exercicio.aerobico
+          ? []
+          : Array.from({ length: PRESCRICAO_INICIAL.series }, () => ({ ...SERIE_PADRAO })),
+        descansoSegundos: exercicio.aerobico ? 0 : PRESCRICAO_INICIAL.descansoSegundos,
         modoCarga: exercicio.modoCargaPadrao,
         notas: '',
       })

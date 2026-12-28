@@ -135,12 +135,27 @@ export function useTonelagens(periodo: Periodo): Tonelagens | undefined {
     ])
     const porId = new Map<string, SerieExecutada[]>()
     for (const s of vivos(series)) porId.set(s.sessaoId, [...(porId.get(s.sessaoId) ?? []), s])
-    const porSessao = sessoes.map((s, i) => ({
-      sessaoId: s.id,
-      iniciadaEm: s.iniciadaEm,
-      titulo: tituloSessao(s.diaTreinoId ? dias[i] : undefined),
-      tonelagemKg: tonelagem(porId.get(s.id) ?? []),
-    }))
+    // Treino só de aeróbico não tem tonelagem: fica fora (ADR-0068).
+    const soAerobico = new Set(
+      vivos(
+        await banco.aerobicosExecutados
+          .where('sessaoId')
+          .anyOf(sessoes.map((s) => s.id))
+          .toArray(),
+      ).flatMap((a) => (porId.has(a.sessaoId) ? [] : [a.sessaoId])),
+    )
+    const porSessao = sessoes.flatMap((s, i) =>
+      soAerobico.has(s.id)
+        ? []
+        : [
+            {
+              sessaoId: s.id,
+              iniciadaEm: s.iniciadaEm,
+              titulo: tituloSessao(s.diaTreinoId ? dias[i] : undefined),
+              tonelagemKg: tonelagem(porId.get(s.id) ?? []),
+            },
+          ],
+    )
     const inicio = Number.isFinite(desde) ? desde : (sessoes[0]?.iniciadaEm ?? agora)
     return { porSessao, porSemana: tonelagemPorSemana(porSessao, inicio, agora) }
   }, [periodo])

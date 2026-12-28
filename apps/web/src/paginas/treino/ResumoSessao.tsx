@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { incrementoPadraoKg, rotuloTipoSerie, type Recorde } from '@gymbro/shared'
+import {
+  corrigirAerobico,
+  detalhesAerobico,
+  excluirAerobico,
+  formatarDistancia,
+  textoAerobico,
+} from '../../dados/aerobico'
 import { atualizarFicha, useMudancasDoTreino } from '../../dados/atualizarFicha'
 import { numerosDasSeries } from '../../dados/execucao'
 import { rotuloRecorde, valorRecorde } from '../../dados/recordes'
@@ -34,6 +41,7 @@ import { plural } from '../fichas/caminhos'
 import { ItemMenu } from '../fichas/ItemMenu'
 import { unidadeCurta } from './CardExercicio'
 import { AtualizarFicha } from './AtualizarFicha'
+import { EditarAerobico } from './EditarAerobico'
 import { EditarSerie } from './EditarSerie'
 import { EditorNota } from './EditorNota'
 
@@ -45,7 +53,7 @@ const formatoData = new Intl.DateTimeFormat('pt-BR', {
 
 const kg = (valor: number) => `${formatarNumero(Math.round(valor), 0)} kg`
 
-type Folha = 'menu' | 'nota' | 'excluir' | 'ficha' | { serieId: string }
+type Folha = 'menu' | 'nota' | 'excluir' | 'ficha' | { serieId: string } | { aerobicoId: string }
 
 /**
  * Resumo de um treino finalizado (S3.6, ADR-0042), que é também o detalhe do treino no Histórico (S4.4,
@@ -126,6 +134,8 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
   const resumo = resumoSessao(sessao, exercicios)
   const comSeries = exercicios.filter((x) => x.feitas.length > 0)
   const totalSeries = comSeries.reduce((n, x) => n + x.feitas.length, 0)
+  const { aerobicos } = resumo
+  const nadaFeito = totalSeries === 0 && !aerobicos
   // Recordes do treino (ADR-0045): o último de cada tipo por exercício, na ordem da sessão.
   const linhasRecorde = exercicios.flatMap(({ exercicioSessao, exercicio, feitas }) => {
     const porTipo = new Map<string, Recorde>()
@@ -139,16 +149,30 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
   })
   const numeros = [
     { rotulo: 'Duração', valor: formatarDuracao(resumo.duracaoMs) },
-    { rotulo: 'Séries', valor: String(resumo.series) },
-    { rotulo: 'Tonelagem', valor: kg(resumo.tonelagemKg) },
+    ...(totalSeries > 0
+      ? [
+          { rotulo: 'Séries', valor: String(resumo.series) },
+          { rotulo: 'Tonelagem', valor: kg(resumo.tonelagemKg) },
+        ]
+      : []),
+    ...(aerobicos
+      ? [{ rotulo: 'Aeróbico', valor: formatarDuracao(aerobicos.duracaoSegundos * 1000) }]
+      : []),
+    ...(aerobicos && aerobicos.distanciaMetros > 0
+      ? [{ rotulo: 'Distância', valor: formatarDistancia(aerobicos.distanciaMetros) }]
+      : []),
     { rotulo: 'Exercícios', valor: String(resumo.exercicios.length) },
   ]
   const daFolha =
-    typeof folha === 'object' && folha !== null
+    typeof folha === 'object' && folha !== null && 'serieId' in folha
       ? comSeries.flatMap((x) => {
           const serie = x.feitas.find((f) => f.id === folha.serieId)
           return serie ? [{ ...x, serie }] : []
         })[0]
+      : undefined
+  const aerobicoDaFolha =
+    typeof folha === 'object' && folha !== null && 'aerobicoId' in folha
+      ? resumo.exercicios.find((x) => x.aerobico?.id === folha.aerobicoId)
       : undefined
   const fechar = () => setFolha(null)
   function fecharFicha() {
@@ -183,10 +207,10 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
         </p>
       </div>
 
-      {totalSeries === 0 ? (
+      {nadaFeito ? (
         <Card>
-          <p className="font-semibold">Treino sem séries</p>
-          <p className="mt-1 text-texto-2">Todas as séries foram excluídas.</p>
+          <p className="font-semibold">Treino vazio</p>
+          <p className="mt-1 text-texto-2">Tudo o que foi feito nele foi excluído.</p>
           <Botao
             variante="perigo"
             icone={IconeRemover}
@@ -235,7 +259,7 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
 
           <Card titulo="Exercícios">
             <ol className="-mx-4 -mb-4 divide-y divide-borda border-t border-borda">
-              {resumo.exercicios.map(({ exercicioSessao: e, exercicio, tonelagemKg }) => {
+              {resumo.exercicios.map(({ exercicioSessao: e, exercicio, tonelagemKg, aerobico }) => {
                 const feitas = [
                   ...(comSeries.find((x) => x.exercicioSessao.id === e.id)?.feitas ?? []),
                 ].sort((a, b) => a.ordem - b.ordem)
@@ -257,6 +281,23 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
                         </span>
                       )}
                     </p>
+                    {aerobico && (
+                      <button
+                        type="button"
+                        onClick={() => setFolha({ aerobicoId: aerobico.id })}
+                        className="numeros flex min-h-11 w-full flex-col justify-center px-4 py-1 text-left active:bg-superficie-alta"
+                      >
+                        <span>{textoAerobico(exercicio?.aerobico ?? 'outro', aerobico)}</span>
+                        {detalhesAerobico(aerobico) && (
+                          <span className="text-sm text-texto-2">{detalhesAerobico(aerobico)}</span>
+                        )}
+                        {aerobico.notas && (
+                          <span className="text-sm break-words whitespace-pre-line text-texto-2">
+                            {aerobico.notas}
+                          </span>
+                        )}
+                      </button>
+                    )}
                     <ul>
                       {feitas.map((f) => {
                         const aquecimento = f.tipo === 'aquecimento'
@@ -377,7 +418,7 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
           <ItemMenu
             icone={IconeRemover}
             rotulo="Excluir treino"
-            descricao="Apaga este treino e as séries dele."
+            descricao="Apaga este treino e tudo o que foi feito nele."
             perigo
             onClick={() => setFolha('excluir')}
           />
@@ -421,9 +462,11 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
 
       <FolhaInferior aberta={folha === 'excluir'} onFechar={fechar} titulo="Excluir o treino?">
         <p className="text-texto-2">
-          {totalSeries > 0
+          {totalSeries > 0 && !aerobicos
             ? `${plural(totalSeries, 'série', 'séries')} em ${plural(comSeries.length, 'exercício', 'exercícios')} serão apagadas.`
-            : 'O treino será apagado.'}{' '}
+            : nadaFeito
+              ? 'O treino será apagado.'
+              : `O que foi feito em ${plural(resumo.exercicios.length, 'exercício', 'exercícios')} será apagado.`}{' '}
           Os recordes e os números se recalculam. A ficha não muda.
         </p>
         <div className="flex flex-col gap-2">
@@ -434,6 +477,30 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
             Cancelar
           </Botao>
         </div>
+      </FolhaInferior>
+
+      <FolhaInferior
+        aberta={aerobicoDaFolha !== undefined}
+        onFechar={fechar}
+        titulo={aerobicoDaFolha?.exercicio?.nome ?? 'Editar aeróbico'}
+      >
+        {aerobicoDaFolha?.aerobico && (
+          <EditarAerobico
+            key={aerobicoDaFolha.aerobico.id}
+            aerobico={aerobicoDaFolha.aerobico}
+            modalidade={aerobicoDaFolha.exercicio?.aerobico ?? 'outro'}
+            onSalvar={(valores) => {
+              const { id } = aerobicoDaFolha.aerobico ?? {}
+              fechar()
+              if (id) void executar(() => corrigirAerobico(id, valores))
+            }}
+            onExcluir={() => {
+              const { id } = aerobicoDaFolha.aerobico ?? {}
+              fechar()
+              if (id) void executar(() => excluirAerobico(id))
+            }}
+          />
+        )}
       </FolhaInferior>
 
       <FolhaInferior aberta={daFolha !== undefined} onFechar={fechar} titulo={tituloEdicao}>

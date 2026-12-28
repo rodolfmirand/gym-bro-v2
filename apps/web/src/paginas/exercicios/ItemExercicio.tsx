@@ -1,8 +1,9 @@
-import { rotuloEquipamento, rotuloGrupoMuscular, type Exercicio } from '@gymbro/shared'
+import type { Exercicio } from '@gymbro/shared'
 import { Link } from 'react-router'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { IconeModalidade } from '../../ui/IconeModalidade'
 import { classeLinha, classeLista, Seta, Selo } from '../../ui/componentes/Lista'
-import { caminhoExercicio } from './dados'
+import { caminhoExercicio, descricaoExercicio } from './dados'
 
 type Props = {
   exercicio: Exercicio
@@ -10,14 +11,17 @@ type Props = {
   principal?: string
 }
 
-/** Linha da lista de exercícios: nome, músculos primários e equipamento; abre o detalhe. */
+/** Linha da lista de exercícios: nome, músculos primários e equipamento (ou a modalidade); abre o detalhe. */
 export function ItemExercicio({ exercicio, principal }: Props) {
-  const musculos = exercicio.musculosPrimarios.map((m) => rotuloGrupoMuscular[m]).join(', ')
   return (
     <li>
       <Link to={caminhoExercicio(exercicio.id)} className={classeLinha}>
         <span className="shrink-0 text-ouro">
-          <IconeEquipamento equipamento={exercicio.equipamento} tamanho={26} />
+          {exercicio.aerobico ? (
+            <IconeModalidade modalidade={exercicio.aerobico} tamanho={26} />
+          ) : (
+            <IconeEquipamento equipamento={exercicio.equipamento} tamanho={26} />
+          )}
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-medium">
@@ -28,9 +32,7 @@ export function ItemExercicio({ exercicio, principal }: Props) {
               </span>
             )}
           </p>
-          <p className="text-sm text-texto-2">
-            {musculos} · {rotuloEquipamento[exercicio.equipamento]}
-          </p>
+          <p className="text-sm text-texto-2">{descricaoExercicio(exercicio)}</p>
           {principal && <p className="text-sm text-texto-2">Variação de {principal}</p>}
         </div>
         <Seta />

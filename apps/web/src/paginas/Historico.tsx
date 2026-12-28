@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { formatarDistancia } from '../dados/aerobico'
 import {
   semanasDoMes,
   useHistoricoDoMes,
@@ -347,8 +348,15 @@ function LinhaSessao({ item, onAbrir }: { item: ItemHistorico; onAbrir: () => vo
   const detalhes = [
     programa,
     numeros && formatarDuracao(numeros.duracaoMs),
-    numeros && plural(numeros.series, 'série', 'séries'),
-    numeros && kg(numeros.tonelagemKg),
+    // Treino só de aeróbico não mostra "0 séries · 0 kg" (ADR-0068).
+    numeros &&
+      (numeros.series > 0 || !numeros.aerobicos) &&
+      plural(numeros.series, 'série', 'séries'),
+    numeros && (numeros.series > 0 || !numeros.aerobicos) && kg(numeros.tonelagemKg),
+    numeros?.aerobicos &&
+      (numeros.aerobicos.distanciaMetros > 0
+        ? formatarDistancia(numeros.aerobicos.distanciaMetros)
+        : numeros.series > 0 && 'aeróbico'),
   ].filter(Boolean)
   return (
     <button type="button" onClick={onAbrir} className={classeLinha}>

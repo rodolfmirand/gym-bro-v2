@@ -10,6 +10,14 @@ import {
 } from '@gymbro/shared'
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
+import {
+  concluirAerobico,
+  decorridoMs,
+  excluirAerobico,
+  iniciarCronometro,
+  pausarCronometro,
+  zerarCronometro,
+} from '../../dados/aerobico'
 import { gerarAquecimento } from '../../dados/aquecimento'
 import { useConfiguracoes } from '../../dados/configuracoes'
 import { cancelarDescansoDe, iniciarDescanso } from '../../dados/descanso'
@@ -72,6 +80,7 @@ import { ItemMenu } from '../fichas/ItemMenu'
 import { DetalheAnilhas } from './Anilhas'
 import { CardExercicio, type AvisoRecorde, type ValoresTela } from './CardExercicio'
 import { EditorNota } from './EditorNota'
+import { CardAerobico } from './CardAerobico'
 import { Cronometro } from './Cronometro'
 
 const formatoHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -152,6 +161,8 @@ export function TelaSessao() {
     recordes,
     prescritos,
     deloads,
+    cronometros,
+    ultimoAerobico,
   } = dados
   // Treino já finalizado (ou pulado): a tela é a do resumo (ADR-0042).
   if (sessao.terminadaEm !== null) return <Navigate to={`/treino/${sessao.id}/resumo`} replace />
@@ -162,10 +173,13 @@ export function TelaSessao() {
     `começou às ${formatoHora.format(sessao.iniciadaEm)}`,
   ].filter(Boolean)
 
-  const lista: ExercicioEmExecucao[] = exercicios.map(({ exercicioSessao, feitas }) => ({
-    exercicioSessao,
-    feitas: new Map(feitas.map((f) => [f.ordem, f])),
-  }))
+  const lista: ExercicioEmExecucao[] = exercicios.map(
+    ({ exercicioSessao, exercicio, feitas, aerobico }) => ({
+      exercicioSessao,
+      feitas: new Map(feitas.map((f) => [f.ordem, f])),
+      aerobico: exercicio?.aerobico ? aerobico : undefined,
+    }),
+  )
   const daVez = exercicioDaVez(lista)
   // Regra de progressão de cada exercício (ADR-0046), por id do exercício da sessão.
   const progressoes = new Map(
@@ -358,8 +372,23 @@ export function TelaSessao() {
     })
   }
 
-  const todasFeitas = exercicios.flatMap((x) => x.feitas)
-  const exerciciosFeitos = exercicios.filter((x) => x.feitas.length > 0).length
+  const seriesFeitas = exercicios.flatMap((x) => x.feitas)
+  const aerobicosFeitos = exercicios.flatMap((x) => x.aerobico ?? [])
+  const todasFeitas = [...seriesFeitas, ...aerobicosFeitos]
+  const exerciciosFeitos = exercicios.filter((x) => x.feitas.length > 0 || x.aerobico).length
+  const aerobicosPendentes = exercicios.filter((x) => x.exercicio?.aerobico && !x.aerobico)
+  // Tempo contado e não concluído: não entra no treino, então avisa antes de finalizar (ADR-0068).
+  const comTempo = aerobicosPendentes.filter(
+    (x) =>
+      folha?.tipo === 'finalizar' &&
+      decorridoMs(cronometros.get(x.exercicioSessao.id), folha.agora) >= 1000,
+  )
+  const avisoTempo = comTempo.length > 0 && (
+    <p className="text-ouro">
+      O cronômetro de {comTempo.map((x) => x.exercicio?.nome).join(' e ')} tem tempo que não foi
+      concluído. Para salvar, volte e toque em Concluir.
+    </p>
+  )
   const pendentes = exercicios.reduce(
     (soma, x) => soma + Math.max(0, x.exercicioSessao.series.length - x.feitas.length),
     0,
@@ -413,6 +442,44 @@ export function TelaSessao() {
           {lista.map((item, i) => {
             const e = item.exercicioSessao
             const abertoAqui = e.id === idAberto
+            const cadastro = exercicios[i]?.exercicio
+            if (cadastro?.aerobico)
+              return (
+                <CardAerobico
+                  key={e.id}
+                  id={e.id}
+                  exercicio={cadastro}
+                  modalidade={cadastro.aerobico}
+                  feito={item.aerobico ?? null}
+                  ultimo={ultimoAerobico.get(e.exercicioId)}
+                  cronometro={cronometros.get(e.id)}
+                  aberto={abertoAqui}
+                  onAlternar={() => setAberto(abertoAqui ? NENHUM : e.id)}
+                  onMenu={() => setFolha({ tipo: 'exercicio', id: e.id })}
+                  onIniciar={() => {
+                    setAberto(e.id)
+                    void executar(async () => {
+                      await iniciarCronometro(e.id)
+                      await cancelarDescansoDe({ sessaoId: sessao.id })
+                    })
+                  }}
+                  onPausar={() => void executar(() => pausarCronometro(e.id))}
+                  onZerar={() => void executar(() => zerarCronometro(e.id))}
+                  onConcluir={(valores) => {
+                    const correcao = Boolean(item.aerobico)
+                    void executar(async () => {
+                      await concluirAerobico(e.id, valores)
+                      if (!correcao) await cancelarDescansoDe({ sessaoId: sessao.id })
+                      // Um registro novo passa ao exercício da vez; corrigir continua no mesmo.
+                      setAberto(correcao ? e.id : null)
+                    })
+                  }}
+                  onDesfazer={(feito) => {
+                    setAberto(e.id)
+                    void executar(() => excluirAerobico(feito.id))
+                  }}
+                />
+              )
             const focoAqui = foco?.id === e.id ? foco.ordem : primeiraPendente(item)
             return (
               <CardExercicio
@@ -482,13 +549,13 @@ export function TelaSessao() {
           <ItemMenu
             icone={IconeFinalizar}
             rotulo="Finalizar treino"
-            descricao="Salva as séries feitas e mostra o resumo."
+            descricao="Salva o que foi feito e mostra o resumo."
             onClick={abrirFinalizar}
           />
           <ItemMenu
             icone={IconeRemover}
             rotulo="Descartar treino"
-            descricao="Apaga este treino e as séries feitas nele."
+            descricao="Apaga este treino e tudo o que foi feito nele."
             perigo
             onClick={() => setFolha({ tipo: 'descartar' })}
           />
@@ -498,14 +565,21 @@ export function TelaSessao() {
       <FolhaInferior
         aberta={folha?.tipo === 'finalizar'}
         onFechar={fecharFolha('finalizar')}
-        titulo={todasFeitas.length > 0 ? 'Finalizar o treino?' : 'Nenhuma série feita'}
+        titulo={todasFeitas.length > 0 ? 'Finalizar o treino?' : 'Nada foi feito ainda'}
       >
         {todasFeitas.length > 0 ? (
           <>
             <div className="flex flex-col gap-1 text-texto-2">
               <p>
                 <span className="font-semibold text-texto">
-                  {plural(todasFeitas.length, 'série feita', 'séries feitas')}
+                  {[
+                    seriesFeitas.length > 0 &&
+                      plural(seriesFeitas.length, 'série feita', 'séries feitas'),
+                    aerobicosFeitos.length > 0 &&
+                      plural(aerobicosFeitos.length, 'aeróbico', 'aeróbicos'),
+                  ]
+                    .filter(Boolean)
+                    .join(' e ')}
                 </span>{' '}
                 em {plural(exerciciosFeitos, 'exercício', 'exercícios')}.
               </p>
@@ -516,9 +590,17 @@ export function TelaSessao() {
                     : `${pendentes} séries pendentes ficam de fora.`}
                 </p>
               )}
+              {aerobicosPendentes.length > comTempo.length && (
+                <p>
+                  {aerobicosPendentes.length - comTempo.length === 1
+                    ? '1 aeróbico pendente fica de fora.'
+                    : `${aerobicosPendentes.length - comTempo.length} aeróbicos pendentes ficam de fora.`}
+                </p>
+              )}
+              {avisoTempo}
               {termino?.esquecida && (
                 <p className="text-ouro">
-                  O treino termina na última série, às {formatoHora.format(termino.terminadaEm)}.
+                  O treino termina no último registro, às {formatoHora.format(termino.terminadaEm)}.
                 </p>
               )}
             </div>
@@ -533,6 +615,7 @@ export function TelaSessao() {
           </>
         ) : (
           <>
+            {avisoTempo}
             <p className="text-texto-2">
               Não há o que salvar. Para sair sem guardar este treino, descarte.
             </p>
@@ -554,7 +637,7 @@ export function TelaSessao() {
         titulo="Descartar o treino?"
       >
         <p className="text-texto-2">
-          O treino e as séries feitas nele serão apagados. A ficha não muda.
+          O treino e tudo o que foi feito nele serão apagados. A ficha não muda.
         </p>
         <div className="flex flex-col gap-2">
           <Botao variante="perigo" larguraTotal onClick={() => void descartar()}>
@@ -574,56 +657,66 @@ export function TelaSessao() {
       >
         {daFolha && (
           <ul className="-mx-4">
-            <ItemMenu
-              icone={IconeMais}
-              rotulo="Adicionar série"
-              descricao="Igual à última série planejada."
-              onClick={() => {
-                setFolha(null)
-                void executar(() => adicionarSerie(daFolha.exercicioSessao.id))
-              }}
-            />
-            <ItemMenu
-              icone={IconeMenos}
-              rotulo="Remover série"
-              descricao={
-                ultimaFeita(daFolha.exercicioSessao.series.length, daFolha.feitas)
-                  ? 'Desfaça a última série para removê-la.'
-                  : 'Tira a última série planejada.'
-              }
-              disabled={
-                daFolha.exercicioSessao.series.length === 0 ||
-                ultimaFeita(daFolha.exercicioSessao.series.length, daFolha.feitas)
-              }
-              onClick={() => {
-                setFolha(null)
-                void executar(() => removerSerie(daFolha.exercicioSessao.id))
-              }}
-            />
-            <ItemMenu
-              icone={IconeAquecimento}
-              rotulo="Gerar aquecimento"
-              descricao={
-                daFolha.feitas.length > 0
-                  ? 'Só antes da primeira série do exercício.'
-                  : 'Rampa até a carga da 1ª série de trabalho.'
-              }
-              disabled={daFolha.feitas.length > 0}
-              onClick={() => {
-                setFolha(null)
-                const item = lista.find((x) => x.exercicioSessao.id === daFolha.exercicioSessao.id)
-                if (item) gerarAquecimentoDe(item, daFolha.exercicio)
-              }}
-            />
-            <ItemMenu
-              icone={IconeNota}
-              rotulo="Nota do exercício"
-              descricao={daFolha.exercicioSessao.notas || 'Só neste treino; a ficha não muda.'}
-              onClick={() => setFolha({ tipo: 'notaExercicio', id: daFolha.exercicioSessao.id })}
-            />
+            {!daFolha.exercicio?.aerobico && (
+              <>
+                <ItemMenu
+                  icone={IconeMais}
+                  rotulo="Adicionar série"
+                  descricao="Igual à última série planejada."
+                  onClick={() => {
+                    setFolha(null)
+                    void executar(() => adicionarSerie(daFolha.exercicioSessao.id))
+                  }}
+                />
+                <ItemMenu
+                  icone={IconeMenos}
+                  rotulo="Remover série"
+                  descricao={
+                    ultimaFeita(daFolha.exercicioSessao.series.length, daFolha.feitas)
+                      ? 'Desfaça a última série para removê-la.'
+                      : 'Tira a última série planejada.'
+                  }
+                  disabled={
+                    daFolha.exercicioSessao.series.length === 0 ||
+                    ultimaFeita(daFolha.exercicioSessao.series.length, daFolha.feitas)
+                  }
+                  onClick={() => {
+                    setFolha(null)
+                    void executar(() => removerSerie(daFolha.exercicioSessao.id))
+                  }}
+                />
+                <ItemMenu
+                  icone={IconeAquecimento}
+                  rotulo="Gerar aquecimento"
+                  descricao={
+                    daFolha.feitas.length > 0
+                      ? 'Só antes da primeira série do exercício.'
+                      : 'Rampa até a carga da 1ª série de trabalho.'
+                  }
+                  disabled={daFolha.feitas.length > 0}
+                  onClick={() => {
+                    setFolha(null)
+                    const item = lista.find(
+                      (x) => x.exercicioSessao.id === daFolha.exercicioSessao.id,
+                    )
+                    if (item) gerarAquecimentoDe(item, daFolha.exercicio)
+                  }}
+                />
+                <ItemMenu
+                  icone={IconeNota}
+                  rotulo="Nota do exercício"
+                  descricao={daFolha.exercicioSessao.notas || 'Só neste treino; a ficha não muda.'}
+                  onClick={() =>
+                    setFolha({ tipo: 'notaExercicio', id: daFolha.exercicioSessao.id })
+                  }
+                />
+              </>
+            )}
             <ItemMenu
               icone={IconeVariacao}
               rotulo="Trocar por variação"
+              descricao={daFolha.aerobico ? 'Desfaça o registro antes de trocar.' : undefined}
+              disabled={daFolha.aerobico !== null}
               onClick={() => setFolha({ tipo: 'trocar', id: daFolha.exercicioSessao.id })}
             />
             <ItemMenu
@@ -649,7 +742,8 @@ export function TelaSessao() {
               rotulo="Remover do treino"
               perigo
               onClick={() => {
-                if (daFolha.feitas.length > 0)
+                const temTempo = cronometros.has(daFolha.exercicioSessao.id)
+                if (daFolha.feitas.length > 0 || daFolha.aerobico || temTempo)
                   setFolha({ tipo: 'remover', id: daFolha.exercicioSessao.id })
                 else {
                   setFolha(null)
@@ -684,8 +778,8 @@ export function TelaSessao() {
         titulo="Remover do treino?"
       >
         <p className="text-texto-2">
-          As séries feitas de {daFolha?.exercicio?.nome ?? 'este exercício'} neste treino também
-          serão apagadas. A ficha só muda se você confirmar ao finalizar.
+          O que foi feito de {daFolha?.exercicio?.nome ?? 'este exercício'} neste treino também será
+          apagado. A ficha só muda se você confirmar ao finalizar.
         </p>
         <div className="flex flex-col gap-2">
           <Botao

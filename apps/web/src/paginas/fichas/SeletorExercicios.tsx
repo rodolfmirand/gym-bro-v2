@@ -1,9 +1,4 @@
-import {
-  GrupoMuscular,
-  rotuloEquipamento,
-  rotuloGrupoMuscular,
-  type Exercicio,
-} from '@gymbro/shared'
+import { rotuloGrupoMuscular, type Exercicio, type GrupoMuscular } from '@gymbro/shared'
 import { useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { adicionarExercicios, useEditorDia } from '../../dados/programas'
@@ -15,8 +10,10 @@ import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { classeLinha, classeLista, Selo } from '../../ui/componentes/Lista'
 import { cx } from '../../ui/cx'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { IconeModalidade } from '../../ui/IconeModalidade'
 import {
   IconeBusca,
+  IconeCorrida,
   IconeExercicios,
   IconeFichas,
   IconeLimpar,
@@ -25,12 +22,13 @@ import {
   IconeSelecionado,
   IconeVoltar,
 } from '../../ui/icones'
-import { filtrarExercicios } from '../exercicios/busca'
-import { useExercicios } from '../exercicios/dados'
+import { filtrarExercicios, gruposDo, type GrupoBiblioteca } from '../exercicios/busca'
+import { descricaoExercicio, useExercicios } from '../exercicios/dados'
 import { caminhoDia } from './caminhos'
 
 const grupos = Object.keys(rotuloGrupoMuscular) as GrupoMuscular[]
-const ehGrupo = (g: string | null): g is GrupoMuscular => g !== null && g in rotuloGrupoMuscular
+const ehGrupo = (g: string | null): g is GrupoBiblioteca =>
+  g !== null && (g === 'aerobico' || g in rotuloGrupoMuscular)
 
 /**
  * Escolher exercícios da biblioteca para um dia (S2.2, ADR-0029): busca e grade de grupos como na biblioteca
@@ -62,6 +60,7 @@ export function SeletorExercicios() {
       rotuloJaUsado="Já no dia"
       caminhoSaida={caminhoDia(id, dia.id)}
       onAdicionar={(escolhidos) => adicionarExercicios(dia.id, escolhidos)}
+      semAerobicos
     />
   )
 }
@@ -74,6 +73,8 @@ type PropsBase = {
   /** Para onde voltar quando o seletor foi aberto direto pelo endereço (sem histórico). */
   caminhoSaida: string
   onAdicionar: (escolhidos: Exercicio[]) => Promise<unknown>
+  /** A ficha ainda não aceita aeróbicos (ADR-0068). */
+  semAerobicos?: boolean
 }
 
 /** O seletor em si, usado pela ficha (S2.2) e pelo treino em andamento (S3.2, ADR-0038). */
@@ -83,11 +84,16 @@ export function SeletorBase({
   rotuloJaUsado,
   caminhoSaida,
   onAdicionar,
+  semAerobicos = false,
 }: PropsBase) {
   const navegar = useNavigate()
   const local = useLocation()
   const [parametros, setParametros] = useSearchParams()
-  const exercicios = useExercicios()
+  const todos = useExercicios()
+  const exercicios = useMemo(
+    () => (semAerobicos ? todos?.filter((e) => !e.aerobico) : todos),
+    [todos, semAerobicos],
+  )
   const [texto, setTexto] = useState('')
   const [marcados, setMarcados] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false)
@@ -110,12 +116,12 @@ export function SeletorBase({
   )
 
   const contagem = useMemo(() => {
-    const porGrupo = new Map<GrupoMuscular, number>()
+    const porGrupo = new Map<GrupoBiblioteca, number>()
     const visiveis = exercicios
       ? filtrarExercicios(exercicios, { texto: '', grupo: null, equipamento: null })
       : []
     for (const e of visiveis)
-      for (const m of e.musculosPrimarios) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
+      for (const m of gruposDo(e)) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
     return porGrupo
   }, [exercicios])
 
@@ -151,7 +157,13 @@ export function SeletorBase({
 
   return (
     <Pagina
-      titulo={grupo && !buscando ? rotuloGrupoMuscular[grupo] : 'Adicionar exercícios'}
+      titulo={
+        grupo && !buscando
+          ? grupo === 'aerobico'
+            ? 'Aeróbico'
+            : rotuloGrupoMuscular[grupo]
+          : 'Adicionar exercícios'
+      }
       voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
     >
       <p className="-mt-2 text-sm text-texto-2">{subtitulo}</p>
@@ -188,7 +200,7 @@ export function SeletorBase({
       </div>
 
       {!buscando && !grupo ? (
-        <ul aria-label="Grupos musculares" className="grid grid-cols-3 gap-2">
+        <ul aria-label="Grupos" className="grid grid-cols-3 gap-2">
           {grupos.map((g) => (
             <li key={g}>
               <button
@@ -202,12 +214,29 @@ export function SeletorBase({
               </button>
             </li>
           ))}
+          {!semAerobicos && (
+            <li>
+              <button
+                type="button"
+                onClick={() => setParametros({ grupo: 'aerobico' })}
+                className="flex h-full w-full flex-col items-center gap-1 rounded-2xl bg-superficie px-2 pt-3 pb-2.5 text-center transition-colors active:bg-superficie-alta lg:hover:bg-superficie-alta/60"
+              >
+                <span className="flex size-16 items-center justify-center text-ouro">
+                  <IconeCorrida aria-hidden width={44} height={44} />
+                </span>
+                <span className="text-sm leading-tight font-medium">Aeróbico</span>
+                <span className="numeros text-xs text-texto-2">
+                  {contagem.get('aerobico') ?? 0}
+                </span>
+              </button>
+            </li>
+          )}
         </ul>
       ) : resultado.length === 0 ? (
         <EstadoVazio
           icone={IconeExercicios}
           titulo="Nenhum exercício encontrado"
-          texto="Tente outro nome ou escolha um grupo muscular."
+          texto="Tente outro nome ou escolha um grupo."
         />
       ) : (
         <ul aria-label="Exercícios" className={classeLista}>
@@ -261,7 +290,6 @@ function OpcaoExercicio({
   onAlternar: () => void
 }) {
   const marcado = posicao > 0
-  const musculos = exercicio.musculosPrimarios.map((m) => rotuloGrupoMuscular[m]).join(', ')
   return (
     <li>
       <button
@@ -272,7 +300,11 @@ function OpcaoExercicio({
         className={cx(classeLinha, marcado && 'bg-ouro/10 lg:hover:bg-ouro/15')}
       >
         <span className="shrink-0 text-ouro">
-          <IconeEquipamento equipamento={exercicio.equipamento} tamanho={26} />
+          {exercicio.aerobico ? (
+            <IconeModalidade modalidade={exercicio.aerobico} tamanho={26} />
+          ) : (
+            <IconeEquipamento equipamento={exercicio.equipamento} tamanho={26} />
+          )}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">
@@ -283,9 +315,7 @@ function OpcaoExercicio({
               </span>
             )}
           </span>
-          <span className="block text-sm text-texto-2">
-            {musculos} · {rotuloEquipamento[exercicio.equipamento]}
-          </span>
+          <span className="block text-sm text-texto-2">{descricaoExercicio(exercicio)}</span>
         </span>
         {marcado ? (
           <span className="relative flex size-7 shrink-0 items-center justify-center">

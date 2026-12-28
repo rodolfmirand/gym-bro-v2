@@ -2,6 +2,8 @@
 // calendário e o histórico de um exercício por sessão.
 import {
   marcarRecordes,
+  totaisAerobicos,
+  type AerobicoExecutado,
   tonelagem,
   type SerieExecutada,
   type Sessao,
@@ -11,6 +13,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from './banco'
 import { resumoUltimaVez } from './execucao'
 import { historicoDoExercicio } from './recordes'
+import { duracaoDoTreino } from './resumo'
 import { tituloSessao } from './sessoes'
 
 const vivos = <T extends { deletedAt: number | null }>(lista: T[]) =>
@@ -24,8 +27,14 @@ export type ItemHistorico = {
   /** "Treino A", "Treino livre". */
   titulo: string
   programa: string | null
-  /** Duração, séries de trabalho e tonelagem; `null` em treino pulado ou em andamento. */
-  numeros: { duracaoMs: number; series: number; tonelagemKg: number } | null
+  /** Duração, séries de trabalho, tonelagem e distância dos aeróbicos; `null` em treino pulado ou em andamento. */
+  numeros: {
+    duracaoMs: number
+    series: number
+    tonelagemKg: number
+    /** `null` se não houve aeróbico (ADR-0068). */
+    aerobicos: { duracaoSegundos: number; distanciaMetros: number } | null
+  } | null
 }
 
 export type HistoricoDoMes = {
@@ -67,8 +76,9 @@ export function semanasDoMes(ano: number, mes: number): (Date | null)[][] {
 /** Itens da lista (título, programa e números) das sessões, na ordem dada. */
 async function montarItens(sessoes: Sessao[]): Promise<ItemHistorico[]> {
   const ids = sessoes.map((s) => s.id)
-  const [series, dias, programas] = await Promise.all([
+  const [series, aerobicos, dias, programas] = await Promise.all([
     banco.seriesExecutadas.where('sessaoId').anyOf(ids).toArray(),
+    banco.aerobicosExecutados.where('sessaoId').anyOf(ids).toArray(),
     banco.diasTreino.bulkGet(sessoes.map((s) => s.diaTreinoId ?? '')),
     banco.programas.bulkGet(sessoes.map((s) => s.programaId ?? '')),
   ])
@@ -76,19 +86,33 @@ async function montarItens(sessoes: Sessao[]): Promise<ItemHistorico[]> {
   for (const s of vivos(series))
     porSessao.set(s.sessaoId, [...(porSessao.get(s.sessaoId) ?? []), s])
 
+  const aerobicosPorSessao = new Map<string, AerobicoExecutado[]>()
+  for (const a of vivos(aerobicos))
+    aerobicosPorSessao.set(a.sessaoId, [...(aerobicosPorSessao.get(a.sessaoId) ?? []), a])
+  const idsAerobicos = [...new Set(aerobicos.map((a) => a.exercicioId))]
+  const cadastro = await banco.exercicios.bulkGet(idsAerobicos)
+  const nomes = new Map(cadastro.flatMap((e) => (e ? [[e.id, e.nome] as const] : [])))
+
   return sessoes.map((sessao, i): ItemHistorico => {
     const feitas = porSessao.get(sessao.id) ?? []
+    const doTreino = aerobicosPorSessao.get(sessao.id) ?? []
     return {
       sessao,
-      titulo: tituloSessao(sessao.diaTreinoId ? dias[i] : undefined),
+      titulo: tituloSessao(
+        sessao.diaTreinoId ? dias[i] : undefined,
+        feitas.length === 0 && sessao.terminadaEm !== null
+          ? doTreino.flatMap((a) => nomes.get(a.exercicioId) ?? [])
+          : [],
+      ),
       programa: programas[i]?.nome ?? null,
       numeros:
         sessao.pulada || sessao.terminadaEm === null
           ? null
           : {
-              duracaoMs: sessao.terminadaEm - sessao.iniciadaEm,
+              duracaoMs: duracaoDoTreino(sessao, doTreino),
               series: feitas.filter((s) => s.tipo !== 'aquecimento').length,
               tonelagemKg: tonelagem(feitas),
+              aerobicos: doTreino.length > 0 ? totaisAerobicos(doTreino) : null,
             },
     }
   })

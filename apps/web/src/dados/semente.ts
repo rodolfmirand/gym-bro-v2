@@ -5,7 +5,7 @@ import { biblioteca, type ItemBiblioteca } from './biblioteca'
 import { normalizar } from './texto'
 
 /** Suba este número ao mudar a lista em `biblioteca.ts`, para os aparelhos aplicarem a mudança. */
-export const VERSAO_BIBLIOTECA = 2
+export const VERSAO_BIBLIOTECA = 3
 
 const CHAVE_VERSAO = 'versaoBiblioteca'
 
@@ -22,6 +22,7 @@ export function registroDaBiblioteca(item: ItemBiblioteca): Exercicio {
     deviceId: 'biblioteca',
     nome: item.nome,
     variacaoDeId: item.variacaoDe ? idBiblioteca(item.variacaoDe) : null,
+    aerobico: item.aerobico,
     musculosPrimarios: item.primarios,
     musculosSecundarios: item.secundarios,
     equipamento: item.equipamento,

@@ -13,7 +13,7 @@ import { ListaDeExercicios } from './ItemExercicio'
 
 const ordemEquipamentos = Object.keys(rotuloEquipamento) as Equipamento[]
 
-/** Exercícios de um grupo muscular, com filtro de equipamento (S1.4, ADR-0025). */
+/** Exercícios de um grupo muscular ou os aeróbicos (ADR-0068), com filtro de equipamento (S1.4, ADR-0025). */
 export function GrupoExercicios() {
   const { grupo: grupoNaRota } = useParams()
   const navegar = useNavigate()
@@ -22,7 +22,7 @@ export function GrupoExercicios() {
   const exercicios = useExercicios()
 
   const grupoLido = GrupoMuscular.safeParse(grupoNaRota)
-  const grupo = grupoLido.success ? grupoLido.data : null
+  const grupo = grupoNaRota === 'aerobico' ? 'aerobico' : grupoLido.success ? grupoLido.data : null
   const equipamentoLido = Equipamento.safeParse(parametros.get('equip'))
   const equipamento = equipamentoLido.success ? equipamentoLido.data : null
 
@@ -38,6 +38,7 @@ export function GrupoExercicios() {
   const resultado = equipamento ? doGrupo.filter((e) => e.equipamento === equipamento) : doGrupo
 
   if (!grupo) return <Navigate to="/exercicios" replace />
+  const rotulo = grupo === 'aerobico' ? 'Aeróbico' : rotuloGrupoMuscular[grupo]
 
   const escolher = (q: Equipamento | null) =>
     setParametros(q ? { equip: q } : {}, { replace: true })
@@ -45,14 +46,14 @@ export function GrupoExercicios() {
 
   return (
     <Pagina
-      titulo={rotuloGrupoMuscular[grupo]}
+      titulo={rotulo}
       voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
       acao={
         <>
-          <IconeMusculo grupo={grupo} tamanho={48} />
+          {grupo !== 'aerobico' && <IconeMusculo grupo={grupo} tamanho={48} />}
           <BotaoIcone
             icone={IconeMais}
-            rotulo={`Novo exercício de ${rotuloGrupoMuscular[grupo]}`}
+            rotulo={grupo === 'aerobico' ? 'Novo aeróbico' : `Novo exercício de ${rotulo}`}
             destaque
             onClick={() => navegar(`/exercicios/novo?grupo=${grupo}`)}
           />

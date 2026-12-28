@@ -1,6 +1,7 @@
 // Banco local (IndexedDB via Dexie): a fonte da verdade dos dados (ADR-0005, ADR-0023).
 import {
   esquemas,
+  type AerobicoExecutado,
   type Configuracoes,
   type DiaTreino,
   type Exercicio,
@@ -26,6 +27,7 @@ export type RegistroDe<T extends NomeTabela> = {
   sessoes: Sessao
   exerciciosSessao: ExercicioSessao
   seriesExecutadas: SerieExecutada
+  aerobicosExecutados: AerobicoExecutado
   configuracoes: Configuracoes
 }[T]
 
@@ -44,6 +46,7 @@ export class BancoGymBro extends Dexie {
   sessoes!: EntityTable<Sessao, 'id'>
   exerciciosSessao!: EntityTable<ExercicioSessao, 'id'>
   seriesExecutadas!: EntityTable<SerieExecutada, 'id'>
+  aerobicosExecutados!: EntityTable<AerobicoExecutado, 'id'>
   configuracoes!: EntityTable<Configuracoes, 'id'>
   meta!: EntityTable<MetaLocal, 'chave'>
 
@@ -128,6 +131,20 @@ export class BancoGymBro extends Dexie {
       )
     // Sem servidor (ADR-0062): a fila de envio deixa de existir.
     this.version(8).stores({ filaSync: null })
+    // Aeróbicos (ADR-0068). Todo exercício já gravado é de musculação.
+    this.version(9)
+      .stores({
+        aerobicosExecutados:
+          'id, updatedAt, sessaoId, exercicioSessaoId, [exercicioId+concluidaEm]',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('exercicios')
+          .toCollection()
+          .modify((e: { aerobico?: string | null }) => {
+            if (e.aerobico === undefined) e.aerobico = null
+          }),
+      )
   }
 }
 

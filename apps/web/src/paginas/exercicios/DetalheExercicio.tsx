@@ -1,6 +1,7 @@
 import {
   rotuloEquipamento,
   rotuloGrupoMuscular,
+  rotuloModalidade,
   rotuloModoCarga,
   type GrupoMuscular,
 } from '@gymbro/shared'
@@ -15,6 +16,7 @@ import { classeLista } from '../../ui/componentes/Lista'
 import { Etiqueta } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { IconeModalidade } from '../../ui/IconeModalidade'
 import {
   IconeArquivar,
   IconeEditar,
@@ -25,6 +27,7 @@ import {
 } from '../../ui/icones'
 import { filtrarExercicios } from './busca'
 import { CardHistorico } from './CardHistorico'
+import { CardHistoricoAerobico } from './CardHistoricoAerobico'
 import { CardRecordes } from './CardRecordes'
 import { caminhoExercicio, explicacaoModo, useExercicios } from './dados'
 import { ItemExercicio } from './ItemExercicio'
@@ -117,43 +120,57 @@ export function DetalheExercicio() {
         </div>
       )}
 
-      <Card titulo="Músculos">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-texto-2">Principais</h3>
-            {etiquetas(exercicio.musculosPrimarios, true)}
-          </div>
-          {exercicio.musculosSecundarios.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <h3 className="text-sm text-texto-2">Secundários</h3>
-              {etiquetas(exercicio.musculosSecundarios)}
-            </div>
-          )}
-        </div>
-      </Card>
-
-      <Card>
-        <dl className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-texto-2">Equipamento</dt>
+      {exercicio.aerobico ? (
+        <Card>
+          <dl className="flex items-center justify-between gap-4">
+            <dt className="text-texto-2">Aeróbico</dt>
             <dd className="flex items-center gap-2 font-medium">
-              <IconeEquipamento
-                equipamento={exercicio.equipamento}
-                tamanho={20}
-                className="text-ouro"
-              />
-              {rotuloEquipamento[exercicio.equipamento]}
+              <IconeModalidade modalidade={exercicio.aerobico} tamanho={20} className="text-ouro" />
+              {rotuloModalidade[exercicio.aerobico]}
             </dd>
-          </div>
-          <div className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-texto-2">Carga</dt>
-              <dd className="font-medium">{rotuloModoCarga[exercicio.modoCargaPadrao]}</dd>
+          </dl>
+        </Card>
+      ) : (
+        <>
+          <Card titulo="Músculos">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <h3 className="text-sm text-texto-2">Principais</h3>
+                {etiquetas(exercicio.musculosPrimarios, true)}
+              </div>
+              {exercicio.musculosSecundarios.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-sm text-texto-2">Secundários</h3>
+                  {etiquetas(exercicio.musculosSecundarios)}
+                </div>
+              )}
             </div>
-            <p className="text-sm text-texto-2">{explicacaoModo[exercicio.modoCargaPadrao]}</p>
-          </div>
-        </dl>
-      </Card>
+          </Card>
+
+          <Card>
+            <dl className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-texto-2">Equipamento</dt>
+                <dd className="flex items-center gap-2 font-medium">
+                  <IconeEquipamento
+                    equipamento={exercicio.equipamento}
+                    tamanho={20}
+                    className="text-ouro"
+                  />
+                  {rotuloEquipamento[exercicio.equipamento]}
+                </dd>
+              </div>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="text-texto-2">Carga</dt>
+                  <dd className="font-medium">{rotuloModoCarga[exercicio.modoCargaPadrao]}</dd>
+                </div>
+                <p className="text-sm text-texto-2">{explicacaoModo[exercicio.modoCargaPadrao]}</p>
+              </div>
+            </dl>
+          </Card>
+        </>
+      )}
 
       {exercicio.notas && (
         <Card titulo="Notas">
@@ -185,8 +202,14 @@ export function DetalheExercicio() {
         </section>
       )}
 
-      <CardRecordes exercicioId={exercicio.id} />
-      <CardHistorico exercicioId={exercicio.id} />
+      {exercicio.aerobico ? (
+        <CardHistoricoAerobico exercicioId={exercicio.id} modalidade={exercicio.aerobico} />
+      ) : (
+        <>
+          <CardRecordes exercicioId={exercicio.id} />
+          <CardHistorico exercicioId={exercicio.id} />
+        </>
+      )}
 
       <div className="flex flex-col gap-2">
         <Botao

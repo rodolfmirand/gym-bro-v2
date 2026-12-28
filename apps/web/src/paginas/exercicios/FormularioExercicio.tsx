@@ -2,7 +2,9 @@ import {
   Equipamento,
   GrupoMuscular,
   rotuloEquipamento,
+  ModalidadeAerobica,
   rotuloGrupoMuscular,
+  rotuloModalidade,
   rotuloModoCarga,
   type Exercicio,
   type ModoCarga,
@@ -17,12 +19,14 @@ import { Chip } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { cx } from '../../ui/cx'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { IconeModalidade } from '../../ui/IconeModalidade'
 import { IconeExercicios, IconeFechar } from '../../ui/icones'
 import { normalizar } from './busca'
 import { caminhoExercicio, explicacaoModo, useExercicios } from './dados'
 
 const grupos = Object.keys(rotuloGrupoMuscular) as GrupoMuscular[]
 const equipamentos = Object.keys(rotuloEquipamento) as Equipamento[]
+const modalidades = ModalidadeAerobica.options
 const modos = Object.keys(rotuloModoCarga) as ModoCarga[]
 
 /** Modo de carga sugerido pelo equipamento: halteres são anotados por lado (ADR-0024). */
@@ -30,6 +34,9 @@ const modoDoEquipamento = (q: Equipamento): ModoCarga => (q === 'halteres' ? 'po
 
 type Valores = {
   nome: string
+  /** O tipo não muda depois de criado (ADR-0068). */
+  ehAerobico: boolean
+  aerobico: ModalidadeAerobica | null
   primarios: GrupoMuscular[]
   secundarios: GrupoMuscular[]
   equipamento: Equipamento | null
@@ -39,7 +46,7 @@ type Valores = {
   notas: string
 }
 
-type Erros = Partial<Record<'nome' | 'primarios' | 'equipamento', string>>
+type Erros = Partial<Record<'nome' | 'primarios' | 'equipamento' | 'aerobico', string>>
 
 /**
  * Criar ou editar exercício próprio (S1.5, ADR-0027).
@@ -92,6 +99,8 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
     if (editando)
       return {
         nome: editando.nome,
+        ehAerobico: editando.aerobico !== null,
+        aerobico: editando.aerobico,
         primarios: editando.musculosPrimarios,
         secundarios: editando.musculosSecundarios,
         equipamento: editando.equipamento,
@@ -102,6 +111,8 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
     if (origem)
       return {
         nome: '',
+        ehAerobico: origem.aerobico !== null,
+        aerobico: origem.aerobico,
         primarios: origem.musculosPrimarios,
         secundarios: origem.musculosSecundarios,
         equipamento: origem.equipamento,
@@ -112,6 +123,8 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
     const grupo = GrupoMuscular.safeParse(parametros.get('grupo'))
     return {
       nome: '',
+      ehAerobico: parametros.get('grupo') === 'aerobico',
+      aerobico: null,
       primarios: grupo.success ? [grupo.data] : [],
       secundarios: [],
       equipamento: null,
@@ -169,6 +182,10 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
       )
     )
       novos.nome = 'Já existe um exercício com esse nome.'
+    if (valores.ehAerobico) {
+      if (!valores.aerobico) novos.aerobico = 'Escolha a modalidade.'
+      return novos
+    }
     if (valores.primarios.length === 0) novos.primarios = 'Escolha pelo menos um músculo principal.'
     if (!valores.equipamento) novos.equipamento = 'Escolha o equipamento.'
     return novos
@@ -178,14 +195,17 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
     evento.preventDefault()
     const novos = validar()
     setErros(novos)
-    if (Object.keys(novos).length > 0 || !valores.equipamento) return
+    const { ehAerobico } = valores
+    const equipamento = ehAerobico ? 'outro' : valores.equipamento
+    if (Object.keys(novos).length > 0 || !equipamento) return
 
     const dados = {
       nome: valores.nome.trim(),
-      musculosPrimarios: valores.primarios,
-      musculosSecundarios: valores.secundarios,
-      equipamento: valores.equipamento,
-      modoCargaPadrao: valores.modo,
+      aerobico: ehAerobico ? valores.aerobico : null,
+      musculosPrimarios: ehAerobico ? [] : valores.primarios,
+      musculosSecundarios: ehAerobico ? [] : valores.secundarios,
+      equipamento,
+      modoCargaPadrao: ehAerobico ? ('total' as const) : valores.modo,
       notas: valores.notas.trim(),
     }
     setSalvando(true)
@@ -235,7 +255,13 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
             autoComplete="off"
             autoCapitalize="sentences"
             placeholder={
-              principal ? `Ex.: ${principal.nome} com pausa` : 'Ex.: Supino com corrente'
+              principal
+                ? principal.aerobico
+                  ? `Ex.: ${principal.nome} leve`
+                  : `Ex.: ${principal.nome} com pausa`
+                : valores.ehAerobico
+                  ? 'Ex.: Corrida na praia'
+                  : 'Ex.: Supino com corrente'
             }
             aria-invalid={Boolean(erros.nome)}
             className={cx(
@@ -245,74 +271,124 @@ function Formulario({ exercicios, editando }: { exercicios: Exercicio[]; editand
           />
         </Campo>
 
-        <Campo titulo="Músculos principais" erro={erros.primarios}>
-          <div role="group" aria-label="Músculos principais" className="flex flex-wrap gap-2">
-            {grupos.map((g) => (
+        {!editando && !principal && (
+          <Campo titulo="Tipo">
+            <div role="group" aria-label="Tipo" className="grid grid-cols-2 gap-2">
               <Chip
-                key={g}
-                ativo={valores.primarios.includes(g)}
-                onClick={() => alternarPrimario(g)}
+                ativo={!valores.ehAerobico}
+                onClick={() => mudar({ ehAerobico: false })}
+                className="justify-center"
               >
-                {rotuloGrupoMuscular[g]}
+                Musculação
               </Chip>
-            ))}
-          </div>
-        </Campo>
-
-        <Campo titulo="Músculos secundários" dica="Opcional. Contam meia série no volume semanal.">
-          <div role="group" aria-label="Músculos secundários" className="flex flex-wrap gap-2">
-            {secundariosPossiveis.map((g) => (
               <Chip
-                key={g}
-                ativo={valores.secundarios.includes(g)}
-                onClick={() => alternarSecundario(g)}
+                ativo={valores.ehAerobico}
+                onClick={() => mudar({ ehAerobico: true })}
+                className="justify-center"
               >
-                {rotuloGrupoMuscular[g]}
+                Aeróbico
               </Chip>
-            ))}
-          </div>
-        </Campo>
+            </div>
+          </Campo>
+        )}
 
-        <Campo titulo="Equipamento" erro={erros.equipamento}>
-          <div role="group" aria-label="Equipamento" className="flex flex-wrap gap-2">
-            {equipamentos.map((q) => (
-              <Chip
-                key={q}
-                ativo={valores.equipamento === q}
-                onClick={() => escolherEquipamento(q)}
-              >
-                <IconeEquipamento equipamento={q} tamanho={18} className="-ml-1" />
-                {rotuloEquipamento[q]}
-              </Chip>
-            ))}
-          </div>
-        </Campo>
-
-        <Campo titulo="Como anotar a carga" dica={explicacaoModo[valores.modo]}>
-          <div
-            role="radiogroup"
-            aria-label="Como anotar a carga"
-            className="grid grid-cols-3 gap-1 rounded-xl bg-superficie p-1"
+        {valores.ehAerobico ? (
+          <Campo
+            titulo="Modalidade"
+            dica="Define os dados do registro, como distância, inclinação ou nível."
+            erro={erros.aerobico}
           >
-            {modos.map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={valores.modo === m}
-                onClick={() => mudar({ modo: m, modoEscolhido: true })}
-                className={cx(
-                  'min-h-11 rounded-lg text-sm font-medium transition-colors',
-                  valores.modo === m
-                    ? 'bg-ouro text-fundo'
-                    : 'text-texto active:bg-superficie-alta',
-                )}
+            <div role="group" aria-label="Modalidade" className="flex flex-wrap gap-2">
+              {modalidades.map((m) => (
+                <Chip
+                  key={m}
+                  ativo={valores.aerobico === m}
+                  onClick={() => {
+                    mudar({ aerobico: m })
+                    setErros((e) => ({ ...e, aerobico: undefined }))
+                  }}
+                >
+                  <IconeModalidade modalidade={m} tamanho={18} className="-ml-1" />
+                  {rotuloModalidade[m]}
+                </Chip>
+              ))}
+            </div>
+          </Campo>
+        ) : (
+          <>
+            <Campo titulo="Músculos principais" erro={erros.primarios}>
+              <div role="group" aria-label="Músculos principais" className="flex flex-wrap gap-2">
+                {grupos.map((g) => (
+                  <Chip
+                    key={g}
+                    ativo={valores.primarios.includes(g)}
+                    onClick={() => alternarPrimario(g)}
+                  >
+                    {rotuloGrupoMuscular[g]}
+                  </Chip>
+                ))}
+              </div>
+            </Campo>
+
+            <Campo
+              titulo="Músculos secundários"
+              dica="Opcional. Contam meia série no volume semanal."
+            >
+              <div role="group" aria-label="Músculos secundários" className="flex flex-wrap gap-2">
+                {secundariosPossiveis.map((g) => (
+                  <Chip
+                    key={g}
+                    ativo={valores.secundarios.includes(g)}
+                    onClick={() => alternarSecundario(g)}
+                  >
+                    {rotuloGrupoMuscular[g]}
+                  </Chip>
+                ))}
+              </div>
+            </Campo>
+
+            <Campo titulo="Equipamento" erro={erros.equipamento}>
+              <div role="group" aria-label="Equipamento" className="flex flex-wrap gap-2">
+                {equipamentos.map((q) => (
+                  <Chip
+                    key={q}
+                    ativo={valores.equipamento === q}
+                    onClick={() => escolherEquipamento(q)}
+                  >
+                    <IconeEquipamento equipamento={q} tamanho={18} className="-ml-1" />
+                    {rotuloEquipamento[q]}
+                  </Chip>
+                ))}
+              </div>
+            </Campo>
+
+            <Campo titulo="Como anotar a carga" dica={explicacaoModo[valores.modo]}>
+              <div
+                role="radiogroup"
+                aria-label="Como anotar a carga"
+                className="grid grid-cols-3 gap-1 rounded-xl bg-superficie p-1"
               >
-                {rotuloModoCarga[m]}
-              </button>
-            ))}
-          </div>
-        </Campo>
+                {modos.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={valores.modo === m}
+                    onClick={() => mudar({ modo: m, modoEscolhido: true })}
+                    className={cx(
+                      'min-h-11 rounded-lg text-sm font-medium transition-colors',
+                      valores.modo === m
+                        ? 'bg-ouro text-fundo'
+                        : 'text-texto active:bg-superficie-alta',
+                    )}
+                  >
+                    {rotuloModoCarga[m]}
+                  </button>
+                ))}
+              </div>
+            </Campo>
+          </>
+        )}
 
         <Campo
           titulo="Notas"

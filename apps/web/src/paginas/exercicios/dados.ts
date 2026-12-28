@@ -1,10 +1,22 @@
-import type { Exercicio } from '@gymbro/shared'
+import {
+  rotuloEquipamento,
+  rotuloGrupoMuscular,
+  rotuloModalidade,
+  type Exercicio,
+} from '@gymbro/shared'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from '../../dados/banco'
 
 /** Todos os exercícios do banco local, atualizados ao vivo; `undefined` enquanto carrega. */
 export function useExercicios(): Exercicio[] | undefined {
   return useLiveQuery(() => banco.exercicios.toArray())
+}
+
+/** "Peito, Tríceps · Barra" ou, no aeróbico, "Aeróbico · Esteira" (ADR-0068). */
+export function descricaoExercicio(e: Exercicio): string {
+  if (e.aerobico) return `Aeróbico · ${rotuloModalidade[e.aerobico]}`
+  const musculos = e.musculosPrimarios.map((m) => rotuloGrupoMuscular[m]).join(', ')
+  return `${musculos} · ${rotuloEquipamento[e.equipamento]}`
 }
 
 /** Endereço da tela de detalhe (o id da biblioteca tem `:`, então vai codificado). */

@@ -9,12 +9,13 @@ import {
   IconeArquivar,
   IconeAvancar,
   IconeBusca,
+  IconeCorrida,
   IconeExercicios,
   IconeLimpar,
   IconeMais,
   IconeVoltar,
 } from '../../ui/icones'
-import { filtrarExercicios } from './busca'
+import { filtrarExercicios, gruposDo, type GrupoBiblioteca } from './busca'
 import { caminhoGrupo, useExercicios } from './dados'
 import { ListaDeExercicios } from './ItemExercicio'
 
@@ -34,9 +35,9 @@ export function ListaExercicios() {
     const visiveis = exercicios
       ? filtrarExercicios(exercicios, { texto: '', grupo: null, equipamento: null })
       : []
-    const porGrupo = new Map<GrupoMuscular, number>()
+    const porGrupo = new Map<GrupoBiblioteca, number>()
     for (const e of visiveis)
-      for (const m of e.musculosPrimarios) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
+      for (const m of gruposDo(e)) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
     return porGrupo
   }, [exercicios])
 
@@ -110,13 +111,13 @@ export function ListaExercicios() {
           <EstadoVazio
             icone={IconeExercicios}
             titulo="Nenhum exercício encontrado"
-            texto="Tente outro nome ou escolha um grupo muscular."
+            texto="Tente outro nome ou escolha um grupo."
           />
         ) : (
           <ListaDeExercicios exercicios={resultado} todos={exercicios} />
         )
       ) : (
-        <ul aria-label="Grupos musculares" className="grid grid-cols-3 gap-2">
+        <ul aria-label="Grupos" className="grid grid-cols-3 gap-2">
           {grupos.map((g) => (
             <li key={g}>
               <Link
@@ -129,6 +130,18 @@ export function ListaExercicios() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link
+              to={caminhoGrupo('aerobico')}
+              className="flex h-full flex-col items-center gap-1 rounded-2xl bg-superficie px-2 pt-3 pb-2.5 text-center transition-colors active:bg-superficie-alta lg:hover:bg-superficie-alta/60"
+            >
+              <span className="flex size-16 items-center justify-center text-ouro">
+                <IconeCorrida aria-hidden width={44} height={44} />
+              </span>
+              <span className="text-sm leading-tight font-medium">Aeróbico</span>
+              <span className="numeros text-xs text-texto-2">{contagem.get('aerobico') ?? 0}</span>
+            </Link>
+          </li>
         </ul>
       )}
 
