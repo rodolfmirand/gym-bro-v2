@@ -1,0 +1,4 @@
+# Cache na Cloudflare (ADR-0062). Sem regra, a Cloudflare revalida sempre (HTML, service worker e manifest), o que
+# faz o aviso de "nova versão" funcionar. Arquivos com hash no nome nunca mudam.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,9 +1,0 @@
-**/node_modules
-**/dist
-**/dev-dist
-.git
-.claude
-docs
-*.log
-.env
-**/.env

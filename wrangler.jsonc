@@ -1,0 +1,14 @@
+{
+  // Publicação do app na Cloudflare (ADR-0063): só arquivos estáticos, sem código de Worker.
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "gym-bro-v2",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  // Cada endereço tem os próprios dados; sem prévias, só existe o endereço principal.
+  "preview_urls": false,
+  "assets": {
+    "directory": "./apps/web/dist",
+    // As rotas do app (/fichas, /historico...) abrem o index.html.
+    "not_found_handling": "single-page-application",
+  },
+}
