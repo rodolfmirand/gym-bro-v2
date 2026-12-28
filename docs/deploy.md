@@ -57,7 +57,7 @@ pnpm publicar
 ## Cópia de segurança
 
 Os dados não saem do aparelho. Em **Ajustes → Backup**, exporte o arquivo de vez em quando e guarde fora do celular.
-Ainda não há importação no app; ela está no backlog.
+O arquivo serve só para consulta: o app não importa dados (ADR-0064).
 
 ## Cache
 

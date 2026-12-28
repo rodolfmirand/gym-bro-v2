@@ -2,10 +2,6 @@
 
 Itens das fases 2 e 3 (ADR-0009) e itens adiados. Viram sprints depois do MVP, na ordem que o usuário escolher.
 
-## Prioridade
-
-- Importar o backup em JSON. Sem servidor (ADR-0062), o arquivo exportado é a única cópia dos dados.
-
 ## Fase 2 — sprints candidatas
 
 ### Sprint 7 — Deload automático e PRs avançados
