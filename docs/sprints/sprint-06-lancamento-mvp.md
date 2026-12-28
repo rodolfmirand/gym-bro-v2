@@ -52,7 +52,7 @@
   - Ao finalizar um treino com exercícios trocados, adicionados ou removidos, perguntar se a ficha deve mudar.
   - **Pronto quando:** um exercício trocado no treino aparece no dia da ficha depois de confirmar, em todas as semanas.
 
-- [ ] **S6.10 — Biblioteca de exercícios ampliada** · `M` · ADR-0067
+- [x] **S6.10 — Biblioteca de exercícios ampliada** · `M` · ADR-0067
   - Acrescentar os exercícios e variações comuns de academia, ligados ao principal para a troca no treino.
   - **Pronto quando:** os exercícios que o usuário criou à mão existem na biblioteca, e o que ele criou segue intacto.
 
