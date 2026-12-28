@@ -48,7 +48,7 @@
   - Tirar API, banco, sincronização e push; publicar o app como site estático na Cloudflare e desligar a Railway.
   - **Pronto quando:** o app instalado pelo endereço novo funciona offline no celular e a Railway está desligada.
 
-- [ ] **S6.9 — Atualizar a ficha com o treino feito** · `M` · ADR-0065
+- [x] **S6.9 — Atualizar a ficha com o treino feito** · `M` · ADR-0065
   - Ao finalizar um treino com exercícios trocados, adicionados ou removidos, perguntar se a ficha deve mudar.
   - **Pronto quando:** um exercício trocado no treino aparece no dia da ficha depois de confirmar, em todas as semanas.
 
