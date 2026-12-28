@@ -1,6 +1,6 @@
 # ADR-0004: Stack tecnológica (API própria leve em vez de BaaS)
 
-- **Status:** Aceita (alterada por ADR-0060)
+- **Status:** Aceita (alterada por ADR-0060 e ADR-0062)
 - **Data:** 2026-12-02
 - **Decisores:** Claude (proposta); Usuário (aceitou em 2026-12-02)
 - **Relacionadas:** ADR-0003, ADR-0005

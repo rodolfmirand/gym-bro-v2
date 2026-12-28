@@ -1,6 +1,6 @@
 # ADR-0005: Offline-first e estratégia de sincronização
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0062)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (dispositivo como prioridade); Claude (delegado: nível de offline e conflitos)
 - **Relacionadas:** ADR-0003, ADR-0004, ADR-0006

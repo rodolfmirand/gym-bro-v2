@@ -1,6 +1,6 @@
 # ADR-0020: Deploy pela CLI da Railway, sem conectar o GitHub
 
-- **Status:** Aceita
+- **Status:** Substituída por ADR-0062
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (sem GitHub, plano Trial no primeiro mês); Claude (delegado: fluxo pela CLI)
 - **Relacionadas:** ADR-0003, ADR-0018

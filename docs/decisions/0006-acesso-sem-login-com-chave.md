@@ -1,6 +1,6 @@
 # ADR-0006: Acesso sem login, protegido por chave de API
 
-- **Status:** Aceita
+- **Status:** Substituída por ADR-0062
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (sem login); Claude (proposta: chave de API); Usuário (aceitou em 2026-12-02)
 - **Relacionadas:** ADR-0002, ADR-0005

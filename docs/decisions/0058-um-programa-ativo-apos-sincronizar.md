@@ -1,6 +1,6 @@
 # ADR-0058: Um só programa ativo depois de sincronizar
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0062)
 - **Data:** 2026-12-06
 - **Decisores:** Claude (delegado: o usuário pediu a correção do bug)
 - **Relacionadas:** ADR-0023, ADR-0035, ADR-0042, ADR-0050

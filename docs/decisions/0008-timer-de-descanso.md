@@ -1,6 +1,6 @@
 # ADR-0008: Timer de descanso confiável no Android
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0062)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (requisito); Claude (proposta: implementação); Usuário (aceitou em 2026-12-02)
 - **Relacionadas:** ADR-0005, ADR-0009

@@ -1,6 +1,6 @@
 # ADR-0003: Hospedagem na Railway com orçamento de até US$ 5/mês e Postgres
 
-- **Status:** Aceita
+- **Status:** Substituída por ADR-0062
 - **Data:** 2026-12-02
 - **Decisores:** Usuário
 - **Relacionadas:** ADR-0002, ADR-0004

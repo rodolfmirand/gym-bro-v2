@@ -1,6 +1,6 @@
 # ADR-0052: Web Push no fim do descanso
 
-- **Status:** Aceita
+- **Status:** Substituída por ADR-0062
 - **Data:** 2026-12-06
 - **Decisores:** Claude (proposta, tarefa S6.1); aprovado pelo usuário
 - **Relacionadas:** ADR-0003, ADR-0006, ADR-0008, ADR-0018, ADR-0020, ADR-0040, ADR-0050
