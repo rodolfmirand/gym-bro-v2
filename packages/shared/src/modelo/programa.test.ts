@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { programaAtivoVencedor } from './programa'
+import { programaAtivoVencedor, SeriePrescrita } from './programa'
 
 const programa = (
   id: string,
@@ -42,5 +42,30 @@ describe('programaAtivoVencedor', () => {
     expect(programaAtivoVencedor([programa('a', true, null, 99), programa('b', true, 1)])?.id).toBe(
       'b',
     )
+  })
+})
+
+describe('SeriePrescrita', () => {
+  const serie = {
+    tipo: 'trabalho',
+    repsMin: 8,
+    repsMax: 12,
+    cargaKg: null,
+    rpeAlvo: null,
+    percentual1RM: null,
+  }
+  const valida = (mudancas: object) => SeriePrescrita.safeParse({ ...serie, ...mudancas }).success
+
+  it('aceita reps fixas ou faixa, e recusa a faixa invertida', () => {
+    expect(valida({})).toBe(true)
+    expect(valida({ repsMin: 5, repsMax: 5 })).toBe(true)
+    expect(valida({ repsMin: 12, repsMax: 8 })).toBe(false)
+  })
+
+  it('aceita um alvo de carga por vez, com ou sem RPE', () => {
+    expect(valida({ cargaKg: 100, rpeAlvo: 8 })).toBe(true)
+    expect(valida({ percentual1RM: 80, rpeAlvo: 8 })).toBe(true)
+    expect(valida({ cargaKg: 100, percentual1RM: 80 })).toBe(false)
+    expect(valida({ cargaKg: 0, percentual1RM: 80 })).toBe(false)
   })
 })

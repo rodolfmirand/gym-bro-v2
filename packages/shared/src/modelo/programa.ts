@@ -83,19 +83,28 @@ export const DiaTreino = z.object({
 export type DiaTreino = z.infer<typeof DiaTreino>
 
 /**
- * Série prescrita, dentro do exercício prescrito. A prescrição é configurável (ADR-0007): combine faixa de
- * reps com carga fixa, RPE alvo ou % do 1RM; o que não se aplica fica `null`.
+ * Série prescrita, dentro do exercício prescrito. A prescrição é configurável (ADR-0007): reps fixas ou faixa, no
+ * máximo um alvo de carga (carga fixa ou % do 1RM) e RPE alvo opcional (ADR-0030, ADR-0061); o que não se aplica
+ * fica `null`.
  */
-export const SeriePrescrita = z.object({
-  tipo: TipoSerie,
-  repsMin: z.int().check(z.gte(1), z.lte(100)),
-  /** Igual a `repsMin` para reps fixas; maior para faixa (ex.: 8–12). */
-  repsMax: z.int().check(z.gte(1), z.lte(100)),
-  cargaKg: z.nullable(Kg),
-  rpeAlvo: z.nullable(Rpe),
-  /** % do 1RM, de 30 a 110. */
-  percentual1RM: z.nullable(z.number().check(z.gte(30), z.lte(110))),
-})
+export const SeriePrescrita = z
+  .object({
+    tipo: TipoSerie,
+    repsMin: z.int().check(z.gte(1), z.lte(100)),
+    /** Igual a `repsMin` para reps fixas; maior para faixa (ex.: 8–12). */
+    repsMax: z.int().check(z.gte(1), z.lte(100)),
+    cargaKg: z.nullable(Kg),
+    rpeAlvo: z.nullable(Rpe),
+    /** % do 1RM, de 30 a 110. */
+    percentual1RM: z.nullable(z.number().check(z.gte(30), z.lte(110))),
+  })
+  .check(
+    z.refine((s) => s.repsMin <= s.repsMax, 'O mínimo de reps não pode passar do máximo.'),
+    z.refine(
+      (s) => s.cargaKg === null || s.percentual1RM === null,
+      'A série tem carga fixa ou % do 1RM, não os dois.',
+    ),
+  )
 export type SeriePrescrita = z.infer<typeof SeriePrescrita>
 
 /** Exercício dentro de um dia de treino, com as séries prescritas. */
