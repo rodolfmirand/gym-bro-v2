@@ -1,6 +1,6 @@
 # ADR-0042: Finalizar a sessão, resumo e treino pulado
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0065)
 - **Data:** 2026-12-04
 - **Decisores:** Claude (proposta, tarefa S3.6); aprovado pelo usuário
 - **Relacionadas:** ADR-0007, ADR-0023, ADR-0024, ADR-0028, ADR-0035, ADR-0036, ADR-0037, ADR-0040

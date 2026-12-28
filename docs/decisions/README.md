@@ -42,11 +42,11 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0035](0035-programa-ativo-e-treino-do-dia.md)             | Programa ativo e treino do dia                                         | Aceita (alterada por ADR-0042)                                          |
 | [0036](0036-cronometro-do-treino.md)                       | Cronômetro do treino                                                   | Aceita                                                                  |
 | [0037](0037-iniciar-e-retomar-sessao.md)                   | Iniciar e retomar a sessão de treino                                   | Aceita                                                                  |
-| [0038](0038-tela-de-execucao-do-treino.md)                 | Tela de execução do treino                                             | Aceita (alterada por ADR-0041 e ADR-0046)                               |
+| [0038](0038-tela-de-execucao-do-treino.md)                 | Tela de execução do treino                                             | Aceita (alterada por ADR-0041, ADR-0046 e ADR-0065)                     |
 | [0039](0039-rpe-tipos-de-serie-e-notas-no-treino.md)       | RPE, tipos de série e notas no treino                                  | Aceita (alterada por ADR-0043)                                          |
 | [0040](0040-timer-de-descanso-na-execucao.md)              | Timer de descanso na execução do treino                                | Aceita                                                                  |
 | [0041](0041-aquecimento-e-anilhas.md)                      | Gerador de aquecimento e calculadora de anilhas                        | Aceita                                                                  |
-| [0042](0042-finalizar-sessao-e-treino-pulado.md)           | Finalizar a sessão, resumo e treino pulado                             | Aceita                                                                  |
+| [0042](0042-finalizar-sessao-e-treino-pulado.md)           | Finalizar a sessão, resumo e treino pulado                             | Aceita (alterada por ADR-0065)                                          |
 | [0043](0043-unidade-da-carga-na-linha-da-serie.md)         | Unidade da carga na linha da série                                     | Aceita                                                                  |
 | [0044](0044-biblioteca-de-calculos.md)                     | Biblioteca de cálculos (e1RM, volume, tonelagem e arredondamento)      | Aceita                                                                  |
 | [0045](0045-recordes.md)                                   | Recordes (PRs)                                                         | Aceita                                                                  |
@@ -69,3 +69,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0062](0062-app-so-local-no-cloudflare-pages.md)           | App só local, hospedado no Cloudflare Pages                            | Aceita (alterada por ADR-0063 e ADR-0064)                               |
 | [0063](0063-worker-estatico-publicado-pelo-github.md)      | Worker só com arquivos estáticos, publicado pelo GitHub                | Aceita                                                                  |
 | [0064](0064-sem-importacao-do-backup.md)                   | Sem importação do backup                                               | Aceita                                                                  |
+| [0065](0065-atualizar-a-ficha-ao-finalizar.md)             | Atualizar a ficha com o treino feito                                   | Aceita                                                                  |
