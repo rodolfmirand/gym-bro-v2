@@ -13,7 +13,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0006](0006-acesso-sem-login-com-chave.md)                 | Acesso sem login, protegido por chave de API                           | Substituída por ADR-0062                                                |
 | [0007](0007-regras-de-treino.md)                           | Regras de negócio do treino                                            | Aceita                                                                  |
 | [0008](0008-timer-de-descanso.md)                          | Timer de descanso confiável no Android                                 | Aceita (alterada por ADR-0062)                                          |
-| [0009](0009-escopo-do-mvp-e-roadmap.md)                    | Escopo do MVP e roadmap                                                | Aceita (alterada por ADR-0012, ADR-0053, ADR-0055, ADR-0062 e ADR-0064) |
+| [0009](0009-escopo-do-mvp-e-roadmap.md)                    | Escopo do MVP e roadmap                                                | Aceita (alterada por ADR-0012, ADR-0053, ADR-0055, ADR-0062, ADR-0064 e ADR-0068) |
 | [0010](0010-identidade-visual-e-ux.md)                     | Identidade visual e princípios de UX                                   | Aceita                                                                  |
 | [0011](0011-mascote-gymbro-e-gamificacao.md)               | Mascote GymBro e gamificação                                           | Adiada                                                                  |
 | [0012](0012-adiar-o-mascote.md)                            | Adiar o mascote e focar no ícone                                       | Aceita                                                                  |
@@ -72,3 +72,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0065](0065-atualizar-a-ficha-ao-finalizar.md)             | Atualizar a ficha com o treino feito                                   | Aceita                                                                  |
 | [0066](0066-arquivo-ausente-responde-404.md)               | Arquivo ausente em `/assets` responde 404                              | Aceita                                                                  |
 | [0067](0067-biblioteca-ampliada.md)                        | Biblioteca de exercícios ampliada                                      | Aceita                                                                  |
+| [0068](0068-exercicios-aerobicos.md)                       | Exercícios aeróbicos                                                   | Aceita                                                                  |
