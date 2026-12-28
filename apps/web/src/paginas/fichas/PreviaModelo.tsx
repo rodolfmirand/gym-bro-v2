@@ -84,7 +84,7 @@ export function PreviaModelo() {
               return (
                 <li key={ex.exercicioId} className="flex min-h-14 items-center gap-3 px-4 py-2">
                   {/* Músculo em destaque; o equipamento vai como tag (ADR-0033). */}
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta">
+                  <span className="flex size-10 shrink-0 items-center justify-center">
                     <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
                   </span>
                   <span className="min-w-0 flex-1">

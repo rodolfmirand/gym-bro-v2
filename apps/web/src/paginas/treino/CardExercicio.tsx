@@ -138,12 +138,7 @@ export function CardExercicio({
   )
 
   return (
-    <li
-      className={cx(
-        'overflow-hidden rounded-2xl border bg-superficie',
-        aberto ? 'border-ouro/50' : 'border-borda',
-      )}
-    >
+    <li className="overflow-hidden rounded-2xl bg-superficie">
       <div className="flex items-center">
         <button
           type="button"
@@ -151,7 +146,7 @@ export function CardExercicio({
           onClick={onAlternar}
           className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left active:bg-superficie-alta"
         >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-superficie-alta">
+          <span className="flex size-10 shrink-0 items-center justify-center">
             {exercicio && (
               <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
             )}
