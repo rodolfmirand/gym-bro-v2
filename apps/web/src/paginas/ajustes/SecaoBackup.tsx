@@ -3,7 +3,7 @@ import { baixarBackup } from '../../dados/backup'
 import { Botao } from '../../ui/componentes/Botao'
 import { Card } from '../../ui/componentes/Card'
 import { formatarNumero } from '../../ui/formato'
-import { IconeAviso, IconeExportar, IconeSincronizado } from '../../ui/icones'
+import { IconeAviso, IconeConfirmar, IconeExportar } from '../../ui/icones'
 
 type Estado =
   | { tipo: 'ocioso' }
@@ -28,12 +28,12 @@ export function SecaoBackup() {
   return (
     <Card titulo="Backup">
       <p className="mb-4 text-sm text-texto-2">
-        Baixa uma cópia de todos os seus dados deste aparelho num arquivo JSON. Guarde num lugar
-        seguro, como o Google Drive.
+        Seus dados ficam só neste aparelho. Baixe uma cópia num arquivo JSON de vez em quando e
+        guarde num lugar seguro, como o Google Drive.
       </p>
       {estado.tipo === 'feito' && (
         <p role="status" className="mb-3 flex items-start gap-2 text-sm text-sucesso">
-          <IconeSincronizado aria-hidden width={20} height={20} className="mt-px shrink-0" />
+          <IconeConfirmar aria-hidden width={20} height={20} className="mt-px shrink-0" />
           Arquivo baixado com {formatarNumero(estado.registros, 0)} registros.
         </p>
       )}

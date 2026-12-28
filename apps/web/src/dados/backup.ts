@@ -1,5 +1,5 @@
-// Backup manual em JSON (S6.4, ADR-0053): todos os registros das tabelas sincronizáveis, inclusive os excluídos,
-// exatamente como no modelo. Gerado no aparelho, sem servidor e sem internet.
+// Backup manual em JSON (S6.4, ADR-0053): todos os registros do banco local, inclusive os excluídos, exatamente
+// como no modelo. Gerado no aparelho, sem internet.
 import { VERSAO_WEB } from '../versao'
 import { banco as bancoPadrao, esquemas, type BancoGymBro, type NomeTabela } from './banco'
 

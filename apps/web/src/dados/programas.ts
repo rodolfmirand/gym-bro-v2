@@ -20,7 +20,7 @@ export const MAX_SEMANAS = 52
 
 const ordemDiaSemana = DiaSemana.options
 
-/** Escrita em várias tabelas de uma vez; inclui a fila de sync e o meta, que o repositório também usa. */
+/** Escrita em várias tabelas de uma vez; inclui o meta, que o repositório também usa. */
 function emTransacao<T>(fn: () => Promise<T>): Promise<T> {
   return banco.transaction(
     'rw',
@@ -29,7 +29,6 @@ function emTransacao<T>(fn: () => Promise<T>): Promise<T> {
       banco.semanasPrograma,
       banco.diasTreino,
       banco.exerciciosPrescritos,
-      banco.filaSync,
       banco.meta,
     ],
     fn,
@@ -64,7 +63,7 @@ export function useProgramas(): ResumoPrograma[] | undefined {
     ])
     const semanasVivas = vivos(semanas)
     const diasVivos = vivos(dias)
-    // Só um aparece como ativo, mesmo antes da correção do sync (ADR-0058).
+    // Só um aparece como ativo, mesmo que o banco tenha mais de um marcado (ADR-0058).
     const ativoId = programaAtivoVencedor(vivos(programas))?.id
     return vivos(programas)
       .map((p) => (p.ativo && p.id !== ativoId ? { ...p, ativo: false } : p))
@@ -127,21 +126,6 @@ export function useProgramaAtivo(): EstruturaPrograma | null | undefined {
   return useLiveQuery(async () => {
     const ativo = programaAtivoVencedor(vivos(await banco.programas.toArray()))
     return ativo ? carregarEstrutura(ativo.id) : null
-  })
-}
-
-/**
- * Deixa só um programa ativo (ADR-0058): dois aparelhos podem ter ativado programas diferentes antes de sincronizar.
- * Desativa os perdedores com uma escrita normal, que sobe no sync. Devolve quantos desativou.
- */
-export function corrigirProgramasAtivos(): Promise<number> {
-  return emTransacao(async () => {
-    const ativos = vivos(await banco.programas.toArray()).filter((p) => p.ativo)
-    if (ativos.length < 2) return 0
-    const vencedor = programaAtivoVencedor(ativos)
-    const perdedores = ativos.filter((p) => p.id !== vencedor?.id)
-    for (const p of perdedores) await repositorio.editar('programas', p.id, { ativo: false })
-    return perdedores.length
   })
 }
 
@@ -293,7 +277,7 @@ async function excluirDiasDa(semanaId: string) {
   }
 }
 
-/** Exclui o programa inteiro (exclusão lógica, para sincronizar). */
+/** Exclui o programa inteiro (exclusão lógica). */
 export function excluirPrograma(programaId: string): Promise<void> {
   return emTransacao(async () => {
     for (const s of await semanasDe(programaId)) {

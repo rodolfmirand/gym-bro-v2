@@ -1,5 +1,5 @@
-// Camada de escrita e leitura do banco local (S1.2). Toda escrita valida o registro, atualiza `updatedAt`
-// e entra na fila de sync na mesma transação (ADR-0005).
+// Camada de escrita e leitura do banco local (S1.2). Toda escrita valida o registro e atualiza
+// `updatedAt` (ADR-0005).
 import { novoId, type CamposRegistro } from '@gymbro/shared'
 import {
   banco as bancoPadrao,
@@ -47,10 +47,7 @@ export function criarRepositorio(
   }
 
   async function gravar<T extends NomeTabela>(tabela: T, registro: RegistroDe<T>) {
-    await banco.transaction('rw', [banco.table(tabela), banco.filaSync], async () => {
-      await banco.table(tabela).put(registro)
-      await banco.filaSync.put({ tabela, idRegistro: registro.id, enfileiradoEm: relogio() })
-    })
+    await banco.table(tabela).put(registro)
   }
 
   return {
@@ -82,7 +79,7 @@ export function criarRepositorio(
         ...mudancas,
         id: atual.id,
         createdAt: atual.createdAt,
-        // Nunca volta no tempo, mesmo se o relógio do aparelho atrasar: a última escrita precisa vencer.
+        // Nunca volta no tempo, mesmo se o relógio do aparelho atrasar.
         updatedAt: Math.max(relogio(), atual.updatedAt + 1),
         deviceId: await idAparelho(),
       })
@@ -90,7 +87,7 @@ export function criarRepositorio(
       return registro
     },
 
-    /** Exclusão lógica: o registro fica com `deletedAt` para a exclusão também sincronizar. */
+    /** Exclusão lógica: o registro fica com `deletedAt` (ADR-0005). */
     async excluir<T extends NomeTabela>(tabela: T, id: string): Promise<void> {
       const atual = (await banco.table(tabela).get(id)) as RegistroDe<T> | undefined
       if (!atual || atual.deletedAt !== null) return
@@ -112,11 +109,6 @@ export function criarRepositorio(
     async listar<T extends NomeTabela>(tabela: T): Promise<RegistroDe<T>[]> {
       const todos = (await banco.table(tabela).toArray()) as RegistroDe<T>[]
       return todos.filter((r) => r.deletedAt === null)
-    },
-
-    /** Quantos registros alterados ainda não foram enviados ao servidor. */
-    pendentesSync(): Promise<number> {
-      return banco.filaSync.count()
     },
   }
 }

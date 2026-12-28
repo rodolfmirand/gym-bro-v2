@@ -1,6 +1,6 @@
 // Banco local (IndexedDB via Dexie): a fonte da verdade dos dados (ADR-0005, ADR-0023).
 import {
-  esquemasSync,
+  esquemas,
   type Configuracoes,
   type DiaTreino,
   type Exercicio,
@@ -13,8 +13,7 @@ import {
 } from '@gymbro/shared'
 import { Dexie, type EntityTable } from 'dexie'
 
-/** Tabelas de registros sincronizáveis e o schema que valida cada uma (o mapa é o mesmo do servidor). */
-export const esquemas = esquemasSync
+export { esquemas }
 
 export type NomeTabela = keyof typeof esquemas
 
@@ -30,17 +29,7 @@ export type RegistroDe<T extends NomeTabela> = {
   configuracoes: Configuracoes
 }[T]
 
-/**
- * Registro alterado que ainda não foi enviado ao servidor. Uma entrada por registro: o envio manda o estado
- * mais recente, então alterações repetidas do mesmo registro não acumulam (ADR-0050).
- */
-export interface PendenciaSync {
-  tabela: NomeTabela
-  idRegistro: string
-  enfileiradoEm: number
-}
-
-/** Valores locais do aparelho, que não sincronizam (id do aparelho, cursor e servidor do sync, versão do seed). */
+/** Valores avulsos do aparelho, fora do modelo de dados (id do aparelho, timer de descanso, versão do seed). */
 export interface MetaLocal {
   chave: string
   valor: string | number
@@ -56,7 +45,6 @@ export class BancoGymBro extends Dexie {
   exerciciosSessao!: EntityTable<ExercicioSessao, 'id'>
   seriesExecutadas!: EntityTable<SerieExecutada, 'id'>
   configuracoes!: EntityTable<Configuracoes, 'id'>
-  filaSync!: EntityTable<PendenciaSync, 'tabela'>
   meta!: EntityTable<MetaLocal, 'chave'>
 
   constructor(nome = 'gymbro') {
@@ -138,6 +126,8 @@ export class BancoGymBro extends Dexie {
             c.metasSeriesSemanais = metas
           }),
       )
+    // Sem servidor (ADR-0062): a fila de envio deixa de existir.
+    this.version(8).stores({ filaSync: null })
   }
 }
 

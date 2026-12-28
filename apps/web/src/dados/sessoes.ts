@@ -36,7 +36,6 @@ function emTransacao<T>(fn: () => Promise<T>): Promise<T> {
       banco.diasTreino,
       banco.semanasPrograma,
       banco.exerciciosPrescritos,
-      banco.filaSync,
       banco.meta,
     ],
     fn,
@@ -114,7 +113,7 @@ export function comecarSessao(diaTreinoId: string | null): Promise<Sessao> {
   })
 }
 
-/** Exclui a sessão com os exercícios e as séries dela (soft delete, para o sync levar a exclusão). */
+/** Exclui a sessão com os exercícios e as séries dela (exclusão lógica). */
 export function descartarSessao(id: string): Promise<void> {
   return emTransacao(async () => {
     const [exercicios, series] = await Promise.all([

@@ -9,8 +9,8 @@ export const VERSAO_BIBLIOTECA = 1
 const CHAVE_VERSAO = 'versaoBiblioteca'
 
 /**
- * Registro do seed. É igual em todo aparelho (mesmo id, `updatedAt` 0, aparelho "biblioteca"), então não entra
- * na fila de sync: qualquer edição do usuário tem `updatedAt` maior e vence pela última escrita.
+ * Registro do seed. É igual em todo aparelho (mesmo id, `updatedAt` 0, aparelho "biblioteca"); qualquer edição do
+ * usuário tem `updatedAt` maior.
  */
 export function registroDaBiblioteca(item: ItemBiblioteca): Exercicio {
   return Exercicio.parse({

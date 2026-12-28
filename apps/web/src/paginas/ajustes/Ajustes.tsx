@@ -8,23 +8,19 @@ import { armazenamentoPersistente } from '../../pwa/armazenamento'
 import { Card } from '../../ui/componentes/Card'
 import { formatarNumero } from '../../ui/formato'
 import { classeLinha, classeLista, Seta } from '../../ui/componentes/Lista'
-import { IconeArmazenamento, IconeAtualizar, IconeInfo } from '../../ui/icones'
+import { IconeArmazenamento, IconeInfo } from '../../ui/icones'
 import { VERSAO_WEB } from '../../versao'
 import { SecaoBackup } from './SecaoBackup'
-import { SecaoSincronizacao } from './SecaoSincronizacao'
 
 export function Ajustes() {
   const [persistente, setPersistente] = useState<boolean | null>(null)
   const config = useConfiguracoes()
   const tiposAnilha = config?.anilhas.filter((a) => a.quantidade > 0).length ?? 0
   // Contagens ao vivo do banco local (S1.2): atualizam sozinhas a cada escrita.
-  const dadosLocais = useLiveQuery(async () => {
+  const registros = useLiveQuery(async () => {
     const tabelas = Object.keys(esquemas) as NomeTabela[]
     const contagens = await Promise.all(tabelas.map((t) => banco.table(t).count()))
-    return {
-      registros: contagens.reduce((a, b) => a + b, 0),
-      pendentes: await banco.filaSync.count(),
-    }
+    return contagens.reduce((a, b) => a + b, 0)
   })
 
   useEffect(() => {
@@ -64,8 +60,6 @@ export function Ajustes() {
         </li>
       </ul>
 
-      <SecaoSincronizacao />
-
       <SecaoBackup />
 
       <Card titulo="Aplicativo">
@@ -83,12 +77,7 @@ export function Ajustes() {
           <div className="flex items-center gap-3">
             <IconeArmazenamento aria-hidden width={20} height={20} className="text-texto-2" />
             <dt className="flex-1 text-texto-2">Registros no aparelho</dt>
-            <dd className="numeros">{dadosLocais?.registros ?? '…'}</dd>
-          </div>
-          <div className="flex items-center gap-3">
-            <IconeAtualizar aria-hidden width={20} height={20} className="text-texto-2" />
-            <dt className="flex-1 text-texto-2">Aguardando sincronização</dt>
-            <dd className="numeros">{dadosLocais?.pendentes ?? '…'}</dd>
+            <dd className="numeros">{registros ?? '…'}</dd>
           </div>
         </dl>
       </Card>

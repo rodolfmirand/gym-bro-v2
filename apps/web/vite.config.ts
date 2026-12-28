@@ -41,7 +41,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         // Clique na notificação do descanso (ADR-0040).
         importScripts: ['sw-notificacoes.js'],
@@ -50,8 +49,5 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
-    proxy: {
-      '/api': 'http://localhost:3000',
-    },
   },
 })
