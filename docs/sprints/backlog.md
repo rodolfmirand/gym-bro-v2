@@ -2,6 +2,10 @@
 
 Itens das fases 2 e 3 (ADR-0009) e itens adiados. Viram sprints depois do MVP, na ordem que o usuário escolher.
 
+## Prioridade
+
+- Importar o backup em JSON. Sem servidor (ADR-0062), o arquivo exportado é a única cópia dos dados.
+
 ## Fase 2 — sprints candidatas
 
 ### Sprint 7 — Deload automático e PRs avançados
@@ -20,13 +24,13 @@ Itens das fases 2 e 3 (ADR-0009) e itens adiados. Viram sprints depois do MVP, n
 
 ## Fase 3 — futuro
 
-- Importar dados do backup em JSON (a exportação entrou no MVP, ADR-0053) e exportar em CSV.
+- Exportar os dados em CSV.
 - Vídeos ou GIFs de execução.
 - Wearables (Health Connect).
 - Compartilhar treino ou PR como imagem.
 - Medidas, fotos, sono e notas de lesão.
 - Versão desktop das outras abas (o editor de fichas para PC entrou no MVP, ADR-0055).
-- Login multiusuário (abrir ao público, ADR-0002 e ADR-0006).
+- Login multiusuário (abrir ao público, ADR-0002); pede um servidor de novo (ADR-0062).
 
 ## Adiados
 

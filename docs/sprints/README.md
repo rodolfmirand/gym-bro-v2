@@ -1,6 +1,7 @@
 # Planejamento em sprints
 
-O projeto é dividido em sprints. Cada sprint termina com **algo usável no celular**, publicado na Railway.
+O projeto é dividido em sprints. Cada sprint termina com **algo usável no celular**, publicado na Cloudflare
+(ADR-0062 e ADR-0063; até a Sprint 6, na Railway).
 Não há prazo fixo por sprint (ADR-0002: sem prazo definido); a sprint acaba quando todas as tarefas estão prontas.
 
 ## Visão geral
@@ -18,7 +19,8 @@ Não há prazo fixo por sprint (ADR-0002: sem prazo definido); a sprint acaba qu
 
 A ordem segue a prioridade do ADR-0009: montar ficha é essencial, então entra logo depois da fundação.
 A sincronização vem depois do treino funcionar porque o app é local-first (ADR-0005): até lá os dados ficam
-seguros no celular, e o modelo de dados já nasce com os campos de sync (Sprint 1).
+seguros no celular, e o modelo de dados já nasce com os campos de sync (Sprint 1). O ADR-0062 depois removeu a
+sincronização: o app voltou a guardar os dados só no aparelho.
 
 ## Como ler uma tarefa
 

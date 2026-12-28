@@ -4,57 +4,50 @@ PWA pessoal de treino de musculação e powerlifting: fichas, séries, recordes 
 
 - Decisões do projeto: [`docs/decisions/`](docs/decisions/README.md)
 - Planejamento em sprints: [`docs/sprints/`](docs/sprints/README.md)
-- Deploy na Railway: [`docs/deploy.md`](docs/deploy.md)
+- Deploy na Cloudflare: [`docs/deploy.md`](docs/deploy.md)
 
 ## Estrutura
 
 | Pasta | O que é |
 |---|---|
 | `apps/web` | App React + Vite (PWA), mobile-only |
-| `apps/api` | API Hono + Drizzle; em produção também serve o build do `apps/web` |
-| `packages/shared` | Tipos e schemas (Zod Mini) usados pelo app e pela API |
+| `packages/shared` | Modelo de dados (Zod Mini) e cálculos de treino |
 
 ## Rodar localmente
 
-Requisitos: Node 22.18+, pnpm 12 e Docker (para o Postgres).
+Requisitos: Node 22.18+ e pnpm 12.
 
 ```powershell
 pnpm install
 ```
 
 ```powershell
-pnpm db:subir
-```
-
-Copie `apps/api/.env.exemplo` para `apps/api/.env` e troque a chave. Depois:
-
-```powershell
 pnpm dev
 ```
 
-- App: http://localhost:5173 (o Vite repassa `/api` para a API)
-- API: http://localhost:3000/api/saude
-
-O service worker (offline) só existe no build de produção. Para testar como em produção:
+O app abre em http://localhost:5173. O service worker (offline) só existe no build de produção. Para testar como em
+produção:
 
 ```powershell
 pnpm build
 ```
 
 ```powershell
-pnpm start:local
+pnpm preview
 ```
 
-e abra http://localhost:3000.
+e abra http://localhost:4173.
 
 ## Comandos
 
 | Comando | O que faz |
 |---|---|
-| `pnpm dev` | App e API em modo desenvolvimento |
-| `pnpm build` | Build do app e da API |
+| `pnpm dev` | App em modo desenvolvimento |
+| `pnpm build` | Build do app |
+| `pnpm preview` | Serve o build localmente |
+| `pnpm publicar` | Build e deploy manual na Cloudflare |
+| `pnpm test` | Testes dos cálculos e do modelo |
 | `pnpm typecheck` | Checagem de tipos em todos os pacotes |
-| `pnpm db:gerar --name <nome>` | Gera uma migration a partir de `apps/api/src/banco/schema.ts` |
 | `pnpm format` | Formata o código com Prettier |
 
 Commits seguem Conventional Commits em inglês, com escopo (ex.: `feat(web): add rest timer`); o hook

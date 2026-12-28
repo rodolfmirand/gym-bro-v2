@@ -6,7 +6,7 @@
 
 **Status:** concluída em 2026-12-06 (tabela de registros no Postgres, push e pull com a última escrita vencendo,
 sync no cliente com gatilhos e indicador de status, primeiro sync de aparelho novo e checklist de conflito em
-[`docs/teste-de-conflito.md`](../teste-de-conflito.md))
+`docs/teste-de-conflito.md`, no histórico do Git)
 
 ## Tarefas
 
