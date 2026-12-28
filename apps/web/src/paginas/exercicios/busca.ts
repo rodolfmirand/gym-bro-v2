@@ -1,14 +1,8 @@
 // Busca e filtros da biblioteca de exercícios (S1.4, ADR-0025).
 import type { Equipamento, Exercicio, GrupoMuscular } from '@gymbro/shared'
+import { normalizar } from '../../dados/texto'
 
-/** Minúsculas e sem acentos, para "agachamento bulgaro" achar "Agachamento búlgaro". */
-export function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim()
-}
+export { normalizar }
 
 export type Filtros = {
   texto: string
