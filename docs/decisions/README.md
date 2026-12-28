@@ -13,7 +13,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0006](0006-acesso-sem-login-com-chave.md)                 | Acesso sem login, protegido por chave de API                           | Substituída por ADR-0062                                                |
 | [0007](0007-regras-de-treino.md)                           | Regras de negócio do treino                                            | Aceita                                                                  |
 | [0008](0008-timer-de-descanso.md)                          | Timer de descanso confiável no Android                                 | Aceita (alterada por ADR-0062)                                          |
-| [0009](0009-escopo-do-mvp-e-roadmap.md)                    | Escopo do MVP e roadmap                                                | Aceita (alterada por ADR-0012, ADR-0053, ADR-0055 e ADR-0062)           |
+| [0009](0009-escopo-do-mvp-e-roadmap.md)                    | Escopo do MVP e roadmap                                                | Aceita (alterada por ADR-0012, ADR-0053, ADR-0055, ADR-0062 e ADR-0064) |
 | [0010](0010-identidade-visual-e-ux.md)                     | Identidade visual e princípios de UX                                   | Aceita                                                                  |
 | [0011](0011-mascote-gymbro-e-gamificacao.md)               | Mascote GymBro e gamificação                                           | Adiada                                                                  |
 | [0012](0012-adiar-o-mascote.md)                            | Adiar o mascote e focar no ícone                                       | Aceita                                                                  |
@@ -57,7 +57,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0050](0050-sincronizacao-entre-dispositivos.md)           | Sincronização entre dispositivos (servidor, protocolo e cliente)       | Substituída por ADR-0062                                                |
 | [0051](0051-logo-no-centro-do-cabecalho.md)                | Logo no centro do cabeçalho e sem o ícone de sincronização             | Aceita                                                                  |
 | [0052](0052-push-no-fim-do-descanso.md)                    | Web Push no fim do descanso                                            | Substituída por ADR-0062                                                |
-| [0053](0053-backup-manual-em-json.md)                      | Backup manual em JSON                                                  | Aceita                                                                  |
+| [0053](0053-backup-manual-em-json.md)                      | Backup manual em JSON                                                  | Aceita (alterada por ADR-0064)                                          |
 | [0054](0054-nome-do-app-gymceratops.md)                    | Nome do app: Gymceratops                                               | Aceita                                                                  |
 | [0055](0055-versao-para-pc-do-editor-de-fichas.md)         | Versão para PC do editor de fichas                                     | Aceita                                                                  |
 | [0056](0056-caixas-minimalistas.md)                        | Caixas minimalistas                                                    | Aceita                                                                  |
@@ -66,5 +66,6 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0059](0059-tamanho-dos-alvos-de-toque.md)                 | Tamanho dos alvos de toque                                             | Aceita                                                                  |
 | [0060](0060-animacoes-em-css-sem-motion.md)                | Animações em CSS, sem a biblioteca Motion                              | Aceita                                                                  |
 | [0061](0061-validacao-da-serie-prescrita.md)               | Validação da série prescrita                                           | Aceita                                                                  |
-| [0062](0062-app-so-local-no-cloudflare-pages.md)           | App só local, hospedado no Cloudflare Pages                            | Aceita (alterada por ADR-0063)                                          |
+| [0062](0062-app-so-local-no-cloudflare-pages.md)           | App só local, hospedado no Cloudflare Pages                            | Aceita (alterada por ADR-0063 e ADR-0064)                               |
 | [0063](0063-worker-estatico-publicado-pelo-github.md)      | Worker só com arquivos estáticos, publicado pelo GitHub                | Aceita                                                                  |
+| [0064](0064-sem-importacao-do-backup.md)                   | Sem importação do backup                                               | Aceita                                                                  |

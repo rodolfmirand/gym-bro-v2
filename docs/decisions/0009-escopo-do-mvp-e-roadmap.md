@@ -1,6 +1,6 @@
 # ADR-0009: Escopo do MVP e roadmap
 
-- **Status:** Aceita (alterada por ADR-0012, ADR-0053, ADR-0055 e ADR-0062)
+- **Status:** Aceita (alterada por ADR-0012, ADR-0053, ADR-0055, ADR-0062 e ADR-0064)
 - **Data:** 2026-12-02
 - **Decisores:** Usuário (itens do MVP); Claude (proposta: divisão das fases 2 e 3)
 - **Relacionadas:** ADR-0002, ADR-0007, ADR-0008, ADR-0011

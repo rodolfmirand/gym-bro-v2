@@ -1,6 +1,6 @@
 # ADR-0053: Backup manual em JSON
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0064)
 - **Data:** 2026-12-06
 - **Decisores:** Claude (proposta, tarefa S6.4); aprovado pelo usuário
 - **Relacionadas:** ADR-0003, ADR-0005, ADR-0009, ADR-0023, ADR-0050

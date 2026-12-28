@@ -1,6 +1,6 @@
 # ADR-0062: App só local, hospedado no Cloudflare Pages
 
-- **Status:** Aceita (alterada por ADR-0063)
+- **Status:** Aceita (alterada por ADR-0063 e ADR-0064)
 - **Data:** 2026-12-28
 - **Decisores:** Usuário (sair da Railway, dados só no celular, Cloudflare Pages); Claude (forma de fazer)
 - **Relacionadas:** ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0008, ADR-0009, ADR-0018, ADR-0020, ADR-0050,
