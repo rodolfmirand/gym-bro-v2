@@ -15,6 +15,7 @@ Não há prazo fixo por sprint (ADR-0002: sem prazo definido); a sprint acaba qu
 | [4](sprint-04-calculos-e-progresso.md) | Cálculos, histórico e progresso | PRs, sugestão de carga, histórico e gráficos | MVP | Concluída |
 | [5](sprint-05-sincronizacao.md) | Sincronização entre dispositivos | Mesmos dados no celular e no navegador | MVP | Concluída |
 | [6](sprint-06-lancamento-mvp.md) | Polimento e lançamento do MVP | MVP fechado, testado em uso real | MVP | Em andamento |
+| [7](sprint-07-aerobicos.md) | Aeróbicos | Registrar, planejar e acompanhar aeróbicos | 2 | Em andamento |
 | [Backlog](backlog.md) | Pós-MVP (fases 2 e 3) | — | 2 e 3 | — |
 
 A ordem segue a prioridade do ADR-0009: montar ficha é essencial, então entra logo depois da fundação.
@@ -38,9 +39,3 @@ Marque `[x]` na tarefa quando o usuário aprovar. Ao terminar todas, atualize o 
 - Funciona no Chrome do Android, em tela de celular, com o app instalado e **offline**.
 - Decisões novas registradas como ADR (ver [`CLAUDE.md`](../../CLAUDE.md)).
 - Revisado e testado pelo usuário. Claude não faz commit sem pedido.
-
-## Pendências que afetam o planejamento
-
-| Pendência | Onde | Precisa estar resolvida antes de |
-|---|---|---|
-| Corridas na Fase 2? | ADR-0009 | Sprint de corridas no backlog |
