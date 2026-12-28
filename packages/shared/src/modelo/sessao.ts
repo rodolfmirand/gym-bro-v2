@@ -24,7 +24,8 @@ export type Sessao = z.infer<typeof Sessao>
 
 /**
  * Exercício da sessão (ADR-0037): o plano do treino, copiado do dia da ficha ao começar. Depois da cópia, ficha e
- * sessão são independentes; adicionar, remover ou trocar exercícios no treino mexe só aqui.
+ * sessão são independentes; adicionar, remover ou trocar exercícios no treino mexe só aqui, até o
+ * usuário confirmar a mudança na ficha ao finalizar (ADR-0065).
  */
 export const ExercicioSessao = z.object({
   ...camposRegistro,
