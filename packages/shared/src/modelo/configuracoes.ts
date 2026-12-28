@@ -2,7 +2,7 @@ import * as z from 'zod/mini'
 import { GrupoMuscular } from './catalogos'
 import { camposRegistro, Kg } from './registro'
 
-/** Id fixo do registro único de configurações (sincroniza como qualquer registro). */
+/** Id fixo do registro único de configurações. */
 export const ID_CONFIGURACOES = 'configuracoes'
 
 export const Anilha = z.object({

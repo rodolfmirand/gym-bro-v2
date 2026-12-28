@@ -36,9 +36,8 @@ export type Programa = z.infer<typeof Programa>
 type CandidatoAtivo = Pick<Programa, 'id' | 'ativo' | 'ativadoEm' | 'updatedAt'>
 
 /**
- * O programa que vale como ativo (ADR-0058). Dois aparelhos podem ativar programas diferentes antes de sincronizar;
- * aí vence a ativação mais recente (`ativadoEm`), depois a escrita mais recente e, por fim, o maior `id`. A escolha
- * só depende dos dados, para todos os aparelhos chegarem ao mesmo resultado. Ignora os não ativos; passe só os vivos.
+ * O programa que vale como ativo (ADR-0058). Se o banco tiver mais de um marcado, vence a ativação mais recente
+ * (`ativadoEm`), depois a escrita mais recente e, por fim, o maior `id`. Ignora os não ativos; passe só os vivos.
  */
 export function programaAtivoVencedor<T extends CandidatoAtivo>(programas: T[]): T | undefined {
   let vencedor: T | undefined

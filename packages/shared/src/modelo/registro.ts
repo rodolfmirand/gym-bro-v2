@@ -1,4 +1,4 @@
-// Campos comuns a todo registro sincronizável (ADR-0005, ADR-0023).
+// Campos comuns a todo registro (ADR-0005, ADR-0023).
 import * as z from 'zod/mini'
 
 /**
@@ -18,7 +18,7 @@ export const Kg = z.number().check(z.gte(0), z.lte(1000))
 /**
  * Campos de controle presentes em todo registro:
  * - `updatedAt` + `deviceId` decidem conflitos (última escrita vence, ADR-0005);
- * - `deletedAt` marca a exclusão (soft delete), para a exclusão também sincronizar.
+ * - `deletedAt` marca a exclusão (soft delete).
  */
 export const camposRegistro = {
   id: Id,
