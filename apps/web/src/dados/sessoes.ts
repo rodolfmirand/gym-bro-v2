@@ -349,7 +349,7 @@ export async function desfazerSerie(id: string): Promise<void> {
   await repositorio.excluir('seriesExecutadas', id)
 }
 
-// ——— Mudanças no plano da sessão (só aqui, nunca na ficha; ADR-0038) ———
+// ——— Mudanças no plano da sessão (só aqui; a ficha muda se o usuário confirmar ao finalizar, ADR-0065) ———
 
 async function feitasDo(exercicioSessaoId: string): Promise<SerieExecutada[]> {
   return vivos(

@@ -353,7 +353,8 @@ export function TelaSessao() {
     await executar(async () => {
       await finalizarSessao(sessao.id)
       await cancelarDescansoDe({ sessaoId: sessao.id })
-      navegar(`/treino/${sessao.id}/resumo`, { replace: true })
+      // O resumo pergunta se a ficha deve acompanhar o que mudou no treino (ADR-0065).
+      navegar(`/treino/${sessao.id}/resumo`, { replace: true, state: { perguntarFicha: true } })
     })
   }
 
@@ -565,7 +566,7 @@ export function TelaSessao() {
         </div>
       </FolhaInferior>
 
-      {/* Menu de um exercício (ADR-0038): mexe só no treino, nunca na ficha. */}
+      {/* Menu de um exercício (ADR-0038): mexe só no treino; a ficha, só se confirmado ao finalizar (ADR-0065). */}
       <FolhaInferior
         aberta={folha?.tipo === 'exercicio'}
         onFechar={fecharFolha('exercicio')}
@@ -684,7 +685,7 @@ export function TelaSessao() {
       >
         <p className="text-texto-2">
           As séries feitas de {daFolha?.exercicio?.nome ?? 'este exercício'} neste treino também
-          serão apagadas. A ficha não muda.
+          serão apagadas. A ficha só muda se você confirmar ao finalizar.
         </p>
         <div className="flex flex-col gap-2">
           <Botao

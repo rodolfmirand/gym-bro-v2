@@ -8,6 +8,7 @@ import {
   type ExercicioPrescrito,
   type Programa,
   type SemanaPrograma,
+  type SeriePrescrita,
 } from '@gymbro/shared'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from './banco'
@@ -176,7 +177,7 @@ export async function editarPrograma(
   })
 }
 
-async function semanasDe(programaId: string): Promise<SemanaPrograma[]> {
+export async function semanasDe(programaId: string): Promise<SemanaPrograma[]> {
   const semanas = await banco.semanasPrograma.where('programaId').equals(programaId).toArray()
   return vivos(semanas).sort((a, b) => a.ordem - b.ordem)
 }
@@ -317,6 +318,17 @@ export const PRESCRICAO_INICIAL = {
   descansoSegundos: 120,
 } as const
 
+export function seriesIniciais(): SeriePrescrita[] {
+  return Array.from({ length: PRESCRICAO_INICIAL.series }, () => ({
+    tipo: 'trabalho' as const,
+    repsMin: PRESCRICAO_INICIAL.repsMin,
+    repsMax: PRESCRICAO_INICIAL.repsMax,
+    cargaKg: null,
+    rpeAlvo: null,
+    percentual1RM: null,
+  }))
+}
+
 /** Tudo o que o editor do dia mostra; `null` se o dia (ou o programa) não existe mais. */
 export type EditorDia = {
   programa: Programa
@@ -415,14 +427,7 @@ export function adicionarExercicios(diaId: string, exercicios: Exercicio[]): Pro
         modoCarga: exercicio.modoCargaPadrao,
         regraProgressao: 'dupla',
         incrementoKg: null,
-        series: Array.from({ length: PRESCRICAO_INICIAL.series }, () => ({
-          tipo: 'trabalho' as const,
-          repsMin: PRESCRICAO_INICIAL.repsMin,
-          repsMax: PRESCRICAO_INICIAL.repsMax,
-          cargaKg: null,
-          rpeAlvo: null,
-          percentual1RM: null,
-        })),
+        series: seriesIniciais(),
         notas: '',
       })
     }
@@ -430,12 +435,12 @@ export function adicionarExercicios(diaId: string, exercicios: Exercicio[]): Pro
 }
 
 /** Exercícios do dia na ordem atual. */
-async function emOrdem(diaId: string): Promise<ExercicioPrescrito[]> {
+export async function exerciciosEmOrdem(diaId: string): Promise<ExercicioPrescrito[]> {
   return (await exerciciosDo(diaId)).sort((a, b) => a.ordem - b.ordem)
 }
 
 /** Grava a ordem (posição na lista) e os grupos, mexendo só no que mudou. */
-async function gravarOrdem(lista: ExercicioPrescrito[], grupos: (string | null)[]) {
+export async function gravarOrdem(lista: ExercicioPrescrito[], grupos: (string | null)[]) {
   for (const [ordem, ex] of lista.entries()) {
     const grupoSuperset = grupos[ordem] ?? null
     if (ex.ordem !== ordem || ex.grupoSuperset !== grupoSuperset)
@@ -446,7 +451,7 @@ async function gravarOrdem(lista: ExercicioPrescrito[], grupos: (string | null)[
 /** Nova ordem dos exercícios do dia (arrastar ou subir/descer); grupos que se desfizeram são limpos. */
 export function reordenarExercicios(diaId: string, ids: string[]): Promise<void> {
   return emTransacao(async () => {
-    const atuais = new Map((await emOrdem(diaId)).map((e) => [e.id, e]))
+    const atuais = new Map((await exerciciosEmOrdem(diaId)).map((e) => [e.id, e]))
     const lista = ids.map((id) => atuais.get(id)).filter((e) => e !== undefined)
     // Algum exercício que não veio na lista (ex.: adicionado em outro aparelho) vai para o fim.
     for (const e of atuais.values()) if (!ids.includes(e.id)) lista.push(e)
@@ -466,8 +471,8 @@ export function moverExercicioParaDia(
   return emTransacao(async () => {
     const ex = await repositorio.obter('exerciciosPrescritos', prescritoId)
     if (!ex || ex.diaTreinoId === diaDestinoId) return
-    const origem = (await emOrdem(ex.diaTreinoId)).filter((e) => e.id !== prescritoId)
-    const destino = await emOrdem(diaDestinoId)
+    const origem = (await exerciciosEmOrdem(ex.diaTreinoId)).filter((e) => e.id !== prescritoId)
+    const destino = await exerciciosEmOrdem(diaDestinoId)
     const posicao = Math.min(Math.max(indice, 0), destino.length)
     await repositorio.editar('exerciciosPrescritos', prescritoId, {
       diaTreinoId: diaDestinoId,
@@ -515,7 +520,7 @@ export function removerExercicio(prescritoId: string): Promise<void> {
     const ex = await repositorio.obter('exerciciosPrescritos', prescritoId)
     if (!ex) return
     await repositorio.excluir('exerciciosPrescritos', prescritoId)
-    const lista = await emOrdem(ex.diaTreinoId)
+    const lista = await exerciciosEmOrdem(ex.diaTreinoId)
     await gravarOrdem(lista, normalizarGrupos(lista))
   })
 }
@@ -527,7 +532,7 @@ async function mudarGrupo(
   return emTransacao(async () => {
     const ex = await repositorio.obter('exerciciosPrescritos', prescritoId)
     if (!ex) return
-    const lista = await emOrdem(ex.diaTreinoId)
+    const lista = await exerciciosEmOrdem(ex.diaTreinoId)
     const indice = lista.findIndex((e) => e.id === prescritoId)
     if (indice >= 0) await gravarOrdem(lista, mudar(lista, indice))
   })
@@ -540,25 +545,33 @@ export const juntarExercicioComProximo = (prescritoId: string) =>
 export const separarExercicio = (prescritoId: string) => mudarGrupo(prescritoId, separarDoGrupo)
 
 /**
- * Substitui o dia correspondente nas semanas escolhidas por uma cópia deste (ADR-0029). Corresponde o dia do
- * mesmo dia da semana; para dias sem dia fixo, o da mesma posição. Se a semana não tem esse dia, ele é criado.
+ * O dia correspondente a `dia` em outra semana (ADR-0029): o do mesmo dia da semana; para dias sem dia fixo, o da
+ * mesma posição.
+ */
+export async function diaCorrespondente(
+  dia: DiaTreino,
+  semanaId: string,
+): Promise<DiaTreino | undefined> {
+  const dias = await diasDa(semanaId)
+  if (dia.diaSemana) return dias.find((d) => d.diaSemana === dia.diaSemana)
+  const semFixo = (lista: DiaTreino[]) =>
+    lista.filter((d) => d.diaSemana === null).sort((a, b) => a.ordem - b.ordem)
+  const posicao = semFixo(await diasDa(dia.semanaId)).findIndex((d) => d.id === dia.id)
+  return semFixo(dias)[posicao]
+}
+
+/**
+ * Substitui o dia correspondente nas semanas escolhidas por uma cópia deste (ADR-0029). Se a semana não tem esse
+ * dia, ele é criado.
  */
 export function copiarDiaParaSemanas(diaId: string, semanaIds: string[]): Promise<void> {
   return emTransacao(async () => {
     const dia = await repositorio.obter('diasTreino', diaId)
     if (!dia) throw new Error('Dia não encontrado.')
-    const semFixo = (dias: DiaTreino[]) =>
-      dias.filter((d) => d.diaSemana === null).sort((a, b) => a.ordem - b.ordem)
-    const posicao = dia.diaSemana
-      ? -1
-      : semFixo(await diasDa(dia.semanaId)).findIndex((d) => d.id === dia.id)
-
     for (const semanaId of semanaIds) {
       if (semanaId === dia.semanaId) continue
       const dias = await diasDa(semanaId)
-      const alvo = dia.diaSemana
-        ? dias.find((d) => d.diaSemana === dia.diaSemana)
-        : semFixo(dias)[posicao]
+      const alvo = await diaCorrespondente(dia, semanaId)
       let destinoId: string
       if (alvo) {
         for (const ex of await exerciciosDo(alvo.id))

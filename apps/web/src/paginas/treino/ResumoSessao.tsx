@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { incrementoPadraoKg, rotuloTipoSerie, type Recorde } from '@gymbro/shared'
+import { atualizarFicha, useMudancasDoTreino } from '../../dados/atualizarFicha'
 import { numerosDasSeries } from '../../dados/execucao'
 import { rotuloRecorde, valorRecorde } from '../../dados/recordes'
 import { formatarDuracao, resumoSessao } from '../../dados/resumo'
@@ -21,6 +22,7 @@ import { cx } from '../../ui/cx'
 import { formatarNumero } from '../../ui/formato'
 import {
   IconeConfirmar,
+  IconeFichas,
   IconeMenu,
   IconeNota,
   IconeRecordeAtivo,
@@ -31,6 +33,7 @@ import {
 import { plural } from '../fichas/caminhos'
 import { ItemMenu } from '../fichas/ItemMenu'
 import { unidadeCurta } from './CardExercicio'
+import { AtualizarFicha } from './AtualizarFicha'
 import { EditarSerie } from './EditarSerie'
 import { EditorNota } from './EditorNota'
 
@@ -42,13 +45,14 @@ const formatoData = new Intl.DateTimeFormat('pt-BR', {
 
 const kg = (valor: number) => `${formatarNumero(Math.round(valor), 0)} kg`
 
-type Folha = 'menu' | 'nota' | 'excluir' | { serieId: string }
+type Folha = 'menu' | 'nota' | 'excluir' | 'ficha' | { serieId: string }
 
 /**
  * Resumo de um treino finalizado (S3.6, ADR-0042), que é também o detalhe do treino no Histórico (S4.4,
  * ADR-0047): duração, séries, tonelagem e exercícios, os recordes e as séries de cada exercício. Tocar numa série
  * abre a correção; o menu tem a nota e a exclusão do treino.
- * - `resumo` (fim do treino): "Concluir" volta para a aba Treinar sem deixar o resumo no histórico de navegação.
+ * - `resumo` (fim do treino): "Concluir" volta para a aba Treinar sem deixar o resumo no histórico de navegação. Se
+ *   o treino mudou em relação à ficha, pergunta se ela deve acompanhar (ADR-0065).
  * - `historico`: sem "Concluir"; o voltar volta para onde se veio (Histórico ou detalhe do exercício).
  */
 export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'historico' }) {
@@ -58,6 +62,10 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
   const dados = useSessao(id)
   const [folha, setFolha] = useState<Folha | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const mudancas = useMudancasDoTreino(origem === 'resumo' ? id : undefined)
+  const [fichaAtualizada, setFichaAtualizada] = useState(false)
+  // Veio de "Finalizar": a pergunta abre sozinha, uma vez.
+  const perguntarFicha = local.state?.perguntarFicha === true
 
   const sair = () => {
     if (origem === 'resumo') navegar('/', { replace: true })
@@ -143,6 +151,11 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
         })[0]
       : undefined
   const fechar = () => setFolha(null)
+  function fecharFicha() {
+    setFolha((f) => (f === 'ficha' ? null : f))
+    // Limpa o pedido do endereço, para não perguntar de novo ao recarregar a página.
+    if (perguntarFicha) navegar(local.pathname, { replace: true, state: null })
+  }
   /** "Supino reto · série 2", "Supino reto · aquecimento", "Supino reto · top set". */
   const tituloEdicao = (() => {
     if (!daFolha) return 'Editar série'
@@ -328,14 +341,33 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
         </p>
       )}
 
+      {fichaAtualizada && (
+        <p role="status" className="flex items-start gap-2 text-sm text-sucesso">
+          <IconeConfirmar aria-hidden width={20} height={20} className="mt-px shrink-0" />
+          Ficha atualizada.
+        </p>
+      )}
+
       {origem === 'resumo' && (
         <Botao icone={IconeConfirmar} larguraTotal onClick={sair}>
           Concluir
         </Botao>
       )}
 
-      <FolhaInferior aberta={folha === 'menu'} onFechar={fechar} titulo="Opções do treino">
+      <FolhaInferior
+        aberta={folha === 'menu'}
+        onFechar={() => setFolha((f) => (f === 'menu' ? null : f))}
+        titulo="Opções do treino"
+      >
         <ul className="-mx-4">
+          {mudancas && (
+            <ItemMenu
+              icone={IconeFichas}
+              rotulo="Atualizar a ficha"
+              descricao="Leva para a ficha os exercícios que mudaram neste treino."
+              onClick={() => setFolha('ficha')}
+            />
+          )}
           <ItemMenu
             icone={IconeNota}
             rotulo="Nota do treino"
@@ -350,6 +382,26 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
             onClick={() => setFolha('excluir')}
           />
         </ul>
+      </FolhaInferior>
+
+      <FolhaInferior
+        aberta={!!mudancas && (folha === 'ficha' || perguntarFicha)}
+        onFechar={fecharFicha}
+        titulo="Atualizar a ficha?"
+      >
+        {mudancas && (folha === 'ficha' || perguntarFicha) && (
+          <AtualizarFicha
+            dados={mudancas}
+            onManter={fecharFicha}
+            onAtualizar={(escolhidas, todasSemanas) => {
+              fecharFicha()
+              void executar(async () => {
+                await atualizarFicha(sessao.id, escolhidas, todasSemanas)
+                setFichaAtualizada(true)
+              })
+            }}
+          />
+        )}
       </FolhaInferior>
 
       <FolhaInferior aberta={folha === 'nota'} onFechar={fechar} titulo="Nota do treino">
