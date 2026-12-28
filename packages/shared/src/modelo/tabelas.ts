@@ -1,3 +1,4 @@
+import { AerobicoExecutado } from './aerobico'
 import { Configuracoes } from './configuracoes'
 import { Exercicio } from './exercicio'
 import { DiaTreino, ExercicioPrescrito, Programa, SemanaPrograma } from './programa'
@@ -13,5 +14,6 @@ export const esquemas = {
   sessoes: Sessao,
   exerciciosSessao: ExercicioSessao,
   seriesExecutadas: SerieExecutada,
+  aerobicosExecutados: AerobicoExecutado,
   configuracoes: Configuracoes,
 } as const

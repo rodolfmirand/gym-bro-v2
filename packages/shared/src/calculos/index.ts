@@ -1,4 +1,5 @@
 // Biblioteca de cálculos do treino (S4.1, ADR-0044).
+export * from './aerobico'
 export * from './anilhas'
 export * from './arredondamento'
 export * from './carga'
