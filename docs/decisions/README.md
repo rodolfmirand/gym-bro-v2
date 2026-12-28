@@ -67,7 +67,8 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0060](0060-animacoes-em-css-sem-motion.md)                | Animações em CSS, sem a biblioteca Motion                              | Aceita                                                                  |
 | [0061](0061-validacao-da-serie-prescrita.md)               | Validação da série prescrita                                           | Aceita                                                                  |
 | [0062](0062-app-so-local-no-cloudflare-pages.md)           | App só local, hospedado no Cloudflare Pages                            | Aceita (alterada por ADR-0063 e ADR-0064)                               |
-| [0063](0063-worker-estatico-publicado-pelo-github.md)      | Worker só com arquivos estáticos, publicado pelo GitHub                | Aceita                                                                  |
+| [0063](0063-worker-estatico-publicado-pelo-github.md)      | Worker só com arquivos estáticos, publicado pelo GitHub                | Aceita (alterada por ADR-0066)                                          |
 | [0064](0064-sem-importacao-do-backup.md)                   | Sem importação do backup                                               | Aceita                                                                  |
 | [0065](0065-atualizar-a-ficha-ao-finalizar.md)             | Atualizar a ficha com o treino feito                                   | Aceita                                                                  |
+| [0066](0066-arquivo-ausente-responde-404.md)               | Arquivo ausente em `/assets` responde 404                              | Aceita                                                                  |
 | [0067](0067-biblioteca-ampliada.md)                        | Biblioteca de exercícios ampliada                                      | Aceita                                                                  |

@@ -1,6 +1,6 @@
 # ADR-0063: Worker só com arquivos estáticos, publicado pelo GitHub
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0066)
 - **Data:** 2026-12-28
 - **Decisores:** Usuário (conectar o GitHub, manter o Worker, trocar o subdomínio); Claude (configuração)
 - **Relacionadas:** ADR-0062
