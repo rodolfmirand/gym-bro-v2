@@ -44,7 +44,7 @@
   - **Pronto quando:** nenhuma tela tem lista em caixas com borda e o Histórico abre na lista do mais recente para o
     mais antigo.
 
-- [ ] **S6.8 — App só local na Cloudflare** · `M` · ADR-0062, ADR-0063
+- [x] **S6.8 — App só local na Cloudflare** · `M` · ADR-0062, ADR-0063
   - Tirar API, banco, sincronização e push; publicar o app como site estático na Cloudflare e desligar a Railway.
   - **Pronto quando:** o app instalado pelo endereço novo funciona offline no celular e a Railway está desligada.
 
