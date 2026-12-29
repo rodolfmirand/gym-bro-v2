@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AerobicoExecutado } from '../modelo/aerobico'
+import { ExercicioPrescrito } from '../modelo/programa'
+import { META_INICIAL, AerobicoExecutado } from '../modelo/aerobico'
 import { Exercicio } from '../modelo/exercicio'
 import { calcularRitmo, totaisAerobicos } from './aerobico'
 
@@ -85,5 +86,44 @@ describe('Exercicio com modalidade', () => {
     expect(valido({ aerobico: null, musculosPrimarios: [] })).toBe(false)
     expect(valido({ aerobico: 'esteira', musculosPrimarios: [] })).toBe(true)
     expect(valido({ aerobico: 'esteira', musculosPrimarios: ['peito'] })).toBe(false)
+  })
+})
+
+describe('ExercicioPrescrito com meta (ADR-0070)', () => {
+  const serie = {
+    tipo: 'trabalho',
+    repsMin: 8,
+    repsMax: 12,
+    cargaKg: null,
+    rpeAlvo: null,
+    percentual1RM: null,
+  }
+  const semMeta = { duracaoSegundos: null, distanciaMetros: null, esforco: null, intervalos: null }
+  const valido = (series: object[], metaAerobica: object | null) =>
+    ExercicioPrescrito.safeParse({
+      ...controle,
+      diaTreinoId: 'd',
+      exercicioId: 'e',
+      ordem: 0,
+      grupoSuperset: null,
+      descansoSegundos: 0,
+      modoCarga: 'total',
+      regraProgressao: 'nenhuma',
+      incrementoKg: null,
+      series,
+      metaAerobica,
+      notas: '',
+    }).success
+
+  it('tem séries ou meta, nunca os dois nem nenhum', () => {
+    expect(valido([serie], null)).toBe(true)
+    expect(valido([], META_INICIAL)).toBe(true)
+    expect(valido([], null)).toBe(false)
+    expect(valido([serie], META_INICIAL)).toBe(false)
+  })
+
+  it('aceita meta vazia e recusa valor fora do limite', () => {
+    expect(valido([], semMeta)).toBe(true)
+    expect(valido([], { ...semMeta, esforco: 11 })).toBe(false)
   })
 })

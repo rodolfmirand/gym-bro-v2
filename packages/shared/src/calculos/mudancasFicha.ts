@@ -11,6 +11,7 @@ export type MudancaFicha =
 
 type Prescrito = Pick<ExercicioPrescrito, 'id' | 'exercicioId' | 'grupoSuperset' | 'createdAt'>
 type DaSessao = Pick<ExercicioSessao, 'id' | 'exercicioId' | 'exercicioPrescritoId'>
+/** Série ou aeróbico feito (ADR-0070). */
 type Feita = Pick<SerieExecutada, 'exercicioSessaoId' | 'exercicioId'>
 
 /**

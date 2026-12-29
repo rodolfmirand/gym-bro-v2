@@ -1,5 +1,6 @@
 import * as z from 'zod/mini'
 import { ModoCarga, Rpe, TipoSerie } from './catalogos'
+import { MetaAerobica } from './aerobico'
 import { SeriePrescrita } from './programa'
 import { camposRegistro, Id, Instante, Kg } from './registro'
 
@@ -37,6 +38,8 @@ export const ExercicioSessao = z.object({
   grupoSuperset: z.nullable(z.string().check(z.minLength(1), z.maxLength(8))),
   /** Séries planejadas (cópia das da ficha); as feitas são `SerieExecutada`. */
   series: z.array(SeriePrescrita).check(z.maxLength(30)),
+  /** Meta do aeróbico, copiada da ficha (ADR-0070); `null` se não há. */
+  metaAerobica: z.nullable(MetaAerobica),
   descansoSegundos: z.int().check(z.gte(0), z.lte(1800)),
   modoCarga: ModoCarga,
   notas: z.string().check(z.maxLength(500)),

@@ -7,6 +7,7 @@ import {
   TipoSerie,
   type Equipamento,
 } from './catalogos'
+import { MetaAerobica } from './aerobico'
 import { camposRegistro, Id, Instante, Kg } from './registro'
 
 /**
@@ -110,26 +111,36 @@ export const SeriePrescrita = z
   )
 export type SeriePrescrita = z.infer<typeof SeriePrescrita>
 
-/** Exercício dentro de um dia de treino, com as séries prescritas. */
-export const ExercicioPrescrito = z.object({
-  ...camposRegistro,
-  diaTreinoId: Id,
-  exercicioId: Id,
-  ordem: z.int().check(z.gte(0)),
-  /** Exercícios do mesmo dia com o mesmo valor (ex.: "A") formam superset/biset. */
-  grupoSuperset: z.nullable(z.string().check(z.minLength(1), z.maxLength(8))),
-  descansoSegundos: z.int().check(z.gte(0), z.lte(1800)),
-  /** Como a carga das séries é lida (ADR-0024); começa pelo padrão do exercício. */
-  modoCarga: ModoCarga,
-  regraProgressao: RegraProgressao,
-  /**
-   * Quanto a carga sobe na progressão (ADR-0031), no modo de carga do exercício (por lado em halteres).
-   * `null` = padrão do equipamento (`incrementoPadraoKg`).
-   */
-  incrementoKg: z.nullable(z.number().check(z.gte(0.5), z.lte(20))),
-  series: z.array(SeriePrescrita).check(z.minLength(1), z.maxLength(30)),
-  notas: z.string().check(z.maxLength(500)),
-})
+/** Exercício dentro de um dia de treino: séries prescritas ou, no aeróbico, a meta (ADR-0070). */
+export const ExercicioPrescrito = z
+  .object({
+    ...camposRegistro,
+    diaTreinoId: Id,
+    exercicioId: Id,
+    ordem: z.int().check(z.gte(0)),
+    /** Exercícios do mesmo dia com o mesmo valor (ex.: "A") formam superset/biset. */
+    grupoSuperset: z.nullable(z.string().check(z.minLength(1), z.maxLength(8))),
+    descansoSegundos: z.int().check(z.gte(0), z.lte(1800)),
+    /** Como a carga das séries é lida (ADR-0024); começa pelo padrão do exercício. */
+    modoCarga: ModoCarga,
+    regraProgressao: RegraProgressao,
+    /**
+     * Quanto a carga sobe na progressão (ADR-0031), no modo de carga do exercício (por lado em halteres).
+     * `null` = padrão do equipamento (`incrementoPadraoKg`).
+     */
+    incrementoKg: z.nullable(z.number().check(z.gte(0.5), z.lte(20))),
+    /** Vazia só no aeróbico. */
+    series: z.array(SeriePrescrita).check(z.maxLength(30)),
+    /** Só no aeróbico; `null` na musculação. */
+    metaAerobica: z.nullable(MetaAerobica),
+    notas: z.string().check(z.maxLength(500)),
+  })
+  .check(
+    z.refine(
+      (e) => (e.metaAerobica === null) === e.series.length > 0,
+      'O exercício tem séries ou, no aeróbico, uma meta.',
+    ),
+  )
 export type ExercicioPrescrito = z.infer<typeof ExercicioPrescrito>
 
 /** Incremento padrão da progressão por equipamento (ADR-0031); halteres é por lado. */

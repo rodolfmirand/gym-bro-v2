@@ -68,6 +68,9 @@ export const camposDaModalidade: Record<ModalidadeAerobica, CamposModalidade> = 
 }
 
 const Segundos = z.int().check(z.gte(1), z.lte(86_400))
+const Metros = z.int().check(z.gte(1), z.lte(1_000_000))
+/** Percepção de esforço, de 1 a 10. */
+const Esforco = z.int().check(z.gte(1), z.lte(10))
 const Batimentos = z.int().check(z.gte(30), z.lte(250))
 
 export const Intervalos = z.object({
@@ -78,6 +81,23 @@ export const Intervalos = z.object({
 })
 export type Intervalos = z.infer<typeof Intervalos>
 
+/** O que se planeja de um aeróbico na ficha (ADR-0070). Tudo é opcional; `null` = sem meta naquele dado. */
+export const MetaAerobica = z.object({
+  duracaoSegundos: z.nullable(Segundos),
+  distanciaMetros: z.nullable(Metros),
+  esforco: z.nullable(Esforco),
+  intervalos: z.nullable(Intervalos),
+})
+export type MetaAerobica = z.infer<typeof MetaAerobica>
+
+/** Meta de um aeróbico recém-posto na ficha. */
+export const META_INICIAL: MetaAerobica = {
+  duracaoSegundos: 30 * 60,
+  distanciaMetros: null,
+  esforco: null,
+  intervalos: null,
+}
+
 /** Aeróbico feito: um por exercício da sessão. Só a duração é obrigatória; `null` = não informado. */
 export const AerobicoExecutado = z
   .object({
@@ -86,9 +106,8 @@ export const AerobicoExecutado = z
     exercicioSessaoId: Id,
     exercicioId: Id,
     duracaoSegundos: Segundos,
-    distanciaMetros: z.nullable(z.int().check(z.gte(1), z.lte(1_000_000))),
-    /** Percepção de esforço, de 1 a 10. */
-    esforco: z.nullable(z.int().check(z.gte(1), z.lte(10))),
+    distanciaMetros: z.nullable(Metros),
+    esforco: z.nullable(Esforco),
     inclinacaoPercentual: z.nullable(z.number().check(z.gte(0), z.lte(40))),
     nivel: z.nullable(z.number().check(z.gte(0), z.lte(100))),
     andares: z.nullable(z.int().check(z.gte(1), z.lte(5000))),
