@@ -113,12 +113,21 @@ export function DetalhePrograma() {
         <BotaoIcone
           icone={IconeEditar}
           rotulo="Editar nome e descrição"
+          fantasma
           onClick={() => navegar(`${caminhoPrograma(programa.id)}/editar`)}
         />
       }
     >
       {programa.descricao && (
-        <p className="-mt-2 whitespace-pre-line text-texto-2">{programa.descricao}</p>
+        // Descrição grande rola por dentro; a altura corta uma linha ao meio para mostrar que há mais.
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Descrição do programa"
+          className="-mt-2 max-h-53 overflow-y-auto text-texto-2"
+        >
+          <p className="break-words whitespace-pre-line">{programa.descricao}</p>
+        </div>
       )}
 
       <CardAtivacao programa={programa} semanas={semanas} onErro={setErro} />

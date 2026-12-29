@@ -1,3 +1,4 @@
+import { MAX_DESCRICAO_PROGRAMA } from '@gymbro/shared'
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { criarPrograma, editarPrograma, useEstruturaPrograma } from '../../dados/programas'
@@ -125,10 +126,10 @@ function Formulario({
             id="descricao-programa"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            maxLength={500}
-            rows={3}
+            maxLength={MAX_DESCRICAO_PROGRAMA}
+            rows={13}
             placeholder="Objetivo, de onde veio, observações…"
-            className="w-full rounded-xl bg-superficie px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
+            className="w-full resize-none rounded-xl bg-superficie px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
           />
         </div>
 
