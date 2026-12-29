@@ -134,7 +134,7 @@ export function TelaSessao() {
   )
 
   const botaoVoltar = (
-    <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={() => navegar('/')} />
+    <BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={() => navegar('/')} />
   )
 
   if (dados === undefined) return null
@@ -427,7 +427,7 @@ export function TelaSessao() {
           className="-mt-2 flex gap-2 text-left text-sm text-texto-2"
         >
           <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
-          <span className="min-w-0 break-words whitespace-pre-line">{sessao.notas}</span>
+          <span className="min-w-0 whitespace-pre-line">{sessao.notas}</span>
         </button>
       )}
 

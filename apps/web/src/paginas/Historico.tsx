@@ -154,7 +154,6 @@ function HistoricoDoMes() {
           <BotaoIcone
             icone={IconeVoltar}
             rotulo="Mês anterior"
-            fantasma
             onClick={() => irPara(ano, mes - 1)}
           />
           <h2 className="flex-1 text-center font-semibold first-letter:uppercase">
@@ -163,7 +162,6 @@ function HistoricoDoMes() {
           <BotaoIcone
             icone={IconeAvancar}
             rotulo="Próximo mês"
-            fantasma
             disabled={ehMesAtual}
             onClick={() => irPara(ano, mes + 1)}
           />
@@ -188,7 +186,6 @@ function HistoricoDoMes() {
           <BotaoIcone
             icone={IconeFechar}
             rotulo="Mostrar o mês todo"
-            fantasma
             onClick={() => irPara(ano, mes)}
           />
         </div>

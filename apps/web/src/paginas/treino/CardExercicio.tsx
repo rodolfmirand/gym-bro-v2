@@ -174,7 +174,6 @@ export function CardExercicio({
         <BotaoIcone
           icone={IconeMenu}
           rotulo={`Opções de ${nome}`}
-          fantasma
           className="mr-1"
           onClick={onMenu}
         />
@@ -224,7 +223,7 @@ export function CardExercicio({
           {e.notas && (
             <p className="flex gap-2 border-t border-borda px-4 py-2 text-sm text-texto-2">
               <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
-              <span className="min-w-0 break-words whitespace-pre-line">{e.notas}</span>
+              <span className="min-w-0 whitespace-pre-line">{e.notas}</span>
             </p>
           )}
           {total === 0 ? (

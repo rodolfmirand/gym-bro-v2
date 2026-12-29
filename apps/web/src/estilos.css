@@ -35,11 +35,19 @@
     color: var(--color-texto);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Palavra sem espaços maior que a linha quebra em qualquer ponto, em vez de alargar a tela. Num flex, o item
+       com texto do usuário também precisa de min-w-0. */
+    overflow-wrap: break-word;
     overscroll-behavior-y: none;
   }
 
   #raiz {
     height: 100%;
+  }
+
+  /* Sem alça para mudar o tamanho à mão; texto maior rola por dentro. */
+  textarea {
+    resize: none;
   }
 
   :focus-visible {

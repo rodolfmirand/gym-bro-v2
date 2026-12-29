@@ -65,7 +65,7 @@ export function MetasVolume() {
   return (
     <Pagina
       titulo="Metas de volume"
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
     >
       <p className="-mt-2 text-sm text-texto-2">
         Séries por semana em cada grupo muscular. O músculo secundário de um exercício conta meia

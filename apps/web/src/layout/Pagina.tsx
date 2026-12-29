@@ -29,7 +29,10 @@ export function Pagina({ titulo, acao, voltar, larga, children }: Props) {
       <div className="flex min-h-12 items-center gap-2">
         {noPainel && voltar}
         <Titulo
-          className={cx('flex-1 font-bold tracking-tight', noPainel ? 'text-xl' : 'text-2xl')}
+          className={cx(
+            'min-w-0 flex-1 font-bold tracking-tight',
+            noPainel ? 'text-xl' : 'text-2xl',
+          )}
         >
           {titulo}
         </Titulo>

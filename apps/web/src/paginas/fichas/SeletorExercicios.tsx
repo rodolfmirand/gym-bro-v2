@@ -157,7 +157,7 @@ export function SeletorBase({
   return (
     <Pagina
       titulo={aberto ? rotuloGrupoMuscular[aberto] : 'Adicionar exercícios'}
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
     >
       <p className="-mt-2 text-sm text-texto-2">{subtitulo}</p>
       <div className="relative">

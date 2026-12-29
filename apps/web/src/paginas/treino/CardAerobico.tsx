@@ -135,7 +135,6 @@ export function CardAerobico({
         <BotaoIcone
           icone={IconeMenu}
           rotulo={`Opções de ${exercicio.nome}`}
-          fantasma
           className="mr-1"
           onClick={onMenu}
         />
@@ -149,7 +148,7 @@ export function CardAerobico({
                 Meta: <span className="font-medium text-ouro">{alvo}</span>
               </p>
             )}
-            {notaFicha && <p className="break-words whitespace-pre-line">{notaFicha}</p>}
+            {notaFicha && <p className="whitespace-pre-line">{notaFicha}</p>}
             {ultimo ? (
               <>
                 <p>
@@ -160,7 +159,7 @@ export function CardAerobico({
                 {ultimo.notas && (
                   <p className="mt-1 flex gap-2">
                     <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
-                    <span className="min-w-0 break-words">{ultimo.notas}</span>
+                    <span className="min-w-0">{ultimo.notas}</span>
                   </p>
                 )}
               </>
@@ -182,12 +181,7 @@ export function CardAerobico({
                 {formatarCronometro(decorrido)}
               </p>
               {!correndo && decorrido > 0 && (
-                <BotaoIcone
-                  icone={IconeRestaurar}
-                  rotulo="Zerar cronômetro"
-                  fantasma
-                  onClick={onZerar}
-                />
+                <BotaoIcone icone={IconeRestaurar} rotulo="Zerar cronômetro" onClick={onZerar} />
               )}
               <Botao
                 variante="secundario"

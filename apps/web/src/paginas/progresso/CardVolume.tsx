@@ -105,12 +105,7 @@ export function CardVolume({
       }
     >
       <header className="-mt-1 mb-3 flex items-center gap-1">
-        <BotaoIcone
-          icone={IconeVoltar}
-          rotulo="Semana anterior"
-          fantasma
-          onClick={() => mudarSemana(-1)}
-        />
+        <BotaoIcone icone={IconeVoltar} rotulo="Semana anterior" onClick={() => mudarSemana(-1)} />
         <div className="flex-1 text-center">
           <p className="font-semibold">{ehAtual ? 'Esta semana' : textoSemana(inicioSemana)}</p>
           <p className="text-xs text-texto-2">
@@ -120,7 +115,6 @@ export function CardVolume({
         <BotaoIcone
           icone={IconeAvancar}
           rotulo="Próxima semana"
-          fantasma
           disabled={ehAtual}
           onClick={() => mudarSemana(1)}
         />

@@ -54,7 +54,7 @@ export function DetalhePrograma() {
   const [erro, setErro] = useState<string | null>(null)
 
   const voltar = () => (local.key === 'default' ? navegar('/fichas') : navegar(-1))
-  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />
+  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />
 
   if (estrutura === undefined) return null
   if (estrutura === null)
@@ -114,7 +114,6 @@ export function DetalhePrograma() {
         <BotaoIcone
           icone={IconeEditar}
           rotulo="Editar nome e descrição"
-          fantasma
           onClick={() => navegar(`${caminhoPrograma(programa.id)}/editar`)}
         />
       }
@@ -127,7 +126,7 @@ export function DetalhePrograma() {
           aria-label="Descrição do programa"
           className="-mt-2 max-h-53 overflow-y-auto text-texto-2"
         >
-          <p className="break-words whitespace-pre-line">{programa.descricao}</p>
+          <p className="whitespace-pre-line">{programa.descricao}</p>
         </div>
       )}
 

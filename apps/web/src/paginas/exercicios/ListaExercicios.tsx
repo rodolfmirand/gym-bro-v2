@@ -65,7 +65,6 @@ export function ListaExercicios() {
         <BotaoIcone
           icone={IconeVoltar}
           rotulo="Voltar para Fichas"
-          fantasma
           onClick={() => navegar('/fichas')}
         />
       }

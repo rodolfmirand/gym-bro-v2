@@ -6,16 +6,13 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   /** Obrigatório: o botão só tem ícone, então o rótulo é o que leitores de tela anunciam. */
   rotulo: string
   destaque?: boolean
-  /** Sem fundo: só o ícone (ex.: voltar no cabeçalho, ADR-0034). */
-  fantasma?: boolean
 }
 
-/** Botão só com ícone: ícone de 24 px numa área de toque de 48 px (ADR-0016). */
+/** Botão só com ícone: ícone de 24 px numa área de toque de 48 px, sem fundo (ADR-0016, ADR-0071). */
 export function BotaoIcone({
   icone: Icone,
   rotulo,
   destaque,
-  fantasma,
   className,
   type = 'button',
   ...resto
@@ -30,9 +27,7 @@ export function BotaoIcone({
         'disabled:pointer-events-none disabled:opacity-40',
         destaque
           ? 'bg-ouro text-fundo active:bg-ouro-pressionado'
-          : fantasma
-            ? 'text-texto active:bg-superficie-alta'
-            : 'bg-superficie-alta text-texto active:bg-borda',
+          : 'text-texto active:bg-superficie-alta',
         className,
       )}
       {...resto}

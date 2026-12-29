@@ -210,7 +210,7 @@ function ListaComHistorico({ onEscolher }: { onEscolher: (id: string) => void })
                 onClick={() => onEscolher(e.id)}
                 className="flex min-h-12 w-full items-center px-4 text-left active:bg-superficie-alta"
               >
-                {e.nome}
+                <span className="min-w-0 py-2">{e.nome}</span>
               </button>
             </li>
           ))}

@@ -81,7 +81,7 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
     else if (local.key === 'default') navegar('/historico', { replace: true })
     else navegar(-1)
   }
-  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={sair} />
+  const botaoVoltar = <BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={sair} />
 
   if (dados === undefined) return null
   if (dados === null)
@@ -292,7 +292,7 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
                           <span className="text-sm text-texto-2">{detalhesAerobico(aerobico)}</span>
                         )}
                         {aerobico.notas && (
-                          <span className="text-sm break-words whitespace-pre-line text-texto-2">
+                          <span className="text-sm whitespace-pre-line text-texto-2">
                             {aerobico.notas}
                           </span>
                         )}
@@ -372,7 +372,7 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
           className="flex gap-2 border-l-2 border-borda py-1 pl-4 text-left text-sm text-texto-2 transition-colors active:text-texto lg:hover:text-texto"
         >
           <IconeNota aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />
-          <span className="min-w-0 break-words whitespace-pre-line">{sessao.notas}</span>
+          <span className="min-w-0 whitespace-pre-line">{sessao.notas}</span>
         </button>
       )}
 

@@ -80,7 +80,7 @@ function Formulario({
   return (
     <Pagina
       titulo={id ? 'Editar programa' : 'Novo programa'}
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
     >
       <form onSubmit={salvar} noValidate className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
@@ -129,7 +129,7 @@ function Formulario({
             maxLength={MAX_DESCRICAO_PROGRAMA}
             rows={13}
             placeholder="Objetivo, de onde veio, observações…"
-            className="w-full resize-none rounded-xl bg-superficie px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
+            className="w-full rounded-xl bg-superficie px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
           />
         </div>
 

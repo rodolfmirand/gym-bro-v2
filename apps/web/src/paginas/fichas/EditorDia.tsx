@@ -143,7 +143,7 @@ function Editor({ dados }: { dados: DadosEditor }) {
   return (
     <Pagina
       titulo={dia.nome}
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
       acao={
         <BotaoIcone
           icone={IconeMenu}

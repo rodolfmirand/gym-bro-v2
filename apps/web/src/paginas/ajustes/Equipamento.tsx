@@ -69,7 +69,7 @@ export function Equipamento() {
   return (
     <Pagina
       titulo="Equipamento"
-      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
+      voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" onClick={voltar} />}
     >
       <p className="-mt-2 text-texto-2">
         Usado na calculadora de anilhas e para arredondar as cargas sugeridas.
@@ -143,7 +143,7 @@ export function Equipamento() {
                     icone={IconeRemover}
                     rotulo={`Remover anilha de ${peso} kg`}
                     onClick={() => void salvarAnilhas(anilhas.filter((x) => x.pesoKg !== a.pesoKg))}
-                    className="bg-transparent text-texto-2"
+                    className="text-texto-2"
                   />
                 </li>
               )

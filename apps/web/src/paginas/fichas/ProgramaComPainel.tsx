@@ -20,7 +20,7 @@ export function ProgramaComPainel() {
       {filho && (
         <aside
           aria-label="Painel de edição"
-          className="sticky top-20 max-h-[calc(100dvh-6rem)] w-[28rem] shrink-0 overflow-y-auto border-l border-borda/60 py-1 pl-6"
+          className="sticky top-20 max-h-[calc(100dvh-6rem)] w-[28rem] shrink-0 overflow-y-auto border-l border-borda/60 py-1 pr-4 pl-6"
         >
           <NoPainel value>{filho}</NoPainel>
         </aside>
