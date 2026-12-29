@@ -56,6 +56,15 @@
   - Acrescentar os exercícios e variações comuns de academia, ligados ao principal para a troca no treino.
   - **Pronto quando:** os exercícios que o usuário criou à mão existem na biblioteca, e o que ele criou segue intacto.
 
+- [ ] **S6.11 — Mais variações na biblioteca** · `M` · ADR-0067
+  - Acrescentar as versões guiadas, no smith, na polia, unilaterais e com elástico que faltaram na S6.10.
+  - **Pronto quando:** "remada curvada guiada" e as outras variações de máquina aparecem na busca e em "Trocar por
+    variação".
+
+- [ ] **S6.12 — Repetir semanas do programa** · `M` · ADR-0069
+  - Escolher no programa quais semanas se repetem depois da última: todas, as finais ou só a última.
+  - **Pronto quando:** um programa configurado para repetir a última semana continua nela, sem adicionar semanas.
+
 - [ ] **S6.5 — Semana de uso real** · `G`
   - Usar o app em todos os treinos de uma semana; anotar e corrigir os problemas encontrados.
   - **Pronto quando:** a lista de problemas da semana está resolvida ou movida para o backlog.
