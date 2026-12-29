@@ -21,11 +21,12 @@ export const Programa = z.object({
   nome: z.string().check(z.trim(), z.minLength(1), z.maxLength(80)),
   descricao: z.string().check(z.maxLength(MAX_DESCRICAO_PROGRAMA)),
   ativo: z.boolean(),
-  /**
-   * Início do programa, para saber a semana atual (ADR-0028); preenchido ao ativar. Depois da última semana o
-   * ciclo recomeça na semana 1.
-   */
+  /** Início do programa, para saber a semana atual (ADR-0028); preenchido ao ativar. */
   inicioEm: z.nullable(Instante),
+  /**
+   * Primeira semana que se repete (0 = semana 1): depois da última, o programa volta para ela, sem fim (ADR-0069).
+   */
+  repetirDesde: z.int().check(z.gte(0), z.lte(51)),
   /**
    * Quando o programa foi ativado pela última vez (ADR-0042): os treinos pulados só contam a partir daqui.
    * `null` se nunca foi ativado.
@@ -157,12 +158,20 @@ export function inicioDaSemana(instante: number): Date {
   return data
 }
 
+/** Só o que diz em que semana o programa está. */
+type CicloPrograma = Pick<Programa, 'inicioEm' | 'repetirDesde'>
+
+/** `repetirDesde` dentro das semanas que existem. */
+export function primeiraSemanaRepetida(repetirDesde: number, totalSemanas: number): number {
+  return Math.max(0, Math.min(repetirDesde, totalSemanas - 1))
+}
+
 /**
- * Índice (0 = semana 1) da semana atual do programa (ADR-0028). A semana vira na segunda-feira; depois da última
- * semana o ciclo recomeça. Sem `inicioEm` (programa nunca ativado), é a semana 1.
+ * Índice (0 = semana 1) da semana atual do programa (ADR-0028). A semana vira na segunda-feira; depois da última,
+ * volta para a primeira das que se repetem (ADR-0069). Sem `inicioEm` (programa nunca ativado), é a semana 1.
  */
 export function indiceSemanaAtual(
-  inicioEm: number | null,
+  { inicioEm, repetirDesde }: CicloPrograma,
   totalSemanas: number,
   agora: number = Date.now(),
 ): number {
@@ -172,7 +181,20 @@ export function indiceSemanaAtual(
     (inicioDaSemana(agora).getTime() - inicioDaSemana(inicioEm).getTime()) / DIA_MS,
   )
   const semanas = Math.floor(dias / 7)
-  return ((semanas % totalSemanas) + totalSemanas) % totalSemanas
+  // Antes do início (só com o relógio do aparelho atrasado), conta para trás no ciclo inteiro.
+  if (semanas < 0) return ((semanas % totalSemanas) + totalSemanas) % totalSemanas
+  if (semanas < totalSemanas) return semanas
+  const primeira = primeiraSemanaRepetida(repetirDesde, totalSemanas)
+  return primeira + ((semanas - primeira) % (totalSemanas - primeira))
+}
+
+/** Índice da semana que vem depois da de índice `indice`: a seguinte ou, na última, a primeira que se repete. */
+export function indiceSemanaSeguinte(
+  indice: number,
+  repetirDesde: number,
+  totalSemanas: number,
+): number {
+  return indice + 1 < totalSemanas ? indice + 1 : primeiraSemanaRepetida(repetirDesde, totalSemanas)
 }
 
 /**
