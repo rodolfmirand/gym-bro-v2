@@ -21,6 +21,7 @@ import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import { CardAtivacao } from './CardAtivacao'
 import { ItemDia } from './ItemDia'
+import { RepeticaoSemanas } from './RepeticaoSemanas'
 import { Interruptor } from '../../ui/componentes/Interruptor'
 import { cx } from '../../ui/cx'
 import {
@@ -70,7 +71,7 @@ export function DetalhePrograma() {
 
   const { programa, semanas, diasPorSemana, exerciciosPorDia } = estrutura
   // Sem `?semana`, abre a semana atual do programa ativo (ADR-0035); a de um inativo é a 1.
-  const atualDoAtivo = programa.ativo ? indiceSemanaAtual(programa.inicioEm, semanas.length) : 0
+  const atualDoAtivo = programa.ativo ? indiceSemanaAtual(programa, semanas.length) : 0
   const pedida = Number(parametros.get('semana') ?? String(atualDoAtivo + 1))
   // Com um dia aberto no painel do PC, vale a semana dele.
   const semanaDoDia = diaId
@@ -136,8 +137,9 @@ export function DetalhePrograma() {
         {plural(semanas.length, 'semana', 'semanas')}
         {deloads.length > 0 &&
           ` · deload na ${deloads.length === 1 ? 'semana' : 'semanas'} ${juntar(deloads.map(String))}`}
-        {semanas.length > 1 && ' · depois da última, o ciclo recomeça'}
       </p>
+
+      <RepeticaoSemanas programa={programa} total={semanas.length} onErro={setErro} />
 
       <SeletorSemanas
         semanas={semanas}

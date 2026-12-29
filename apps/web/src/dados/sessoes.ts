@@ -190,6 +190,7 @@ export function registrarPulos(
     const sessoes = vivos(await banco.sessoes.where('programaId').equals(programa.id).toArray())
     const pulos = pulosPendentes({
       inicioEm: programa.inicioEm,
+      repetirDesde: programa.repetirDesde,
       ativadoEm: programa.ativadoEm,
       semanas,
       diasPorSemana,

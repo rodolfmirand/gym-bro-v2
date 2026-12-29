@@ -103,7 +103,7 @@ export function Treinar() {
     )
 
   const { programa, semanas, diasPorSemana, exerciciosPorDia } = estrutura
-  const plano = planoDeHoje(semanas, diasPorSemana, programa.inicioEm)
+  const plano = planoDeHoje(semanas, diasPorSemana, programa)
   const estados = estadoDaSemana(sessoes, Date.now())
   const feitoHoje = plano.hoje ? (estados.get(plano.hoje.id)?.feito ?? null) : null
   // Rodízio: o próximo dia sugerido vai para o topo da lista, com o selo "Próximo" (ADR-0042).

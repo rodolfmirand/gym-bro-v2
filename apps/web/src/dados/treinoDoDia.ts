@@ -3,7 +3,9 @@ import {
   DiaSemana,
   diaSemanaDe,
   indiceSemanaAtual,
+  indiceSemanaSeguinte,
   type DiaTreino,
+  type Programa,
   type SemanaPrograma,
 } from '@gymbro/shared'
 
@@ -39,10 +41,10 @@ export type PlanoDeHoje = {
 export function planoDeHoje(
   semanas: SemanaPrograma[],
   diasPorSemana: Map<string, DiaTreino[]>,
-  inicioEm: number | null,
+  programa: Pick<Programa, 'inicioEm' | 'repetirDesde'>,
   agora: number = Date.now(),
 ): PlanoDeHoje {
-  const indiceSemana = indiceSemanaAtual(inicioEm, semanas.length, agora)
+  const indiceSemana = indiceSemanaAtual(programa, semanas.length, agora)
   const semana = semanas[indiceSemana]
   const dias = semana ? (diasPorSemana.get(semana.id) ?? []) : []
   const comDia = dias.filter((d) => d.diaSemana !== null)
@@ -51,7 +53,14 @@ export function planoDeHoje(
 
   const diaDeHoje = diaSemanaDe(new Date(agora))
   const hoje = comDia.find((d) => d.diaSemana === diaDeHoje) ?? null
-  const proximo = proximoDepoisDeHoje(semanas, diasPorSemana, indiceSemana, comDia, diaDeHoje)
+  const proximo = proximoDepoisDeHoje(
+    semanas,
+    diasPorSemana,
+    indiceSemana,
+    programa.repetirDesde,
+    comDia,
+    diaDeHoje,
+  )
   return { indiceSemana, semana, dias, hoje, proximo, rodizio: false }
 }
 
@@ -60,6 +69,7 @@ function proximoDepoisDeHoje(
   semanas: SemanaPrograma[],
   diasPorSemana: Map<string, DiaTreino[]>,
   indiceSemana: number,
+  repetirDesde: number,
   comDia: DiaTreino[],
   diaDeHoje: DiaSemana,
 ): ProximoTreino | null {
@@ -69,7 +79,7 @@ function proximoDepoisDeHoje(
   if (aindaEstaSemana) return { dia: aindaEstaSemana, indiceSemana, semanaQueVem: false }
 
   // Acabaram os treinos desta semana: o próximo é o primeiro com dia fixo da semana seguinte do programa.
-  const indiceSeguinte = (indiceSemana + 1) % semanas.length
+  const indiceSeguinte = indiceSemanaSeguinte(indiceSemana, repetirDesde, semanas.length)
   const seguinte = semanas[indiceSeguinte]
   const primeiro = seguinte
     ? (diasPorSemana.get(seguinte.id) ?? []).find((d) => d.diaSemana !== null)

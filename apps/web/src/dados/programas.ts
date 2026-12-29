@@ -1,7 +1,9 @@
 // Programas de treino (S2.1, ADR-0028): programa → semanas → dias → exercícios prescritos.
 import {
   DiaSemana,
+  indiceSemanaAtual,
   inicioParaSemana,
+  primeiraSemanaRepetida,
   programaAtivoVencedor,
   type DiaTreino,
   type Exercicio,
@@ -146,6 +148,20 @@ export function ativarPrograma(id: string, indiceSemana: number): Promise<void> 
   })
 }
 
+/**
+ * Muda a partir de que semana (0 = semana 1) o programa se repete (ADR-0069). No programa ativo, a semana atual
+ * continua a mesma: o início é refeito a partir dela.
+ */
+export function definirRepeticao(id: string, repetirDesde: number): Promise<void> {
+  return emTransacao(async () => {
+    const programa = await repositorio.obter('programas', id)
+    if (!programa || programa.repetirDesde === repetirDesde) return
+    const atual = indiceSemanaAtual(programa, (await semanasDe(id)).length)
+    await repositorio.editar('programas', id, { repetirDesde })
+    if (programa.ativo) await ativarPrograma(id, atual)
+  })
+}
+
 /** Desativa o programa; o `inicioEm` fica, mas a semana é perguntada de novo ao ativar (ADR-0035). */
 export async function desativarPrograma(id: string): Promise<void> {
   await repositorio.editar('programas', id, { ativo: false })
@@ -159,6 +175,7 @@ export function criarPrograma(dados: { nome: string; descricao: string }): Promi
       descricao: dados.descricao.trim(),
       ativo: false,
       inicioEm: null,
+      repetirDesde: 0,
       ativadoEm: null,
       modeloOrigem: null,
     })
@@ -261,6 +278,17 @@ export function removerSemana(semanaId: string): Promise<void> {
     if (semanas.length <= 1) throw new Error('O programa precisa de pelo menos uma semana.')
     await excluirDiasDa(semanaId)
     await repositorio.excluir('semanasPrograma', semanaId)
+    // A repetição continua começando na mesma semana ou, se foi ela que saiu, na que ficou no lugar (ADR-0069).
+    const programa = await repositorio.obter('programas', semana.programaId)
+    if (programa) {
+      const { repetirDesde } = programa
+      const nova = primeiraSemanaRepetida(
+        semana.ordem < repetirDesde ? repetirDesde - 1 : repetirDesde,
+        semanas.length - 1,
+      )
+      if (nova !== repetirDesde)
+        await repositorio.editar('programas', programa.id, { repetirDesde: nova })
+    }
     let ordem = 0
     for (const s of semanas) {
       if (s.id === semanaId) continue
@@ -626,6 +654,7 @@ export async function criarProgramaDoModelo(modelo: Modelo): Promise<Programa> {
       descricao: modelo.descricao,
       ativo: false,
       inicioEm: null,
+      repetirDesde: 0,
       ativadoEm: null,
       modeloOrigem: `modelo:${modelo.slug}`,
     })

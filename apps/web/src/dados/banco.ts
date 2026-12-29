@@ -145,6 +145,17 @@ export class BancoGymBro extends Dexie {
             if (e.aerobico === undefined) e.aerobico = null
           }),
       )
+    // Semanas que se repetem (ADR-0069). Não muda índices; os programas que existem continuam repetindo todas.
+    this.version(10)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('programas')
+          .toCollection()
+          .modify((p: { repetirDesde?: number }) => {
+            if (p.repetirDesde === undefined) p.repetirDesde = 0
+          }),
+      )
   }
 }
 

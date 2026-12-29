@@ -1,4 +1,9 @@
-import { indiceSemanaAtual, type Programa, type SemanaPrograma } from '@gymbro/shared'
+import {
+  indiceSemanaAtual,
+  indiceSemanaSeguinte,
+  type Programa,
+  type SemanaPrograma,
+} from '@gymbro/shared'
 import { useState } from 'react'
 import { ativarPrograma, desativarPrograma } from '../../dados/programas'
 import { Botao } from '../../ui/componentes/Botao'
@@ -19,7 +24,7 @@ type Props = {
  */
 export function CardAtivacao({ programa, semanas, onErro }: Props) {
   const [folhaAberta, setFolhaAberta] = useState(false)
-  const atual = indiceSemanaAtual(programa.inicioEm, semanas.length)
+  const atual = indiceSemanaAtual(programa, semanas.length)
   const semanaAtual = semanas[atual]
 
   async function executar(acao: () => Promise<void>) {
@@ -76,6 +81,7 @@ export function CardAtivacao({ programa, semanas, onErro }: Props) {
       {folhaAberta && (
         <FolhaSemana
           semanas={semanas}
+          repetirDesde={programa.repetirDesde}
           inicial={programa.ativo ? atual : 0}
           confirmar={programa.ativo ? 'Salvar' : 'Ativar'}
           onFechar={() => setFolhaAberta(false)}
@@ -91,19 +97,21 @@ export function CardAtivacao({ programa, semanas, onErro }: Props) {
 
 function FolhaSemana({
   semanas,
+  repetirDesde,
   inicial,
   confirmar,
   onFechar,
   onEscolher,
 }: {
   semanas: SemanaPrograma[]
+  repetirDesde: number
   inicial: number
   confirmar: string
   onFechar: () => void
   onEscolher: (indice: number) => void
 }) {
   const [escolhida, setEscolhida] = useState(inicial)
-  const proxima = (escolhida + 1) % semanas.length
+  const proxima = indiceSemanaSeguinte(escolhida, repetirDesde, semanas.length)
 
   return (
     <FolhaInferior aberta onFechar={onFechar} titulo="Em que semana você está?">

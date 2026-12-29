@@ -86,6 +86,7 @@ export type Pulo = { id: string; dia: DiaTreino; data: Date; deload: boolean }
  */
 export function pulosPendentes({
   inicioEm,
+  repetirDesde,
   ativadoEm,
   semanas,
   diasPorSemana,
@@ -93,6 +94,7 @@ export function pulosPendentes({
   agora,
 }: {
   inicioEm: number | null
+  repetirDesde: number
   ativadoEm: number | null
   semanas: SemanaPrograma[]
   /** Dias de cada semana, já ordenados. */
@@ -114,7 +116,7 @@ export function pulosPendentes({
     d.setDate(d.getDate() + 1)
   ) {
     const instante = d.getTime()
-    const semana = semanas[indiceSemanaAtual(inicioEm, semanas.length, instante)]
+    const semana = semanas[indiceSemanaAtual({ inicioEm, repetirDesde }, semanas.length, instante)]
     if (!semana) continue
     // Dois dias no mesmo dia da semana: vale o primeiro, como no treino de hoje (ADR-0035).
     const diaSemana = diaSemanaDe(d)
