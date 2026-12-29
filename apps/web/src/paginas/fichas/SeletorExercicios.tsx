@@ -13,7 +13,6 @@ import { IconeEquipamento } from '../../ui/IconeEquipamento'
 import { IconeModalidade } from '../../ui/IconeModalidade'
 import {
   IconeBusca,
-  IconeCorrida,
   IconeExercicios,
   IconeFichas,
   IconeLimpar,
@@ -22,13 +21,13 @@ import {
   IconeSelecionado,
   IconeVoltar,
 } from '../../ui/icones'
-import { filtrarExercicios, gruposDo, type GrupoBiblioteca } from '../exercicios/busca'
+import { AbasTipo } from '../exercicios/AbasTipo'
+import { filtrarExercicios, separarPorTipo, type TipoExercicio } from '../exercicios/busca'
 import { descricaoExercicio, useExercicios } from '../exercicios/dados'
 import { caminhoDia } from './caminhos'
 
 const grupos = Object.keys(rotuloGrupoMuscular) as GrupoMuscular[]
-const ehGrupo = (g: string | null): g is GrupoBiblioteca =>
-  g !== null && (g === 'aerobico' || g in rotuloGrupoMuscular)
+const ehGrupo = (g: string | null): g is GrupoMuscular => g !== null && g in rotuloGrupoMuscular
 
 /**
  * Escolher exercícios da biblioteca para um dia (S2.2, ADR-0029): busca e grade de grupos como na biblioteca
@@ -95,6 +94,7 @@ export function SeletorBase({
     [todos, semAerobicos],
   )
   const [texto, setTexto] = useState('')
+  const [tipo, setTipo] = useState<TipoExercicio>('musculacao')
   const [marcados, setMarcados] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -102,26 +102,26 @@ export function SeletorBase({
   const parametroGrupo = parametros.get('grupo')
   const grupo = ehGrupo(parametroGrupo) ? parametroGrupo : null
   const buscando = texto.trim() !== ''
+  // Músculo aberto na tela: a busca e a aba Aeróbico passam na frente dele.
+  const aberto = buscando || tipo === 'aerobico' ? null : grupo
 
   const resultado = useMemo(
     () =>
-      exercicios && (buscando || grupo)
-        ? filtrarExercicios(exercicios, {
-            texto,
-            grupo: buscando ? null : grupo,
-            equipamento: null,
-          })
-        : [],
-    [exercicios, texto, grupo, buscando],
+      separarPorTipo(
+        exercicios
+          ? filtrarExercicios(exercicios, { texto, grupo: aberto, equipamento: null })
+          : [],
+      ),
+    [exercicios, texto, aberto],
   )
 
   const contagem = useMemo(() => {
-    const porGrupo = new Map<GrupoBiblioteca, number>()
+    const porGrupo = new Map<GrupoMuscular, number>()
     const visiveis = exercicios
       ? filtrarExercicios(exercicios, { texto: '', grupo: null, equipamento: null })
       : []
     for (const e of visiveis)
-      for (const m of gruposDo(e)) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
+      for (const m of e.musculosPrimarios) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
     return porGrupo
   }, [exercicios])
 
@@ -157,13 +157,7 @@ export function SeletorBase({
 
   return (
     <Pagina
-      titulo={
-        grupo && !buscando
-          ? grupo === 'aerobico'
-            ? 'Aeróbico'
-            : rotuloGrupoMuscular[grupo]
-          : 'Adicionar exercícios'
-      }
+      titulo={aberto ? rotuloGrupoMuscular[aberto] : 'Adicionar exercícios'}
       voltar={<BotaoIcone icone={IconeVoltar} rotulo="Voltar" fantasma onClick={voltar} />}
     >
       <p className="-mt-2 text-sm text-texto-2">{subtitulo}</p>
@@ -199,8 +193,10 @@ export function SeletorBase({
         )}
       </div>
 
-      {!buscando && !grupo ? (
-        <ul aria-label="Grupos" className="grid grid-cols-3 gap-2">
+      {!semAerobicos && !aberto && <AbasTipo tipo={tipo} onMudar={setTipo} />}
+
+      {!buscando && !aberto && tipo === 'musculacao' ? (
+        <ul aria-label="Grupos musculares" className="grid grid-cols-3 gap-2">
           {grupos.map((g) => (
             <li key={g}>
               <button
@@ -214,33 +210,16 @@ export function SeletorBase({
               </button>
             </li>
           ))}
-          {!semAerobicos && (
-            <li>
-              <button
-                type="button"
-                onClick={() => setParametros({ grupo: 'aerobico' })}
-                className="flex h-full w-full flex-col items-center gap-1 rounded-2xl bg-superficie px-2 pt-3 pb-2.5 text-center transition-colors active:bg-superficie-alta lg:hover:bg-superficie-alta/60"
-              >
-                <span className="flex size-16 items-center justify-center text-ouro">
-                  <IconeCorrida aria-hidden width={44} height={44} />
-                </span>
-                <span className="text-sm leading-tight font-medium">Aeróbico</span>
-                <span className="numeros text-xs text-texto-2">
-                  {contagem.get('aerobico') ?? 0}
-                </span>
-              </button>
-            </li>
-          )}
         </ul>
-      ) : resultado.length === 0 ? (
+      ) : resultado[tipo].length === 0 ? (
         <EstadoVazio
           icone={IconeExercicios}
           titulo="Nenhum exercício encontrado"
-          texto="Tente outro nome ou escolha um grupo."
+          texto={semAerobicos ? 'Tente outro nome.' : 'Tente outro nome ou veja a outra aba.'}
         />
       ) : (
         <ul aria-label="Exercícios" className={classeLista}>
-          {resultado.map((e) => (
+          {resultado[tipo].map((e) => (
             <OpcaoExercicio
               key={e.id}
               exercicio={e}

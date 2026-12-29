@@ -9,50 +9,53 @@ import {
   IconeArquivar,
   IconeAvancar,
   IconeBusca,
-  IconeCorrida,
   IconeExercicios,
   IconeLimpar,
   IconeMais,
   IconeVoltar,
 } from '../../ui/icones'
-import { filtrarExercicios, gruposDo, type GrupoBiblioteca } from './busca'
+import { AbasTipo } from './AbasTipo'
+import { filtrarExercicios, separarPorTipo, type TipoExercicio } from './busca'
 import { caminhoGrupo, useExercicios } from './dados'
 import { ListaDeExercicios } from './ItemExercicio'
 
 const grupos = Object.keys(rotuloGrupoMuscular) as GrupoMuscular[]
 
 /**
- * Biblioteca de exercícios (S1.4, ADR-0025): grade de grupos musculares com ícone; a busca por nome procura em
- * todos os grupos.
+ * Biblioteca de exercícios (S1.4, ADR-0025): abas de musculação, com a grade de grupos musculares, e de aeróbico,
+ * com a lista (ADR-0068). A busca por nome procura em todos os grupos da aba.
  */
 export function ListaExercicios() {
   const navegar = useNavigate()
   const [parametros, setParametros] = useSearchParams()
   const texto = parametros.get('q') ?? ''
+  const tipo: TipoExercicio = parametros.get('aba') === 'aerobico' ? 'aerobico' : 'musculacao'
   const exercicios = useExercicios()
 
   const contagem = useMemo(() => {
     const visiveis = exercicios
       ? filtrarExercicios(exercicios, { texto: '', grupo: null, equipamento: null })
       : []
-    const porGrupo = new Map<GrupoBiblioteca, number>()
+    const porGrupo = new Map<GrupoMuscular, number>()
     for (const e of visiveis)
-      for (const m of gruposDo(e)) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
+      for (const m of e.musculosPrimarios) porGrupo.set(m, (porGrupo.get(m) ?? 0) + 1)
     return porGrupo
   }, [exercicios])
 
   const resultado = useMemo(
     () =>
-      exercicios && texto.trim()
-        ? filtrarExercicios(exercicios, { texto, grupo: null, equipamento: null })
-        : [],
+      separarPorTipo(
+        exercicios ? filtrarExercicios(exercicios, { texto, grupo: null, equipamento: null }) : [],
+      ),
     [exercicios, texto],
   )
 
   const arquivados = exercicios?.filter((e) => e.deletedAt === null && e.arquivado).length ?? 0
 
-  // A busca fica no endereço: voltar do detalhe mantém o que foi digitado.
-  const buscar = (valor: string) => setParametros(valor ? { q: valor } : {}, { replace: true })
+  // A busca e a aba ficam no endereço: voltar do detalhe mantém as duas.
+  const mudar = (q: string, aba: TipoExercicio) =>
+    setParametros({ ...(q && { q }), ...(aba === 'aerobico' && { aba }) }, { replace: true })
+  const buscar = (valor: string) => mudar(valor, tipo)
 
   return (
     <Pagina
@@ -68,9 +71,11 @@ export function ListaExercicios() {
       acao={
         <BotaoIcone
           icone={IconeMais}
-          rotulo="Novo exercício"
+          rotulo={tipo === 'aerobico' ? 'Novo aeróbico' : 'Novo exercício'}
           destaque
-          onClick={() => navegar('/exercicios/novo')}
+          onClick={() =>
+            navegar(tipo === 'aerobico' ? '/exercicios/novo?grupo=aerobico' : '/exercicios/novo')
+          }
         />
       }
     >
@@ -106,18 +111,20 @@ export function ListaExercicios() {
         )}
       </div>
 
-      {exercicios === undefined ? null : texto.trim() ? (
-        resultado.length === 0 ? (
+      {exercicios && <AbasTipo tipo={tipo} onMudar={(novo) => mudar(texto, novo)} />}
+
+      {exercicios === undefined ? null : texto.trim() || tipo === 'aerobico' ? (
+        resultado[tipo].length === 0 ? (
           <EstadoVazio
             icone={IconeExercicios}
             titulo="Nenhum exercício encontrado"
-            texto="Tente outro nome ou escolha um grupo."
+            texto="Tente outro nome ou veja a outra aba."
           />
         ) : (
-          <ListaDeExercicios exercicios={resultado} todos={exercicios} />
+          <ListaDeExercicios exercicios={resultado[tipo]} todos={exercicios} />
         )
       ) : (
-        <ul aria-label="Grupos" className="grid grid-cols-3 gap-2">
+        <ul aria-label="Grupos musculares" className="grid grid-cols-3 gap-2">
           {grupos.map((g) => (
             <li key={g}>
               <Link
@@ -130,18 +137,6 @@ export function ListaExercicios() {
               </Link>
             </li>
           ))}
-          <li>
-            <Link
-              to={caminhoGrupo('aerobico')}
-              className="flex h-full flex-col items-center gap-1 rounded-2xl bg-superficie px-2 pt-3 pb-2.5 text-center transition-colors active:bg-superficie-alta lg:hover:bg-superficie-alta/60"
-            >
-              <span className="flex size-16 items-center justify-center text-ouro">
-                <IconeCorrida aria-hidden width={44} height={44} />
-              </span>
-              <span className="text-sm leading-tight font-medium">Aeróbico</span>
-              <span className="numeros text-xs text-texto-2">{contagem.get('aerobico') ?? 0}</span>
-            </Link>
-          </li>
         </ul>
       )}
 

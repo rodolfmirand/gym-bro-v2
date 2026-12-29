@@ -4,18 +4,22 @@ import { normalizar } from '../../dados/texto'
 
 export { normalizar }
 
-/** Grupo da biblioteca: um músculo ou os aeróbicos (ADR-0068). */
-export type GrupoBiblioteca = GrupoMuscular | 'aerobico'
+/** As duas abas da biblioteca (ADR-0068). */
+export type TipoExercicio = 'musculacao' | 'aerobico'
 
 export type Filtros = {
   texto: string
-  grupo: GrupoBiblioteca | null
+  grupo: GrupoMuscular | null
   equipamento: Equipamento | null
 }
 
-/** Grupos em que o exercício aparece. */
-export const gruposDo = (e: Exercicio): GrupoBiblioteca[] =>
-  e.aerobico ? ['aerobico'] : e.musculosPrimarios
+/** Separa os exercícios pelas abas, mantendo a ordem. */
+export function separarPorTipo(exercicios: Exercicio[]): Record<TipoExercicio, Exercicio[]> {
+  return {
+    musculacao: exercicios.filter((e) => !e.aerobico),
+    aerobico: exercicios.filter((e) => e.aerobico),
+  }
+}
 
 /** Exercícios visíveis (não excluídos nem arquivados) que batem com os filtros, em ordem alfabética. */
 export function filtrarExercicios(exercicios: Exercicio[], filtros: Filtros): Exercicio[] {
@@ -26,7 +30,7 @@ export function filtrarExercicios(exercicios: Exercicio[], filtros: Filtros): Ex
       (e) =>
         e.deletedAt === null &&
         !e.arquivado &&
-        (!filtros.grupo || gruposDo(e).includes(filtros.grupo)) &&
+        (!filtros.grupo || e.musculosPrimarios.includes(filtros.grupo)) &&
         (!filtros.equipamento || e.equipamento === filtros.equipamento) &&
         palavras.every((p) => normalizar(e.nome).includes(p)),
     )

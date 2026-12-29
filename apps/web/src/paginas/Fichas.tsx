@@ -7,7 +7,7 @@ import { BotaoIcone } from '../ui/componentes/BotaoIcone'
 import { EstadoVazio } from '../ui/componentes/EstadoVazio'
 import { classeLinha, classeLista, Selo, Seta, TituloSecao } from '../ui/componentes/Lista'
 import { IconeFichas, IconeMais } from '../ui/icones'
-import { filtrarExercicios } from './exercicios/busca'
+import { filtrarExercicios, separarPorTipo } from './exercicios/busca'
 import { useExercicios } from './exercicios/dados'
 import { caminhoPrograma, plural } from './fichas/caminhos'
 
@@ -16,8 +16,8 @@ export function Fichas() {
   const navegar = useNavigate()
   const exercicios = useExercicios()
   const programas = useProgramas()
-  const total = exercicios
-    ? filtrarExercicios(exercicios, { texto: '', grupo: null, equipamento: null }).length
+  const biblioteca = exercicios
+    ? separarPorTipo(filtrarExercicios(exercicios, { texto: '', grupo: null, equipamento: null }))
     : null
 
   return (
@@ -40,7 +40,9 @@ export function Fichas() {
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">Exercícios</span>
             <span className="block text-sm text-texto-2">
-              {total === null ? 'Biblioteca de exercícios' : `${total} na biblioteca`}
+              {biblioteca === null
+                ? 'Biblioteca de exercícios'
+                : `${biblioteca.musculacao.length} de musculação · ${biblioteca.aerobico.length} de aeróbico`}
             </span>
           </span>
           <Seta />
