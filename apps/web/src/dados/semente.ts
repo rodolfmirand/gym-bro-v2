@@ -5,7 +5,7 @@ import { biblioteca, type ItemBiblioteca } from './biblioteca'
 import { normalizar } from './texto'
 
 /** Suba este número ao mudar a lista em `biblioteca.ts`, para os aparelhos aplicarem a mudança. */
-export const VERSAO_BIBLIOTECA = 3
+export const VERSAO_BIBLIOTECA = 4
 
 const CHAVE_VERSAO = 'versaoBiblioteca'
 
