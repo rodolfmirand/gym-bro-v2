@@ -75,3 +75,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0068](0068-exercicios-aerobicos.md)                       | Exercícios aeróbicos                                                   | Aceita                                                                  |
 | [0069](0069-repeticao-de-semanas.md)                       | Escolher as semanas que se repetem no programa                         | Aceita                                                                  |
 | [0070](0070-aerobico-na-ficha.md)                          | Aeróbico na ficha, com meta                                            | Aceita                                                                  |
+| [0071](0071-botoes-de-icone-sem-fundo.md)                  | Botões só de ícone sem fundo                                           | Aceita                                                                  |
