@@ -32,7 +32,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0025](0025-biblioteca-dentro-da-aba-fichas.md)            | Biblioteca de exercícios dentro da aba Fichas                          | Aceita                                                                  |
 | [0026](0026-icones-de-musculo-e-equipamento.md)            | Ícones de grupo muscular e de equipamento                              | Aceita (alterada por ADR-0033 e ADR-0056)                               |
 | [0027](0027-exercicios-personalizados.md)                  | Exercícios e variações personalizados                                  | Aceita                                                                  |
-| [0028](0028-semanas-e-dias-da-semana.md)                   | Semanas do programa e dias da semana                                   | Aceita                                                                  |
+| [0028](0028-semanas-e-dias-da-semana.md)                   | Semanas do programa e dias da semana                                   | Aceita (alterada por ADR-0069)                                          |
 | [0029](0029-editor-de-ficha.md)                            | Editor de ficha                                                        | Aceita (alterada por ADR-0030)                                          |
 | [0030](0030-prescricao-por-exercicio.md)                   | Prescrição por exercício                                               | Aceita                                                                  |
 | [0031](0031-regra-de-progressao.md)                        | Regra de progressão por exercício                                      | Aceita                                                                  |
@@ -73,3 +73,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0066](0066-arquivo-ausente-responde-404.md)               | Arquivo ausente em `/assets` responde 404                              | Aceita                                                                  |
 | [0067](0067-biblioteca-ampliada.md)                        | Biblioteca de exercícios ampliada                                      | Aceita                                                                  |
 | [0068](0068-exercicios-aerobicos.md)                       | Exercícios aeróbicos                                                   | Aceita                                                                  |
+| [0069](0069-repeticao-de-semanas.md)                       | Escolher as semanas que se repetem no programa                         | Aceita                                                                  |

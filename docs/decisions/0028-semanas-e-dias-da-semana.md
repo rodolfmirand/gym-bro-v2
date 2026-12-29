@@ -1,6 +1,6 @@
 # ADR-0028: Semanas do programa e dias da semana
 
-- **Status:** Aceita
+- **Status:** Aceita (alterada por ADR-0069)
 - **Data:** 2026-12-02
 - **Decisores:** Claude (proposta, tarefa S2.1); aprovado pelo usuário
 - **Relacionadas:** ADR-0007, ADR-0009, ADR-0023, ADR-0024
