@@ -13,10 +13,13 @@ import { camposRegistro, Id, Instante, Kg } from './registro'
  * Programa de treino (o que a aba Fichas lista). Só um fica ativo por vez (ADR-0023).
  * Estrutura: programa → semanas → dias → exercícios prescritos (ADR-0028).
  */
+/** Cabe um programa explicado por inteiro, colado de outro lugar. */
+export const MAX_DESCRICAO_PROGRAMA = 5000
+
 export const Programa = z.object({
   ...camposRegistro,
   nome: z.string().check(z.trim(), z.minLength(1), z.maxLength(80)),
-  descricao: z.string().check(z.maxLength(500)),
+  descricao: z.string().check(z.maxLength(MAX_DESCRICAO_PROGRAMA)),
   ativo: z.boolean(),
   /**
    * Início do programa, para saber a semana atual (ADR-0028); preenchido ao ativar. Depois da última semana o
