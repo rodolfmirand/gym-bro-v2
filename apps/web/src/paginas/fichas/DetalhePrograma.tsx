@@ -354,11 +354,17 @@ function SeletorSemanas({
   // Muda quando semanas entram, saem ou viram deload (o chip fica mais largo).
   const formato = semanas.map((s) => (s.deload ? 'd' : 's')).join('')
 
-  // Mantém a semana aberta à vista quando a lista rola (ex.: depois de adicionar a 8ª semana).
+  // Mantém a semana aberta à vista quando a lista rola (ex.: depois de adicionar a 8ª semana). Rola só a lista, de
+  // lado: o scrollIntoView também desceria a página.
   useEffect(() => {
-    lista.current
-      ?.querySelector('[aria-current="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    const chip = lista.current?.querySelector('[aria-current="true"]')
+    if (!lista.current || !chip) return
+    const area = lista.current.getBoundingClientRect()
+    const c = chip.getBoundingClientRect()
+    const MARGEM = 16
+    if (c.left < area.left + MARGEM) lista.current.scrollLeft += c.left - area.left - MARGEM
+    else if (c.right > area.right - MARGEM)
+      lista.current.scrollLeft += c.right - area.right + MARGEM
   }, [atual, formato])
 
   return (

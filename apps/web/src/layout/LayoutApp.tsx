@@ -9,6 +9,7 @@ import { BarraDescanso } from './BarraDescanso'
 import { EspacoVoltar } from './espacoVoltar'
 import { NavInferior } from './NavInferior'
 import { NavLateral } from './NavLateral'
+import { useRolagemNoTopo } from './useRolagemNoTopo'
 
 /** A retomada da sessão só acontece uma vez, na abertura do app (o StrictMode roda o efeito duas vezes). */
 let aberturaVerificada = false
@@ -19,6 +20,7 @@ export function LayoutApp() {
   const [espacoVoltar, setEspacoVoltar] = useState<HTMLDivElement | null>(null)
   const navegar = useNavigate()
   const { pathname } = useLocation()
+  useRolagemNoTopo()
   // Tela acesa durante o treino (ADR-0008, ADR-0040).
   useTelaAcesa(Boolean(useSessaoEmAndamento()))
 

@@ -1,4 +1,5 @@
-import { useOutlet } from 'react-router'
+import { useLayoutEffect, useRef } from 'react'
+import { useLocation, useOutlet } from 'react-router'
 import { NoPainel } from '../../layout/espacoVoltar'
 import { useTelaLarga } from '../../ui/useTelaLarga'
 import { DetalhePrograma } from './DetalhePrograma'
@@ -10,6 +11,13 @@ import { DetalhePrograma } from './DetalhePrograma'
 export function ProgramaComPainel() {
   const largo = useTelaLarga()
   const filho = useOutlet()
+  const { key } = useLocation()
+  const painel = useRef<HTMLElement>(null)
+
+  // O painel rola por dentro: cada dia, busca ou exercício começa no topo.
+  useLayoutEffect(() => {
+    painel.current?.scrollTo(0, 0)
+  }, [key])
 
   if (!largo) return filho ?? <DetalhePrograma />
   return (
@@ -19,6 +27,7 @@ export function ProgramaComPainel() {
       </div>
       {filho && (
         <aside
+          ref={painel}
           aria-label="Painel de edição"
           className="sticky top-20 max-h-[calc(100dvh-6rem)] w-[28rem] shrink-0 overflow-y-auto border-l border-borda/60 py-1 pr-4 pl-6"
         >
