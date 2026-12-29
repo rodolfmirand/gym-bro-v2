@@ -1,6 +1,7 @@
 import { arrayMove } from '@dnd-kit/sortable'
 import {
   ModoCarga,
+  rotuloModalidade,
   rotuloModoCarga,
   rotuloTipoSerie,
   TipoSerie,
@@ -18,6 +19,7 @@ import {
   useEditorDia,
   type EditorDia,
 } from '../../dados/programas'
+import { textoMeta } from '../../dados/aerobico'
 import { Pagina } from '../../layout/Pagina'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
@@ -48,6 +50,7 @@ import {
 import { caminhoExercicio, explicacaoModo } from '../exercicios/dados'
 import { caminhoDia } from './caminhos'
 import { ItemMenu } from './ItemMenu'
+import { CardMeta } from './CardMeta'
 import { CardProgressao } from './CardProgressao'
 import {
   formatarDescanso,
@@ -65,7 +68,7 @@ const atalhosDescanso = [60, 90, 120, 180, 240, 300]
 const valoresRpe = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
 
 /**
- * Prescrição de um exercício do dia (S2.3, ADR-0030): séries, progressão (S2.4, ADR-0031), descanso, modo de
+ * Prescrição de um exercício do dia (S2.3, ADR-0030): no aeróbico, a meta (ADR-0070); nos outros, séries, progressão (S2.4, ADR-0031), descanso, modo de
  * carga e notas; salva na hora.
  */
 export function PrescricaoExercicio() {
@@ -101,6 +104,8 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
   const atual = exercicios[indice]
   if (!atual) return null
   const { prescrito, exercicio } = atual
+  const { metaAerobica } = prescrito
+  const modalidade = exercicio?.aerobico ?? 'outro'
   const proximo = exercicios[indice + 1]
   const ids = exercicios.map((e) => e.prescrito.id)
   const caminhoDoDia = caminhoDia(programa.id, dia.id)
@@ -145,18 +150,26 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
         className="rounded-2xl border border-ouro/30 bg-ouro/10 p-4"
       >
         <p className="text-lg leading-snug font-semibold">
-          {resumoSeries(prescrito.series, prescrito.modoCarga)}
+          {metaAerobica
+            ? (textoMeta(modalidade, metaAerobica) ?? 'Sem meta')
+            : resumoSeries(prescrito.series, prescrito.modoCarga)}
         </p>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-texto-2">
-          <IconeTimer aria-hidden width={16} height={16} />
-          Descanso {formatarDescanso(prescrito.descansoSegundos)}
-          {prescrito.modoCarga !== 'total' &&
-            ` · carga ${rotuloModoCarga[prescrito.modoCarga].toLowerCase()}`}
-        </p>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-texto-2">
-          <IconeProgresso aria-hidden width={16} height={16} />
-          {textoProgressao(prescrito, exercicio?.equipamento ?? 'outro')}
-        </p>
+        {metaAerobica ? (
+          <p className="mt-1 text-sm text-texto-2">Aeróbico · {rotuloModalidade[modalidade]}</p>
+        ) : (
+          <>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-texto-2">
+              <IconeTimer aria-hidden width={16} height={16} />
+              Descanso {formatarDescanso(prescrito.descansoSegundos)}
+              {prescrito.modoCarga !== 'total' &&
+                ` · carga ${rotuloModoCarga[prescrito.modoCarga].toLowerCase()}`}
+            </p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-texto-2">
+              <IconeProgresso aria-hidden width={16} height={16} />
+              {textoProgressao(prescrito, exercicio?.equipamento ?? 'outro')}
+            </p>
+          </>
+        )}
       </section>
 
       {erro && (
@@ -165,108 +178,124 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
         </p>
       )}
 
-      <Card titulo="Séries">
-        <ol className="-mx-4 divide-y divide-borda border-y border-borda">
-          {prescrito.series.map((s, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => setFolha({ tipo: 'serie', indice: i })}
-                className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-superficie-alta"
-              >
-                <span className="numeros w-6 shrink-0 text-center font-semibold text-texto-2">
-                  {i + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span
-                    className={cx(
-                      'block text-xs font-semibold tracking-wide uppercase',
-                      s.tipo === 'trabalho' ? 'text-texto-2' : 'text-ouro',
-                    )}
-                  >
-                    {rotuloTipoSerie[s.tipo]}
-                  </span>
-                  <span className="numeros block font-medium">
-                    {textoReps(s)} {textoReps(s) === '1' ? 'rep' : 'reps'}
-                    {textoAlvo(s, prescrito.modoCarga)}
-                  </span>
-                </span>
-                <IconeAvancar
-                  aria-hidden
-                  width={20}
-                  height={20}
-                  className="shrink-0 text-texto-2"
-                />
-              </button>
-            </li>
-          ))}
-        </ol>
-        <Botao
-          variante="secundario"
-          icone={IconeMais}
-          larguraTotal
-          className="mt-4"
-          disabled={prescrito.series.length >= MAX_SERIES}
-          onClick={() => {
-            const ultima = prescrito.series.at(-1)
-            if (ultima) salvarSeries([...prescrito.series, { ...ultima }])
-          }}
-        >
-          Série
-        </Botao>
-      </Card>
-
-      <CardProgressao
-        prescrito={prescrito}
-        equipamento={exercicio?.equipamento ?? 'outro'}
-        onMudar={salvar}
-      />
-
-      <Card titulo="Descanso entre séries">
-        <div className="mb-3 flex flex-wrap gap-2">
-          {atalhosDescanso.map((seg) => (
-            <Chip
-              key={seg}
-              ativo={prescrito.descansoSegundos === seg}
-              onClick={() => salvar({ descansoSegundos: seg })}
-            >
-              {formatarDescanso(seg)}
-            </Chip>
-          ))}
-        </div>
-        <Stepper
-          rotulo="Descanso"
-          valor={prescrito.descansoSegundos}
-          onChange={(v) => salvar({ descansoSegundos: v })}
-          passo={15}
-          min={0}
-          max={1800}
-          formatar={formatarDescanso}
+      {metaAerobica ? (
+        <CardMeta
+          key={`meta-${prescrito.id}`}
+          modalidade={modalidade}
+          inicial={metaAerobica}
+          onSalvar={(meta) => salvar({ metaAerobica: meta })}
         />
-      </Card>
-
-      <Card titulo="Modo de carga">
-        <div role="radiogroup" aria-label="Modo de carga" className="grid grid-cols-3 gap-2">
-          {modos.map((m) => (
-            <Chip
-              key={m}
-              role="radio"
-              aria-pressed={undefined}
-              aria-checked={prescrito.modoCarga === m}
-              ativo={prescrito.modoCarga === m}
-              onClick={() => salvar({ modoCarga: m })}
-              className="justify-center"
+      ) : (
+        <>
+          <Card titulo="Séries">
+            <ol className="-mx-4 divide-y divide-borda border-y border-borda">
+              {prescrito.series.map((s, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    onClick={() => setFolha({ tipo: 'serie', indice: i })}
+                    className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-superficie-alta"
+                  >
+                    <span className="numeros w-6 shrink-0 text-center font-semibold text-texto-2">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={cx(
+                          'block text-xs font-semibold tracking-wide uppercase',
+                          s.tipo === 'trabalho' ? 'text-texto-2' : 'text-ouro',
+                        )}
+                      >
+                        {rotuloTipoSerie[s.tipo]}
+                      </span>
+                      <span className="numeros block font-medium">
+                        {textoReps(s)} {textoReps(s) === '1' ? 'rep' : 'reps'}
+                        {textoAlvo(s, prescrito.modoCarga)}
+                      </span>
+                    </span>
+                    <IconeAvancar
+                      aria-hidden
+                      width={20}
+                      height={20}
+                      className="shrink-0 text-texto-2"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <Botao
+              variante="secundario"
+              icone={IconeMais}
+              larguraTotal
+              className="mt-4"
+              disabled={prescrito.series.length >= MAX_SERIES}
+              onClick={() => {
+                const ultima = prescrito.series.at(-1)
+                if (ultima) salvarSeries([...prescrito.series, { ...ultima }])
+              }}
             >
-              {rotuloModoCarga[m]}
-            </Chip>
-          ))}
-        </div>
-        <p className="mt-2 text-sm text-texto-2">{explicacaoModo[prescrito.modoCarga]}</p>
-      </Card>
+              Série
+            </Botao>
+          </Card>
+
+          <CardProgressao
+            prescrito={prescrito}
+            equipamento={exercicio?.equipamento ?? 'outro'}
+            onMudar={salvar}
+          />
+
+          <Card titulo="Descanso entre séries">
+            <div className="mb-3 flex flex-wrap gap-2">
+              {atalhosDescanso.map((seg) => (
+                <Chip
+                  key={seg}
+                  ativo={prescrito.descansoSegundos === seg}
+                  onClick={() => salvar({ descansoSegundos: seg })}
+                >
+                  {formatarDescanso(seg)}
+                </Chip>
+              ))}
+            </div>
+            <Stepper
+              rotulo="Descanso"
+              valor={prescrito.descansoSegundos}
+              onChange={(v) => salvar({ descansoSegundos: v })}
+              passo={15}
+              min={0}
+              max={1800}
+              formatar={formatarDescanso}
+            />
+          </Card>
+
+          <Card titulo="Modo de carga">
+            <div role="radiogroup" aria-label="Modo de carga" className="grid grid-cols-3 gap-2">
+              {modos.map((m) => (
+                <Chip
+                  key={m}
+                  role="radio"
+                  aria-pressed={undefined}
+                  aria-checked={prescrito.modoCarga === m}
+                  ativo={prescrito.modoCarga === m}
+                  onClick={() => salvar({ modoCarga: m })}
+                  className="justify-center"
+                >
+                  {rotuloModoCarga[m]}
+                </Chip>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-texto-2">{explicacaoModo[prescrito.modoCarga]}</p>
+          </Card>
+        </>
+      )}
 
       <Notas
         key={prescrito.id}
         inicial={prescrito.notas}
+        exemplo={
+          metaAerobica
+            ? 'Ex.: ritmo de conversa; últimos 5 min leves.'
+            : 'Ex.: cluster 2+2+2 com 15 s entre blocos; pausa de 1 s no peito.'
+        }
         onSalvar={(notas) => {
           if (notas !== prescrito.notas) salvar({ notas })
         }}
@@ -319,7 +348,10 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
               void executar(() => reordenarExercicios(dia.id, arrayMove(ids, indice, indice + 1)))
             }
           />
+          {/* Aeróbico não entra em superset (ADR-0070). */}
           {proximo &&
+            !metaAerobica &&
+            !proximo.prescrito.metaAerobica &&
             (prescrito.grupoSuperset === null ||
               proximo.prescrito.grupoSuperset !== prescrito.grupoSuperset) && (
               <ItemMenu
@@ -370,7 +402,15 @@ function Editor({ dados, indice }: { dados: EditorDia; indice: number }) {
   )
 }
 
-function Notas({ inicial, onSalvar }: { inicial: string; onSalvar: (notas: string) => void }) {
+function Notas({
+  inicial,
+  exemplo,
+  onSalvar,
+}: {
+  inicial: string
+  exemplo: string
+  onSalvar: (notas: string) => void
+}) {
   const [texto, setTexto] = useState(inicial)
   return (
     <Card titulo={<label htmlFor="notas-prescricao">Notas</label>}>
@@ -381,7 +421,7 @@ function Notas({ inicial, onSalvar }: { inicial: string; onSalvar: (notas: strin
         onBlur={() => onSalvar(texto)}
         maxLength={500}
         rows={3}
-        placeholder="Ex.: cluster 2+2+2 com 15 s entre blocos; pausa de 1 s no peito."
+        placeholder={exemplo}
         className="w-full rounded-xl bg-superficie-alta px-4 py-3 text-base placeholder:text-texto-2/70 focus:ring-1 focus:ring-ouro/60 focus:outline-none"
       />
     </Card>

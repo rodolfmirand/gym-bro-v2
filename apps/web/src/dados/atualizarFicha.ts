@@ -1,10 +1,13 @@
 // Leva para a ficha as mudanças feitas durante o treino (ADR-0065).
 import {
+  META_INICIAL,
   mudancasDaFicha,
   planejarDia,
+  type AerobicoExecutado,
   type DiaTreino,
   type ExercicioPrescrito,
   type ExercicioSessao,
+  type MetaAerobica,
   type MudancaFicha,
   type SemanaPrograma,
   type SeriePrescrita,
@@ -32,6 +35,8 @@ type Comparacao = {
   semanas: SemanaPrograma[]
   origem: ExercicioPrescrito[]
   exerciciosSessao: ExercicioSessao[]
+  /** Aeróbicos feitos no treino, por id do exercício da sessão. */
+  aerobicos: Map<string, AerobicoExecutado>
   mudancas: MudancaFicha[]
 }
 
@@ -41,23 +46,34 @@ async function comparar(sessaoId: string): Promise<Comparacao | null> {
   if (!sessao?.diaTreinoId || sessao.terminadaEm === null || sessao.pulada) return null
   const dia = await repositorio.obter('diasTreino', sessao.diaTreinoId)
   if (!dia) return null
-  const [programa, semana, semanas, origem, daSessao, feitas] = await Promise.all([
+  const [programa, semana, semanas, origem, daSessao, series, feitos] = await Promise.all([
     repositorio.obter('programas', dia.programaId),
     repositorio.obter('semanasPrograma', dia.semanaId),
     semanasDe(dia.programaId),
     exerciciosEmOrdem(dia.id),
     banco.exerciciosSessao.where('sessaoId').equals(sessaoId).toArray(),
     banco.seriesExecutadas.where('sessaoId').equals(sessaoId).toArray(),
+    banco.aerobicosExecutados.where('sessaoId').equals(sessaoId).toArray(),
   ])
   if (!programa || !semana) return null
   const exerciciosSessao = vivos(daSessao).sort((a, b) => a.ordem - b.ordem)
+  const aerobicos = vivos(feitos)
   const mudancas = mudancasDaFicha({
     dia: origem,
     sessao: exerciciosSessao,
-    feitas: vivos(feitas),
+    feitas: [...vivos(series), ...aerobicos],
     iniciadaEm: sessao.iniciadaEm,
   })
-  return { sessao, dia, semana, semanas, origem, exerciciosSessao, mudancas }
+  return {
+    sessao,
+    dia,
+    semana,
+    semanas,
+    origem,
+    exerciciosSessao,
+    aerobicos: new Map(aerobicos.map((a) => [a.exercicioSessaoId, a])),
+    mudancas,
+  }
 }
 
 /** Identifica uma mudança na lista da tela. */
@@ -107,6 +123,13 @@ function seriesParaFicha(e: ExercicioSessao): SeriePrescrita[] {
   return series.length > 0 ? series.map((s) => ({ ...s })) : seriesIniciais()
 }
 
+/** Meta de um aeróbico que entra na ficha: a duração feita, em minutos inteiros, e os intervalos (ADR-0070). */
+const metaParaFicha = (a: AerobicoExecutado): MetaAerobica => ({
+  ...META_INICIAL,
+  duracaoSegundos: Math.max(1, Math.round(a.duracaoSegundos / 60)) * 60,
+  intervalos: a.intervalos,
+})
+
 /**
  * Aplica à ficha as mudanças escolhidas (por `chaveMudanca`): no dia do treino e, com `todasSemanas`, no dia
  * correspondente das outras semanas do programa.
@@ -126,6 +149,7 @@ export function atualizarFicha(
       banco.sessoes,
       banco.exerciciosSessao,
       banco.seriesExecutadas,
+      banco.aerobicosExecutados,
       banco.meta,
     ],
     async () => {
@@ -176,6 +200,7 @@ async function aplicarNoDia(diaId: string, c: Comparacao, mudancas: MudancaFicha
     }
     const e = daSessao.get(item.exercicioSessaoId)
     if (!e) continue
+    const aerobico = c.aerobicos.get(e.id)
     lista.push(
       await repositorio.criar('exerciciosPrescritos', {
         diaTreinoId: diaId,
@@ -184,9 +209,10 @@ async function aplicarNoDia(diaId: string, c: Comparacao, mudancas: MudancaFicha
         grupoSuperset: null,
         descansoSegundos: e.descansoSegundos,
         modoCarga: e.modoCarga,
-        regraProgressao: 'dupla',
+        regraProgressao: aerobico ? 'nenhuma' : 'dupla',
         incrementoKg: null,
-        series: seriesParaFicha(e),
+        series: aerobico ? [] : seriesParaFicha(e),
+        metaAerobica: aerobico ? metaParaFicha(aerobico) : null,
         notas: '',
       }),
     )

@@ -41,6 +41,7 @@ import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
 import { cx } from '../../ui/cx'
 import { IconeMusculo } from '../../ui/anatomia/IconeMusculo'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
+import { IconeModalidade } from '../../ui/IconeModalidade'
 import { TagEquipamento } from '../../ui/TagEquipamento'
 import {
   IconeArrastar,
@@ -210,7 +211,7 @@ function Editor({ dados }: { dados: DadosEditor }) {
 
       {lista.length > 1 && (
         <p className="-mt-2 text-sm text-texto-2">
-          Arraste pela alça para mudar a ordem; toque num exercício para editar as séries.
+          Arraste pela alça para mudar a ordem; toque num exercício para editar as séries ou a meta.
         </p>
       )}
 
@@ -375,7 +376,9 @@ function LinhaExercicio({
         </span>
         {/* Músculo em destaque; o equipamento vai como tag na linha do resumo (ADR-0033). */}
         <span className="flex size-10 shrink-0 items-center justify-center text-ouro">
-          {exercicio ? (
+          {exercicio?.aerobico ? (
+            <IconeModalidade modalidade={exercicio.aerobico} tamanho={30} />
+          ) : exercicio ? (
             <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
           ) : (
             <IconeEquipamento equipamento="outro" tamanho={26} />
@@ -390,10 +393,12 @@ function LinhaExercicio({
           <span className="block font-medium">{nome}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto-2">
             <span>
-              {resumoPrescricao(prescrito)}
+              {resumoPrescricao(prescrito, exercicio)}
               {grupo !== null && <span className="sr-only">, superset {grupo}</span>}
             </span>
-            {exercicio && <TagEquipamento equipamento={exercicio.equipamento} />}
+            {exercicio && !exercicio.aerobico && (
+              <TagEquipamento equipamento={exercicio.equipamento} />
+            )}
           </span>
         </span>
       </button>

@@ -4,6 +4,8 @@ import {
   camposDaModalidade,
   type AerobicoExecutado,
   type CamposRegistro,
+  type Intervalos,
+  type MetaAerobica,
   type ModalidadeAerobica,
   type UnidadeRitmo,
 } from '@gymbro/shared'
@@ -103,6 +105,29 @@ export function textoAerobico(modalidade: ModalidadeAerobica, a: AerobicoExecuta
     .join(' · ')
 }
 
+/** "45 min", "1 h 10 min"; com segundos quebrados, "12:30". */
+function textoDuracaoMeta(segundos: number): string {
+  if (segundos % 60 !== 0) return formatarTempoAerobico(segundos)
+  const h = Math.floor(segundos / 3600)
+  const min = (segundos % 3600) / 60
+  return [h > 0 && `${h} h`, min > 0 && `${min} min`].filter(Boolean).join(' ')
+}
+
+const textoIntervalos = (i: Intervalos) => `${i.tiros} × ${i.forteSegundos} s / ${i.leveSegundos} s`
+
+/** Meta da ficha (ADR-0070): "45 min · 7 km · esforço 4 · 8 × 30 s / 90 s"; `null` se nada foi definido. */
+export function textoMeta(modalidade: ModalidadeAerobica, m: MetaAerobica): string | null {
+  const partes = [
+    m.duracaoSegundos !== null && textoDuracaoMeta(m.duracaoSegundos),
+    m.distanciaMetros !== null &&
+      camposDaModalidade[modalidade].distancia &&
+      formatarDistancia(m.distanciaMetros),
+    m.esforco !== null && `esforço ${m.esforco}`,
+    m.intervalos && textoIntervalos(m.intervalos),
+  ].filter(Boolean)
+  return partes.length > 0 ? partes.join(' · ') : null
+}
+
 /** O resto do que foi informado: "8 × 30 s / 90 s · nível 8 · FC 150 (máx. 172) · 320 kcal"; `null` se nada. */
 export function detalhesAerobico(a: AerobicoExecutado): string | null {
   const fc =
@@ -110,8 +135,7 @@ export function detalhesAerobico(a: AerobicoExecutado): string | null {
       ? `FC ${a.fcMedia}${a.fcMaxima !== null ? ` (máx. ${a.fcMaxima})` : ''}`
       : a.fcMaxima !== null && `FC máx. ${a.fcMaxima}`
   const partes = [
-    a.intervalos &&
-      `${a.intervalos.tiros} × ${a.intervalos.forteSegundos} s / ${a.intervalos.leveSegundos} s`,
+    a.intervalos && textoIntervalos(a.intervalos),
     a.inclinacaoPercentual !== null && `inclinação ${formatarNumero(a.inclinacaoPercentual, 1)}%`,
     a.nivel !== null && `nível ${formatarNumero(a.nivel, 1)}`,
     a.andares !== null && `${formatarNumero(a.andares, 0)} andares`,

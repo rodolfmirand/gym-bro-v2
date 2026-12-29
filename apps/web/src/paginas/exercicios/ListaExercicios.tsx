@@ -15,7 +15,7 @@ import {
   IconeVoltar,
 } from '../../ui/icones'
 import { AbasTipo } from './AbasTipo'
-import { filtrarExercicios, separarPorTipo, type TipoExercicio } from './busca'
+import { abaComResultado, filtrarExercicios, separarPorTipo, type TipoExercicio } from './busca'
 import { caminhoGrupo, useExercicios } from './dados'
 import { ListaDeExercicios } from './ItemExercicio'
 
@@ -50,6 +50,7 @@ export function ListaExercicios() {
     [exercicios, texto],
   )
 
+  const aba = texto.trim() ? abaComResultado(tipo, resultado) : tipo
   const arquivados = exercicios?.filter((e) => e.deletedAt === null && e.arquivado).length ?? 0
 
   // A busca e a aba ficam no endereço: voltar do detalhe mantém as duas.
@@ -111,17 +112,17 @@ export function ListaExercicios() {
         )}
       </div>
 
-      {exercicios && <AbasTipo tipo={tipo} onMudar={(novo) => mudar(texto, novo)} />}
+      {exercicios && <AbasTipo tipo={aba} onMudar={(novo) => mudar(texto, novo)} />}
 
       {exercicios === undefined ? null : texto.trim() || tipo === 'aerobico' ? (
-        resultado[tipo].length === 0 ? (
+        resultado[aba].length === 0 ? (
           <EstadoVazio
             icone={IconeExercicios}
             titulo="Nenhum exercício encontrado"
-            texto="Tente outro nome ou veja a outra aba."
+            texto="Tente outro nome."
           />
         ) : (
-          <ListaDeExercicios exercicios={resultado[tipo]} todos={exercicios} />
+          <ListaDeExercicios exercicios={resultado[aba]} todos={exercicios} />
         )
       ) : (
         <ul aria-label="Grupos musculares" className="grid grid-cols-3 gap-2">

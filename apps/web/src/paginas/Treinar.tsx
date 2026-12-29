@@ -15,6 +15,7 @@ import { planoDeHoje } from '../dados/treinoDoDia'
 import { Pagina } from '../layout/Pagina'
 import { Cronometro } from './treino/Cronometro'
 import { IconeMusculo } from '../ui/anatomia/IconeMusculo'
+import { IconeModalidade } from '../ui/IconeModalidade'
 import { Botao } from '../ui/componentes/Botao'
 import { Destaque } from '../ui/componentes/Card'
 import { classeLinha, classeLista, Selo, Seta, TituloSecao } from '../ui/componentes/Lista'
@@ -383,8 +384,16 @@ function TreinoDeHoje({
           {exercicios.map(({ prescrito, exercicio }) => (
             <li key={prescrito.id} className="flex min-h-16 items-center gap-3 py-2">
               <span className="flex size-10 shrink-0 items-center justify-center">
-                {exercicio && (
-                  <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
+                {exercicio?.aerobico ? (
+                  <IconeModalidade
+                    modalidade={exercicio.aerobico}
+                    tamanho={30}
+                    className="text-ouro"
+                  />
+                ) : (
+                  exercicio && (
+                    <IconeMusculo grupo={exercicio.musculosPrimarios[0] ?? 'peito'} tamanho={40} />
+                  )
                 )}
               </span>
               <span className="min-w-0 flex-1">
@@ -397,8 +406,10 @@ function TreinoDeHoje({
                   {exercicio?.nome ?? 'Exercício removido'}
                 </span>
                 <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto-2">
-                  <span>{resumoPrescricao(prescrito)}</span>
-                  {exercicio && <TagEquipamento equipamento={exercicio.equipamento} />}
+                  <span>{resumoPrescricao(prescrito, exercicio)}</span>
+                  {exercicio && !exercicio.aerobico && (
+                    <TagEquipamento equipamento={exercicio.equipamento} />
+                  )}
                 </span>
               </span>
             </li>

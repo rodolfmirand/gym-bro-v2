@@ -1,6 +1,7 @@
 // Programas de treino (S2.1, ADR-0028): programa → semanas → dias → exercícios prescritos.
 import {
   DiaSemana,
+  META_INICIAL,
   indiceSemanaAtual,
   inicioParaSemana,
   primeiraSemanaRepetida,
@@ -451,11 +452,12 @@ export function adicionarExercicios(diaId: string, exercicios: Exercicio[]): Pro
         exercicioId: exercicio.id,
         ordem: ordem++,
         grupoSuperset: null,
-        descansoSegundos: PRESCRICAO_INICIAL.descansoSegundos,
+        descansoSegundos: exercicio.aerobico ? 0 : PRESCRICAO_INICIAL.descansoSegundos,
         modoCarga: exercicio.modoCargaPadrao,
-        regraProgressao: 'dupla',
+        regraProgressao: exercicio.aerobico ? 'nenhuma' : 'dupla',
         incrementoKg: null,
-        series: seriesIniciais(),
+        series: exercicio.aerobico ? [] : seriesIniciais(),
+        metaAerobica: exercicio.aerobico ? { ...META_INICIAL } : null,
         notas: '',
       })
     }
@@ -630,7 +632,13 @@ export async function editarPrescricao(
   mudancas: Partial<
     Pick<
       ExercicioPrescrito,
-      'series' | 'descansoSegundos' | 'modoCarga' | 'notas' | 'regraProgressao' | 'incrementoKg'
+      | 'series'
+      | 'metaAerobica'
+      | 'descansoSegundos'
+      | 'modoCarga'
+      | 'notas'
+      | 'regraProgressao'
+      | 'incrementoKg'
     >
   >,
 ): Promise<void> {
@@ -687,6 +695,7 @@ export async function criarProgramaDoModelo(modelo: Modelo): Promise<Programa> {
             regraProgressao: ex.regraProgressao,
             incrementoKg: null,
             series: ex.series(ordemSemana),
+            metaAerobica: null,
             notas: '',
           })
         }

@@ -3,12 +3,14 @@ import {
   incrementoPadraoKg,
   rotuloTipoSerie,
   type Equipamento,
+  type Exercicio,
   type ExercicioPrescrito,
   type RegraProgressao,
   type ModoCarga,
   type SeriePrescrita,
   type TipoSerie,
 } from '@gymbro/shared'
+import { textoMeta } from '../../dados/aerobico'
 import { formatarNumero } from '../../ui/formato'
 
 /** "2 min", "1 min 30 s", "45 s". */
@@ -80,8 +82,9 @@ export function resumoSeries(series: SeriePrescrita[], modo: ModoCarga): string 
     .join(' + ')
 }
 
-/** Resumo completo para listas: "3 × 8–12 · descanso 2 min". */
-export function resumoPrescricao(p: ExercicioPrescrito): string {
+/** Resumo completo para listas: "3 × 8–12 · descanso 2 min"; no aeróbico, a meta: "45 min · esforço 4". */
+export function resumoPrescricao(p: ExercicioPrescrito, exercicio: Exercicio | undefined): string {
+  if (p.metaAerobica) return textoMeta(exercicio?.aerobico ?? 'outro', p.metaAerobica) ?? 'sem meta'
   return `${resumoSeries(p.series, p.modoCarga)} · descanso ${formatarDescanso(p.descansoSegundos)}`
 }
 

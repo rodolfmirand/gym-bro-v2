@@ -156,6 +156,18 @@ export class BancoGymBro extends Dexie {
             if (p.repetirDesde === undefined) p.repetirDesde = 0
           }),
       )
+    // Aeróbico na ficha (ADR-0070). Não muda índices; o que já existe não tem meta.
+    this.version(11)
+      .stores({})
+      .upgrade(async (tx) => {
+        for (const tabela of ['exerciciosPrescritos', 'exerciciosSessao'])
+          await tx
+            .table(tabela)
+            .toCollection()
+            .modify((e: { metaAerobica?: unknown }) => {
+              if (e.metaAerobica === undefined) e.metaAerobica = null
+            })
+      })
   }
 }
 

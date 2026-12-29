@@ -21,6 +21,15 @@ export function separarPorTipo(exercicios: Exercicio[]): Record<TipoExercicio, E
   }
 }
 
+/** Aba mostrada numa busca: a escolhida ou, se ela não tem resultado e a outra tem, a outra. */
+export function abaComResultado(
+  escolhida: TipoExercicio,
+  resultado: Record<TipoExercicio, Exercicio[]>,
+): TipoExercicio {
+  const outra = escolhida === 'musculacao' ? 'aerobico' : 'musculacao'
+  return resultado[escolhida].length === 0 && resultado[outra].length > 0 ? outra : escolhida
+}
+
 /** Exercícios visíveis (não excluídos nem arquivados) que batem com os filtros, em ordem alfabética. */
 export function filtrarExercicios(exercicios: Exercicio[], filtros: Filtros): Exercicio[] {
   // Cada palavra digitada precisa aparecer no nome, em qualquer ordem ("supino halt" acha o com halteres).

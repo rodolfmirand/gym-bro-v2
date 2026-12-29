@@ -450,6 +450,8 @@ export function TelaSessao() {
                   id={e.id}
                   exercicio={cadastro}
                   modalidade={cadastro.aerobico}
+                  meta={e.metaAerobica}
+                  notaFicha={e.notas}
                   feito={item.aerobico ?? null}
                   ultimo={ultimoAerobico.get(e.exercicioId)}
                   cronometro={cronometros.get(e.id)}

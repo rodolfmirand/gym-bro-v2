@@ -362,7 +362,7 @@ function Cartao({
         )}
         <span className="block font-medium">{exercicio?.nome ?? 'Exercício removido'}</span>
         <span className="block text-sm text-texto-2">
-          {resumoPrescricao(prescrito)}
+          {resumoPrescricao(prescrito, exercicio)}
           {grupo !== null && <span className="sr-only">, superset {grupo}</span>}
         </span>
       </button>

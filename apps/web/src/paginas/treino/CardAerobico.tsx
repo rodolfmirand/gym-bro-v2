@@ -2,6 +2,7 @@ import {
   rotuloModalidade,
   type AerobicoExecutado,
   type Exercicio,
+  type MetaAerobica,
   type ModalidadeAerobica,
 } from '@gymbro/shared'
 import { useState } from 'react'
@@ -11,6 +12,7 @@ import {
   erroDosValores,
   formatarTempoAerobico,
   textoAerobico,
+  textoMeta,
   VALORES_VAZIOS,
   valoresDoAerobico,
   type CronometroAerobico,
@@ -36,6 +38,9 @@ type Props = {
   id: string
   exercicio: Exercicio
   modalidade: ModalidadeAerobica
+  /** Meta e nota da ficha (ADR-0070). */
+  meta: MetaAerobica | null
+  notaFicha: string
   feito: AerobicoExecutado | null
   ultimo: AerobicoExecutado | undefined
   cronometro: CronometroAerobico | undefined
@@ -57,6 +62,8 @@ export function CardAerobico({
   id,
   exercicio,
   modalidade,
+  meta,
+  notaFicha,
   feito,
   ultimo,
   cronometro,
@@ -79,6 +86,8 @@ export function CardAerobico({
   const valores = rascunho ?? iniciais
   // A duração digitada vale mais que a do cronômetro.
   const duracaoSegundos = valores.duracaoSegundos || (feito ? 0 : Math.floor(decorrido / 1000))
+
+  const alvo = meta && textoMeta(modalidade, meta)
 
   const mudar = (m: Partial<ValoresAerobico>) => {
     setErro(null)
@@ -118,7 +127,7 @@ export function CardAerobico({
                   {formatarCronometro(decorrido)} · {correndo ? 'em andamento' : 'pausado'}
                 </span>
               ) : (
-                `Aeróbico · ${rotuloModalidade[modalidade]}`
+                (alvo ?? `Aeróbico · ${rotuloModalidade[modalidade]}`)
               )}
             </span>
           </span>
@@ -135,6 +144,12 @@ export function CardAerobico({
       {aberto && (
         <>
           <div className="numeros border-t border-borda px-4 py-2 text-sm text-texto-2">
+            {alvo && (
+              <p>
+                Meta: <span className="font-medium text-ouro">{alvo}</span>
+              </p>
+            )}
+            {notaFicha && <p className="break-words whitespace-pre-line">{notaFicha}</p>}
             {ultimo ? (
               <>
                 <p>

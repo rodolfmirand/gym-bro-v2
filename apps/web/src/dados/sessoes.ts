@@ -121,6 +121,7 @@ export function comecarSessao(diaTreinoId: string | null): Promise<Sessao> {
           ordem,
           grupoSuperset: p.grupoSuperset,
           series: p.series.map((s) => ({ ...s })),
+          metaAerobica: p.metaAerobica,
           descansoSegundos: p.descansoSegundos,
           modoCarga: p.modoCarga,
           notas: p.notas,
@@ -590,6 +591,7 @@ export function adicionarExerciciosSessao(
         series: exercicio.aerobico
           ? []
           : Array.from({ length: PRESCRICAO_INICIAL.series }, () => ({ ...SERIE_PADRAO })),
+        metaAerobica: null,
         descansoSegundos: exercicio.aerobico ? 0 : PRESCRICAO_INICIAL.descansoSegundos,
         modoCarga: exercicio.modoCargaPadrao,
         notas: '',

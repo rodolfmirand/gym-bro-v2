@@ -22,7 +22,12 @@ import {
   IconeVoltar,
 } from '../../ui/icones'
 import { AbasTipo } from '../exercicios/AbasTipo'
-import { filtrarExercicios, separarPorTipo, type TipoExercicio } from '../exercicios/busca'
+import {
+  abaComResultado,
+  filtrarExercicios,
+  separarPorTipo,
+  type TipoExercicio,
+} from '../exercicios/busca'
 import { descricaoExercicio, useExercicios } from '../exercicios/dados'
 import { caminhoDia } from './caminhos'
 
@@ -59,7 +64,6 @@ export function SeletorExercicios() {
       rotuloJaUsado="Já no dia"
       caminhoSaida={caminhoDia(id, dia.id)}
       onAdicionar={(escolhidos) => adicionarExercicios(dia.id, escolhidos)}
-      semAerobicos
     />
   )
 }
@@ -72,8 +76,6 @@ type PropsBase = {
   /** Para onde voltar quando o seletor foi aberto direto pelo endereço (sem histórico). */
   caminhoSaida: string
   onAdicionar: (escolhidos: Exercicio[]) => Promise<unknown>
-  /** A ficha ainda não aceita aeróbicos (ADR-0068). */
-  semAerobicos?: boolean
 }
 
 /** O seletor em si, usado pela ficha (S2.2) e pelo treino em andamento (S3.2, ADR-0038). */
@@ -83,16 +85,11 @@ export function SeletorBase({
   rotuloJaUsado,
   caminhoSaida,
   onAdicionar,
-  semAerobicos = false,
 }: PropsBase) {
   const navegar = useNavigate()
   const local = useLocation()
   const [parametros, setParametros] = useSearchParams()
-  const todos = useExercicios()
-  const exercicios = useMemo(
-    () => (semAerobicos ? todos?.filter((e) => !e.aerobico) : todos),
-    [todos, semAerobicos],
-  )
+  const exercicios = useExercicios()
   const [texto, setTexto] = useState('')
   const [tipo, setTipo] = useState<TipoExercicio>('musculacao')
   const [marcados, setMarcados] = useState<string[]>([])
@@ -114,6 +111,8 @@ export function SeletorBase({
       ),
     [exercicios, texto, aberto],
   )
+
+  const aba = buscando ? abaComResultado(tipo, resultado) : tipo
 
   const contagem = useMemo(() => {
     const porGrupo = new Map<GrupoMuscular, number>()
@@ -193,7 +192,7 @@ export function SeletorBase({
         )}
       </div>
 
-      {!semAerobicos && !aberto && <AbasTipo tipo={tipo} onMudar={setTipo} />}
+      {!aberto && <AbasTipo tipo={aba} onMudar={setTipo} />}
 
       {!buscando && !aberto && tipo === 'musculacao' ? (
         <ul aria-label="Grupos musculares" className="grid grid-cols-3 gap-2">
@@ -211,15 +210,15 @@ export function SeletorBase({
             </li>
           ))}
         </ul>
-      ) : resultado[tipo].length === 0 ? (
+      ) : resultado[aba].length === 0 ? (
         <EstadoVazio
           icone={IconeExercicios}
           titulo="Nenhum exercício encontrado"
-          texto={semAerobicos ? 'Tente outro nome.' : 'Tente outro nome ou veja a outra aba.'}
+          texto="Tente outro nome."
         />
       ) : (
         <ul aria-label="Exercícios" className={classeLista}>
-          {resultado[tipo].map((e) => (
+          {resultado[aba].map((e) => (
             <OpcaoExercicio
               key={e.id}
               exercicio={e}

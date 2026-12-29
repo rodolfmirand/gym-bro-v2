@@ -1,11 +1,10 @@
-import { camposDaModalidade, type Intervalos, type ModalidadeAerobica } from '@gymbro/shared'
+import { camposDaModalidade, type ModalidadeAerobica } from '@gymbro/shared'
 import { useState } from 'react'
 import { textoRitmo, type ValoresAerobico } from '../../dados/aerobico'
 import { CampoNumerico } from '../../ui/componentes/CampoNumerico'
-import { Chip } from '../../ui/componentes/Chip'
 import { Stepper } from '../../ui/componentes/Stepper'
+import { CampoDistancia, CamposIntervalos } from './CamposAerobico'
 
-const INTERVALOS_INICIAIS: Intervalos = { tiros: 8, forteSegundos: 30, leveSegundos: 90 }
 const inteiro = (v: number | null) => (v === null ? null : Math.round(v))
 
 /**
@@ -35,8 +34,6 @@ export function FormularioAerobico({
       valores.intervalos !== null ||
       valores.notas !== '',
   )
-  // Na natação e no remo a distância é em metros.
-  const emMetros = campos.ritmo === 'min_100m' || campos.ritmo === 'min_500m'
   const ritmo = textoRitmo(modalidade, {
     duracaoSegundos,
     distanciaMetros: valores.distanciaMetros,
@@ -70,18 +67,10 @@ export function FormularioAerobico({
 
       {campos.distancia && (
         <div>
-          <CampoNumerico
-            rotulo="Distância"
-            unidade={emMetros ? 'm' : 'km'}
-            casas={emMetros ? 0 : 3}
-            valor={
-              valores.distanciaMetros === null
-                ? null
-                : valores.distanciaMetros / (emMetros ? 1 : 1000)
-            }
-            onChange={(v) =>
-              onMudar({ distanciaMetros: v ? Math.round(v * (emMetros ? 1 : 1000)) : null })
-            }
+          <CampoDistancia
+            modalidade={modalidade}
+            metros={valores.distanciaMetros}
+            onChange={(distanciaMetros) => onMudar({ distanciaMetros })}
           />
           {ritmo && (
             <p className="numeros mt-1.5 text-sm text-texto-2">
@@ -143,41 +132,10 @@ export function FormularioAerobico({
         </button>
       ) : (
         <>
-          <Chip
-            ativo={intervalos !== null}
-            className="self-start"
-            onClick={() => onMudar({ intervalos: intervalos ? null : INTERVALOS_INICIAIS })}
-          >
-            Intervalado
-          </Chip>
-          {intervalos && (
-            <div className="grid grid-cols-3 gap-2">
-              <CampoNumerico
-                rotulo="Tiros"
-                casas={0}
-                valor={intervalos.tiros}
-                onChange={(v) => onMudar({ intervalos: { ...intervalos, tiros: inteiro(v) ?? 0 } })}
-              />
-              <CampoNumerico
-                rotulo="Forte"
-                unidade="s"
-                casas={0}
-                valor={intervalos.forteSegundos}
-                onChange={(v) =>
-                  onMudar({ intervalos: { ...intervalos, forteSegundos: inteiro(v) ?? 0 } })
-                }
-              />
-              <CampoNumerico
-                rotulo="Leve"
-                unidade="s"
-                casas={0}
-                valor={intervalos.leveSegundos}
-                onChange={(v) =>
-                  onMudar({ intervalos: { ...intervalos, leveSegundos: inteiro(v) ?? 0 } })
-                }
-              />
-            </div>
-          )}
+          <CamposIntervalos
+            intervalos={intervalos}
+            onChange={(novos) => onMudar({ intervalos: novos })}
+          />
           <div className="grid grid-cols-2 gap-2">
             <CampoNumerico
               rotulo="FC média"
