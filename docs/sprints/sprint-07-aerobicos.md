@@ -12,7 +12,7 @@ A semana de uso real da Sprint 6 (S6.5) continua em paralelo.
 
 - [ ] **S7.1 — Base dos aeróbicos** · `M` · ADR-0068
   - Modalidades, tabela de aeróbicos feitos, migração do banco, exercícios na biblioteca e cadastro dos próprios.
-  - **Pronto quando:** o grupo Aeróbico aparece na biblioteca, e os treinos já gravados continuam iguais.
+  - **Pronto quando:** a biblioteca tem as abas Musculação e Aeróbico, e os treinos já gravados continuam iguais.
 
 - [ ] **S7.2 — Registrar no treino** · `G` · ADR-0068
   - Cartão com cronômetro, campos da modalidade e "última vez"; resumo, correção, histórico e finalização.
