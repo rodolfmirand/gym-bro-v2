@@ -77,3 +77,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0070](0070-aerobico-na-ficha.md)                          | Aeróbico na ficha, com meta                                            | Aceita                                                                  |
 | [0071](0071-botoes-de-icone-sem-fundo.md)                  | Botões só de ícone sem fundo                                           | Aceita                                                                  |
 | [0072](0072-exercicios-recolhidos-no-detalhe-do-treino.md) | Exercícios com ícone e séries recolhidas no detalhe do treino          | Aceita                                                                  |
+| [0073](0073-animacoes-dos-exercicios.md)                   | Animações dos exercícios com sequência de imagens                      | Proposta                                                                |
