@@ -17,7 +17,8 @@ equipamento, e quem assiste copia. Por isso a pose não pode ser inventada pela 
 
 ### Formato
 - Três imagens por exercício (início, meio e fim), tocadas em vaivém 1 → 2 → 3 → 2, com pausa maior no início e no fim.
-- WebP de 640 × 640, fundo `#111111`, câmera fixa. Troca seca, escolhida pelo usuário.
+- WebP de 640 × 640, fundo `#111111`, câmera fixa. Transição suave entre as imagens,
+  escolhida pelo usuário depois de testar a troca seca no celular.
 - **Personagem:** manequim cinza sem rosto, com os músculos principais do exercício em ouro `#ffc21a`, como nos ícones de
   músculo (ADR-0026). O triceratops continua adiado (ADR-0012).
 
@@ -53,6 +54,7 @@ O piloto é aprovado se pelo menos 4 dos 5 tiverem a execução correta na avali
 ### No app
 - No topo da tela do exercício e, no treino, pelo botão "Ver execução" do card aberto, numa folha sobre o treino.
 - Com "reduzir movimento" ligado, as três imagens ficam paradas, lado a lado.
+- Na lista de exercícios, um ícone de execução marca os que têm animação.
 - Variações não herdam a animação do exercício principal, porque a execução muda.
 
 ## Medidas do teste (2026-12-31)
