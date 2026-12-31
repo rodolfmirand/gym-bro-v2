@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { incrementoPadraoKg, rotuloTipoSerie, type Recorde } from '@gymbro/shared'
-import {
-  corrigirAerobico,
-  detalhesAerobico,
-  excluirAerobico,
-  formatarDistancia,
-  textoAerobico,
-} from '../../dados/aerobico'
+import { corrigirAerobico, excluirAerobico, formatarDistancia } from '../../dados/aerobico'
 import { atualizarFicha, useMudancasDoTreino } from '../../dados/atualizarFicha'
 import { numerosDasSeries } from '../../dados/execucao'
 import { rotuloRecorde, valorRecorde } from '../../dados/recordes'
@@ -25,7 +19,6 @@ import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Card } from '../../ui/componentes/Card'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
 import { FolhaInferior } from '../../ui/componentes/FolhaInferior'
-import { cx } from '../../ui/cx'
 import { formatarNumero } from '../../ui/formato'
 import {
   IconeConfirmar,
@@ -39,11 +32,11 @@ import {
 } from '../../ui/icones'
 import { plural } from '../fichas/caminhos'
 import { ItemMenu } from '../fichas/ItemMenu'
-import { unidadeCurta } from './CardExercicio'
 import { AtualizarFicha } from './AtualizarFicha'
 import { EditarAerobico } from './EditarAerobico'
 import { EditarSerie } from './EditarSerie'
 import { EditorNota } from './EditorNota'
+import { ExercicioFeito } from './ExercicioFeito'
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
@@ -57,8 +50,8 @@ type Folha = 'menu' | 'nota' | 'excluir' | 'ficha' | { serieId: string } | { aer
 
 /**
  * Resumo de um treino finalizado (S3.6, ADR-0042), que é também o detalhe do treino no Histórico (S4.4,
- * ADR-0047): duração, séries, tonelagem e exercícios, os recordes e as séries de cada exercício. Tocar numa série
- * abre a correção; o menu tem a nota e a exclusão do treino.
+ * ADR-0047): duração, séries, tonelagem e exercícios, os recordes e os exercícios, com as séries recolhidas
+ * (ADR-0072). Tocar numa série abre a correção; o menu tem a nota e a exclusão do treino.
  * - `resumo` (fim do treino): "Concluir" volta para a aba Treinar sem deixar o resumo no histórico de navegação. Se
  *   o treino mudou em relação à ficha, pergunta se ela deve acompanhar (ADR-0065).
  * - `historico`: sem "Concluir"; o voltar volta para onde se veio (Histórico ou detalhe do exercício).
@@ -259,107 +252,19 @@ export function ResumoSessao({ origem = 'resumo' }: { origem?: 'resumo' | 'histo
 
           <Card titulo="Exercícios">
             <ol className="-mx-4 -mb-4 divide-y divide-borda border-t border-borda">
-              {resumo.exercicios.map(({ exercicioSessao: e, exercicio, tonelagemKg, aerobico }) => {
-                const feitas = [
-                  ...(comSeries.find((x) => x.exercicioSessao.id === e.id)?.feitas ?? []),
-                ].sort((a, b) => a.ordem - b.ordem)
-                const numerosSerie = numerosDasSeries(e.series)
-                return (
-                  <li key={e.id} className="py-2">
-                    <p className="flex items-baseline gap-3 px-4 pb-1">
-                      <span className="min-w-0 flex-1 font-medium">
-                        {e.grupoSuperset !== null && (
-                          <span className="mr-1.5 text-xs font-semibold text-ouro">
-                            {e.grupoSuperset}
-                          </span>
-                        )}
-                        {exercicio?.nome ?? 'Exercício removido'}
-                      </span>
-                      {tonelagemKg > 0 && (
-                        <span className="numeros shrink-0 text-sm text-texto-2">
-                          {kg(tonelagemKg)}
-                        </span>
-                      )}
-                    </p>
-                    {aerobico && (
-                      <button
-                        type="button"
-                        onClick={() => setFolha({ aerobicoId: aerobico.id })}
-                        className="numeros flex min-h-11 w-full flex-col justify-center px-4 py-1 text-left active:bg-superficie-alta"
-                      >
-                        <span>{textoAerobico(exercicio?.aerobico ?? 'outro', aerobico)}</span>
-                        {detalhesAerobico(aerobico) && (
-                          <span className="text-sm text-texto-2">{detalhesAerobico(aerobico)}</span>
-                        )}
-                        {aerobico.notas && (
-                          <span className="text-sm whitespace-pre-line text-texto-2">
-                            {aerobico.notas}
-                          </span>
-                        )}
-                      </button>
-                    )}
-                    <ul>
-                      {feitas.map((f) => {
-                        const aquecimento = f.tipo === 'aquecimento'
-                        const rotulo = aquecimento
-                          ? 'Aquec.'
-                          : f.tipo === 'trabalho'
-                            ? String(numerosSerie[f.ordem] ?? '')
-                            : rotuloTipoSerie[f.tipo]
-                        const rpe = f.rpe === null ? '' : ` @ ${formatarNumero(f.rpe)}`
-                        return (
-                          <li key={f.id}>
-                            <button
-                              type="button"
-                              onClick={() => setFolha({ serieId: f.id })}
-                              aria-label={`Editar ${aquecimento ? 'aquecimento' : `série ${rotulo}`}`}
-                              className={cx(
-                                'flex min-h-11 w-full items-center gap-3 px-4 text-left active:bg-superficie-alta',
-                                aquecimento ? 'text-sm text-texto-2' : 'text-base',
-                              )}
-                            >
-                              <span
-                                className={cx(
-                                  'numeros w-14 shrink-0 text-sm font-semibold',
-                                  f.tipo === 'trabalho' ? 'text-texto-2' : 'text-ouro',
-                                )}
-                              >
-                                {rotulo}
-                              </span>
-                              <span className="numeros min-w-0 flex-1">
-                                {formatarNumero(f.cargaKg)}{' '}
-                                <span className="text-sm text-texto-2">
-                                  {unidadeCurta[f.modoCarga]}
-                                </span>{' '}
-                                × {f.reps}
-                                {rpe}
-                              </span>
-                              {f.notas && (
-                                <IconeNota
-                                  role="img"
-                                  aria-label="Com nota"
-                                  width={16}
-                                  height={16}
-                                  className="shrink-0 text-texto-2"
-                                />
-                              )}
-                              {recordes.has(f.id) && (
-                                <IconeRecordeAtivo
-                                  role="img"
-                                  aria-label="Recorde"
-                                  width={16}
-                                  height={16}
-                                  className="shrink-0 text-ouro"
-                                />
-                              )}
-                            </button>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </li>
-                )
-              })}
+              {resumo.exercicios.map((x) => (
+                <ExercicioFeito
+                  key={x.exercicioSessao.id}
+                  item={x}
+                  feitas={[
+                    ...(comSeries.find((c) => c.exercicioSessao.id === x.exercicioSessao.id)
+                      ?.feitas ?? []),
+                  ].sort((a, b) => a.ordem - b.ordem)}
+                  recordes={recordes}
+                  onSerie={(serieId) => setFolha({ serieId })}
+                  onAerobico={(aerobicoId) => setFolha({ aerobicoId })}
+                />
+              ))}
             </ol>
           </Card>
         </>

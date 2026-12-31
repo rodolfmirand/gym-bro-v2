@@ -357,8 +357,13 @@ function LinhaSessao({ item, onAbrir }: { item: ItemHistorico; onAbrir: () => vo
   ].filter(Boolean)
   return (
     <button type="button" onClick={onAbrir} className={classeLinha}>
-      <span className="flex w-10 shrink-0 flex-col items-center leading-tight">
-        <span className="text-[0.6875rem] font-semibold tracking-wider text-texto-2 uppercase">
+      <span
+        className={cx(
+          'flex w-10 shrink-0 flex-col items-center leading-tight',
+          sessao.pulada ? 'text-texto-2' : 'text-ouro',
+        )}
+      >
+        <span className="text-[0.6875rem] font-semibold tracking-wider uppercase">
           {formatoSemana.format(data).replace('.', '')}
         </span>
         <span className="numeros text-lg font-semibold">{data.getDate()}</span>
