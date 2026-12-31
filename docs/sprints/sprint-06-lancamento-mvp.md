@@ -65,7 +65,7 @@
   - Escolher no programa quais semanas se repetem depois da última: todas, as finais ou só a última.
   - **Pronto quando:** um programa configurado para repetir a última semana continua nela, sem adicionar semanas.
 
-- [ ] **S6.13 — Detalhe do treino recolhido** · `P` · ADR-0072
+- [x] **S6.13 — Detalhe do treino recolhido** · `P` · ADR-0072
   - Ícone do músculo em cada exercício, séries que abrem ao tocar e dias em ouro na lista do Histórico.
   - **Pronto quando:** o detalhe de um treino abre com as séries recolhidas e cada exercício expande ao tocar.
 

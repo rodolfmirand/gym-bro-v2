@@ -17,7 +17,7 @@ Itens das fases 2 e 3 (ADR-0009) e itens adiados. Viram sprints depois do MVP, n
 ## Fase 3 — futuro
 
 - Exportar os dados em CSV.
-- Vídeos ou GIFs de execução.
+- Vídeos ou GIFs de execução: piloto na [Sprint 10](sprint-10-animacoes.md) (ADR-0073, proposta).
 - Wearables (Health Connect).
 - Compartilhar treino ou PR como imagem.
 - Medidas, fotos, sono e notas de lesão.

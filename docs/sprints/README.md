@@ -16,6 +16,7 @@ Não há prazo fixo por sprint (ADR-0002: sem prazo definido); a sprint acaba qu
 | [5](sprint-05-sincronizacao.md) | Sincronização entre dispositivos | Mesmos dados no celular e no navegador | MVP | Concluída |
 | [6](sprint-06-lancamento-mvp.md) | Polimento e lançamento do MVP | MVP fechado, testado em uso real | MVP | Em andamento |
 | [7](sprint-07-aerobicos.md) | Aeróbicos | Registrar, planejar e acompanhar aeróbicos | 2 | Em andamento |
+| [10](sprint-10-animacoes.md) | Animações dos exercícios (piloto) | Cinco exercícios com animação e a decisão de expandir | 3 | Em andamento |
 | [Backlog](backlog.md) | Pós-MVP (fases 2 e 3) | — | 2 e 3 | — |
 
 A ordem segue a prioridade do ADR-0009: montar ficha é essencial, então entra logo depois da fundação.
