@@ -121,11 +121,12 @@ dialog.folha-inferior::backdrop {
   }
 }
 
-/* Execução do exercício: imagens 1 → 2 → 3 → 2, com pausa maior no início e no fim (ADR-0073). */
+/* Execução do exercício: imagens 1 → 2 → 3 → 2, com transição suave e pausa maior no início e no fim (ADR-0073).
+   A primeira fica sempre visível; as outras aparecem e somem por cima dela. */
 .animacao-exercicio {
   position: relative;
   width: 100%;
-  max-width: 24rem;
+  max-width: 15rem;
   margin-inline: auto;
   aspect-ratio: 1;
 }
@@ -137,12 +138,8 @@ dialog.folha-inferior::backdrop {
   height: 100%;
   /* Propriedades separadas: sem o nome, o build compacta a forma curta para "animation: none". */
   animation-duration: 3s;
-  animation-timing-function: step-end;
+  animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
-}
-
-.animacao-exercicio img:nth-child(1) {
-  animation-name: execucao-inicio;
 }
 
 .animacao-exercicio img:nth-child(2) {
@@ -153,40 +150,30 @@ dialog.folha-inferior::backdrop {
   animation-name: execucao-fim;
 }
 
-@keyframes execucao-inicio {
-  0% {
-    opacity: 1;
-  }
-  35%,
-  100% {
-    opacity: 0;
-  }
-}
-
 @keyframes execucao-meio {
-  0% {
+  0%,
+  30% {
     opacity: 0;
   }
-  35% {
+  40%,
+  90% {
     opacity: 1;
   }
-  50% {
-    opacity: 0;
-  }
-  85%,
   100% {
-    opacity: 1;
+    opacity: 0;
   }
 }
 
 @keyframes execucao-fim {
-  0% {
+  0%,
+  45% {
     opacity: 0;
   }
-  50% {
+  55%,
+  80% {
     opacity: 1;
   }
-  85%,
+  90%,
   100% {
     opacity: 0;
   }

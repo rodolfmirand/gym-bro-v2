@@ -2,6 +2,8 @@ import type { Exercicio } from '@gymbro/shared'
 import { Link } from 'react-router'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
 import { IconeModalidade } from '../../ui/IconeModalidade'
+import { IconeExecucao } from '../../ui/icones'
+import { imagensExecucao } from '../../ui/imagensExecucao'
 import { classeLinha, classeLista, Seta, Selo } from '../../ui/componentes/Lista'
 import { caminhoExercicio, descricaoExercicio } from './dados'
 
@@ -11,7 +13,10 @@ type Props = {
   principal?: string
 }
 
-/** Linha da lista de exercícios: nome, músculos primários e equipamento (ou a modalidade); abre o detalhe. */
+/**
+ * Linha da lista de exercícios: nome, músculos primários e equipamento (ou a modalidade); abre o detalhe. O ícone
+ * dourado à direita marca os que têm animação da execução (ADR-0073).
+ */
 export function ItemExercicio({ exercicio, principal }: Props) {
   return (
     <li>
@@ -35,6 +40,12 @@ export function ItemExercicio({ exercicio, principal }: Props) {
           <p className="text-sm text-texto-2">{descricaoExercicio(exercicio)}</p>
           {principal && <p className="text-sm text-texto-2">Variação de {principal}</p>}
         </div>
+        {imagensExecucao(exercicio.id) && (
+          <span className="shrink-0 text-ouro">
+            <IconeExecucao aria-hidden width={20} height={20} />
+            <span className="sr-only">Com animação da execução</span>
+          </span>
+        )}
         <Seta />
       </Link>
     </li>
