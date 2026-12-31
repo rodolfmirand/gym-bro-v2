@@ -29,6 +29,7 @@ import { formatarNumero } from '../../ui/formato'
 import {
   IconeAquecimento,
   IconeConfirmar,
+  IconeExecucao,
   IconeMenu,
   IconeNota,
   IconeRecordeAtivo,
@@ -84,6 +85,8 @@ type Props = {
   /** Abre a folha "Tipo e nota" da série (ADR-0039). */
   onDetalhes: (ordem: number) => void
   onMenu: () => void
+  /** Abre a animação da execução (ADR-0073); `null` = o exercício não tem. */
+  onExecucao: (() => void) | null
   /** Barra e anilhas de Ajustes, para a calculadora (ADR-0041); `null` = não vale para este exercício. */
   barra: { pesoKg: number; tabela: TabelaAnilhas } | null
   onAnilhas: (ordem: number) => void
@@ -116,6 +119,7 @@ export function CardExercicio({
   onDesfazer,
   onDetalhes,
   onMenu,
+  onExecucao,
   barra,
   onAnilhas,
   podeGerarAquecimento,
@@ -187,15 +191,27 @@ export function CardExercicio({
       {aberto && (
         <>
           <div className="border-t border-borda px-4 py-2 text-sm text-texto-2">
-            <p>
-              {ultimaVez ? (
-                <>
-                  Última vez: <span className="numeros text-texto">{ultimaVez}</span>
-                </>
-              ) : (
-                'Primeira vez'
+            <div className="flex items-center justify-between gap-3">
+              <p className="min-w-0">
+                {ultimaVez ? (
+                  <>
+                    Última vez: <span className="numeros text-texto">{ultimaVez}</span>
+                  </>
+                ) : (
+                  'Primeira vez'
+                )}
+              </p>
+              {onExecucao && (
+                <button
+                  type="button"
+                  onClick={onExecucao}
+                  className="-my-2 -mr-2 flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-2 font-semibold text-ouro active:bg-superficie-alta"
+                >
+                  <IconeExecucao aria-hidden width={18} height={18} />
+                  Ver execução
+                </button>
               )}
-            </p>
+            </div>
             {motivoProgressao && (
               <p className="mt-1 flex gap-2">
                 <IconeSugestao aria-hidden width={16} height={16} className="mt-0.5 shrink-0" />

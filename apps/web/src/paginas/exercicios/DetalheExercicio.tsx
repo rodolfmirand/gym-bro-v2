@@ -15,6 +15,7 @@ import { Card } from '../../ui/componentes/Card'
 import { classeLista } from '../../ui/componentes/Lista'
 import { Etiqueta } from '../../ui/componentes/Chip'
 import { EstadoVazio } from '../../ui/componentes/EstadoVazio'
+import { AnimacaoExercicio } from '../../ui/AnimacaoExercicio'
 import { IconeEquipamento } from '../../ui/IconeEquipamento'
 import { IconeModalidade } from '../../ui/IconeModalidade'
 import {
@@ -119,6 +120,8 @@ export function DetalheExercicio() {
           {exercicio.arquivado && <Etiqueta>Arquivado: não aparece na busca</Etiqueta>}
         </div>
       )}
+
+      <AnimacaoExercicio exercicioId={exercicio.id} nome={exercicio.nome} />
 
       {exercicio.aerobico ? (
         <Card>

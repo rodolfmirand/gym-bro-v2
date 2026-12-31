@@ -120,3 +120,88 @@ dialog.folha-inferior::backdrop {
     animation: none;
   }
 }
+
+/* Execução do exercício: imagens 1 → 2 → 3 → 2, com pausa maior no início e no fim (ADR-0073). */
+.animacao-exercicio {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+
+.animacao-exercicio img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Propriedades separadas: sem o nome, o build compacta a forma curta para "animation: none". */
+  animation-duration: 3s;
+  animation-timing-function: step-end;
+  animation-iteration-count: infinite;
+}
+
+.animacao-exercicio img:nth-child(1) {
+  animation-name: execucao-inicio;
+}
+
+.animacao-exercicio img:nth-child(2) {
+  animation-name: execucao-meio;
+}
+
+.animacao-exercicio img:nth-child(3) {
+  animation-name: execucao-fim;
+}
+
+@keyframes execucao-inicio {
+  0% {
+    opacity: 1;
+  }
+  35%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes execucao-meio {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  85%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes execucao-fim {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animacao-exercicio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    aspect-ratio: auto;
+  }
+
+  .animacao-exercicio img {
+    position: static;
+    height: auto;
+    animation: none;
+  }
+}

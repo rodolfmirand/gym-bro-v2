@@ -55,6 +55,7 @@ import {
 } from '../../dados/sessoes'
 import { Pagina } from '../../layout/Pagina'
 import { prepararSom } from '../../pwa/alarme'
+import { AnimacaoExercicio } from '../../ui/AnimacaoExercicio'
 import { Botao } from '../../ui/componentes/Botao'
 import { BotaoIcone } from '../../ui/componentes/BotaoIcone'
 import { Chip } from '../../ui/componentes/Chip'
@@ -74,6 +75,7 @@ import {
   IconeVariacao,
   IconeVoltar,
 } from '../../ui/icones'
+import { imagensExecucao } from '../../ui/imagensExecucao'
 import { useExercicios } from '../exercicios/dados'
 import { plural } from '../fichas/caminhos'
 import { ItemMenu } from '../fichas/ItemMenu'
@@ -97,6 +99,7 @@ type Folha =
   | { tipo: 'notaExercicio'; id: string }
   | { tipo: 'notaSessao' }
   | { tipo: 'anilhas'; id: string; ordem: number }
+  | { tipo: 'execucao'; id: string }
 
 /** Valores alterados e ainda não concluídos, por série (`exercicioSessaoId:ordem`); só na tela (ADR-0038). */
 type Rascunhos = Record<string, Partial<ValoresSerie>>
@@ -508,6 +511,11 @@ export function TelaSessao() {
                 avisoAquecimento={avisos[e.id] ?? null}
                 onGerarAquecimento={() => gerarAquecimentoDe(item, exercicios[i]?.exercicio)}
                 onMenu={() => setFolha({ tipo: 'exercicio', id: e.id })}
+                onExecucao={
+                  imagensExecucao(e.exercicioId)
+                    ? () => setFolha({ tipo: 'execucao', id: e.id })
+                    : null
+                }
                 comRecorde={(serieId) => recordes.has(serieId)}
                 avisoRecorde={recorde?.id === e.id ? recorde : null}
                 onFecharAvisoRecorde={() => setRecorde(null)}
@@ -824,6 +832,19 @@ export function TelaSessao() {
               />
             )
           })()}
+      </FolhaInferior>
+
+      {/* Animação da execução (ADR-0073). */}
+      <FolhaInferior
+        aberta={folha?.tipo === 'execucao'}
+        onFechar={fecharFolha('execucao')}
+        titulo={(folha?.tipo === 'execucao' && daFolha?.exercicio?.nome) || 'Execução'}
+      >
+        {folha?.tipo === 'execucao' && daFolha?.exercicio && (
+          <div className="overflow-hidden rounded-2xl bg-fundo">
+            <AnimacaoExercicio exercicioId={daFolha.exercicio.id} nome={daFolha.exercicio.nome} />
+          </div>
+        )}
       </FolhaInferior>
 
       {/* Tipo e nota de uma série (ADR-0039). */}
