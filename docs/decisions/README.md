@@ -51,7 +51,7 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0044](0044-biblioteca-de-calculos.md)                     | Biblioteca de cálculos (e1RM, volume, tonelagem e arredondamento)      | Aceita                                                                  |
 | [0045](0045-recordes.md)                                   | Recordes (PRs)                                                         | Aceita                                                                  |
 | [0046](0046-sugestao-de-carga.md)                          | Sugestão de carga pela regra de progressão                             | Aceita                                                                  |
-| [0047](0047-historico-e-calendario.md)                     | Histórico, calendário e correção de treinos passados                   | Aceita (alterada por ADR-0057)                                          |
+| [0047](0047-historico-e-calendario.md)                     | Histórico, calendário e correção de treinos passados                   | Aceita (alterada por ADR-0057 e ADR-0072)                               |
 | [0048](0048-graficos-de-progresso.md)                      | Gráficos de progresso                                                  | Aceita                                                                  |
 | [0049](0049-metas-de-volume.md)                            | Metas de volume por grupo muscular                                     | Aceita                                                                  |
 | [0050](0050-sincronizacao-entre-dispositivos.md)           | Sincronização entre dispositivos (servidor, protocolo e cliente)       | Substituída por ADR-0062                                                |
@@ -76,3 +76,4 @@ Cada decisão relevante do projeto vira um arquivo aqui. As regras de quando e c
 | [0069](0069-repeticao-de-semanas.md)                       | Escolher as semanas que se repetem no programa                         | Aceita                                                                  |
 | [0070](0070-aerobico-na-ficha.md)                          | Aeróbico na ficha, com meta                                            | Aceita                                                                  |
 | [0071](0071-botoes-de-icone-sem-fundo.md)                  | Botões só de ícone sem fundo                                           | Aceita                                                                  |
+| [0072](0072-exercicios-recolhidos-no-detalhe-do-treino.md) | Exercícios com ícone e séries recolhidas no detalhe do treino          | Aceita                                                                  |
